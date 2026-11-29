@@ -15,18 +15,20 @@ header{background:#142b52;color:white;padding:20px;border-radius:13px}
 input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd3df;border-radius:7px;font-family:Arial}
 textarea{min-height:85px;resize:vertical}
 button{border:0;padding:11px 14px;border-radius:7px;color:white;cursor:pointer;margin:7px 5px 0 0}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .primary,.notificationBtn{background:#1769df}
 .approve,.activate{background:#16834b}
-.reject,.deactivate,.deleteNotification{background:#d93636}
+.reject,.deactivate,.deleteNotification,.softDelete{background:#d93636}
 .pendingBtn{background:#b77908}
 .logout{background:#555}
 .warningBtn{background:#8b45b5}
 .testEmailBtn{background:#087e8b}
+.restore{background:#16834b}
 .stats{display:flex;gap:12px;flex-wrap:wrap}
 .stat{flex:1;min-width:110px}
 .stat h2{font-size:27px;margin:8px 0}
 .publisher{border:1px solid #dce2eb;border-radius:10px;padding:14px;margin-top:14px;overflow-wrap:anywhere;background:#fff}
+.publisher.deletedCard{border:2px solid #d93636;background:#fffafa}
 .publisher p{margin:7px 0}
 .bankBox{background:#f3f6fb;border-radius:9px;padding:13px;margin-top:14px}
 .small{font-size:13px;color:#687386}
@@ -34,20 +36,23 @@ button:disabled{opacity:.5}
 #errorBox{background:#fff0f0;color:#a00000;padding:15px;border-radius:9px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .hidden{display:none!important}
 .paymentControls,.publisherControls{border-top:1px solid #dce2eb;margin-top:12px;padding-top:10px}
-.reasonBox,.warningControls,.notificationControls{padding:12px;border-radius:9px;margin-top:13px}
+.reasonBox,.warningControls,.notificationControls,.historyControls{padding:12px;border-radius:9px;margin-top:13px}
 .reasonBox{background:#fff8e8;border:1px solid #ead9a7}
 .warningControls{background:#faf6ff}
 .warningControls h4{color:#65318a}
 .notificationControls{background:#f0f6ff}
 .notificationControls h4{color:#174e91}
-.warningItem,.notificationItem{background:white;border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:9px;overflow-wrap:anywhere}
-.warningItem p,.notificationItem p{white-space:pre-wrap}
+.historyControls{background:#f2f7f3}
+.warningItem,.notificationItem,.historyItem{background:white;border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:9px;overflow-wrap:anywhere}
+.warningItem p,.notificationItem p,.historyItem p{white-space:pre-wrap}
 .warningMeta,.notificationMeta{font-size:12px;color:#687386;margin:5px 0}
 .warningUnread,.notificationUnread{color:#a04a00;font-weight:bold}
 .warningRead,.notificationRead{color:#16834b;font-weight:bold}
 .errorText{color:#b00020;white-space:pre-wrap;overflow-wrap:anywhere}
 .successText{color:#16834b;white-space:pre-wrap}
 .sectionTitle{margin-top:0}
+.deletedLabel{display:inline-block;background:#ffe1e1;color:#a00000;padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0}
+.activeLabel{display:inline-block;background:#e0f6e9;color:#126638;padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0}
 </style>
 </head>
 <body>
@@ -81,8 +86,8 @@ button:disabled{opacity:.5}
 
 <div class="card stats">
 <div class="stat"><p class="small">Total Publishers</p><h2 id="total">0</h2></div>
-<div class="stat"><p class="small">Pending</p><h2 id="pending">0</h2></div>
-<div class="stat"><p class="small">Approved</p><h2 id="approved">0</h2></div>
+<div class="stat"><p class="small">Pending (not deleted)</p><h2 id="pending">0</h2></div>
+<div class="stat"><p class="small">Approved (not deleted)</p><h2 id="approved">0</h2></div>
 </div>
 
 <div class="card">
@@ -101,6 +106,7 @@ button:disabled{opacity:.5}
 <script>
 const SUPABASE_URL="https://acnpjyluvhvckrncqkyz.supabase.co";
 const SUPABASE_KEY="sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+const SUPPORT_EMAIL="bzlikelybusiness@gmail.com";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -192,7 +198,6 @@ async function start(){
 }
 
 // EMAIL TEST
-
 async function testEmailSystem(){
  if(!adminVerified||!adminUserId){
   alert("Admin verification required.");
@@ -227,8 +232,39 @@ async function testEmailSystem(){
  }
 }
 
-// LOAD PUBLISHERS
+// COMMON NOTIFICATION + EMAIL
+async function createAccountNotification(publisherId,title,message){
+ const {data,error}=await db.from("publisher_notifications")
+  .insert({
+   publisher_id:publisherId,
+   admin_id:adminUserId,
+   notification_type:"account",
+   title:title,
+   message:message
+  })
+  .select("id").single();
 
+ if(error) throw new Error("In-app notification could not be saved: "+error.message);
+ if(!data||!data.id) throw new Error("Notification ID was not returned.");
+
+ const {data:emailData,error:emailError}=await db.functions.invoke(
+  "send-publisher-email",
+  {body:{notification_id:data.id}}
+ );
+
+ if(emailError){
+  return "Notification saved, BUT email failed or could not be confirmed: "+emailError.message;
+ }
+
+ if(!emailData||emailData.success!==true){
+  return "Notification saved, BUT email service did not confirm success: "+
+   (emailData&&emailData.error?emailData.error:"Unknown email error");
+ }
+
+ return "In-app notification saved. Email accepted by Gmail. Inbox delivery is not guaranteed; publisher should check Spam too.";
+}
+
+// LOAD PUBLISHERS
 async function loadPublishers(){
  if(!adminVerified||loadingPublishers) return;
 
@@ -241,27 +277,28 @@ async function loadPublishers(){
 
  try{
   const {data:publishers,error}=await db.from("publishers")
-   .select("id,full_name,email,country,status,is_active,website_or_social,promotion_platform,promotion_method,created_at")
+   .select("id,full_name,email,country,status,is_active,is_deleted,deleted_at,deleted_by,website_or_social,promotion_platform,promotion_method,created_at")
    .order("created_at",{ascending:false});
 
   if(error) throw new Error("Publisher query failed: "+error.message);
 
   const rows=publishers||[];
+  const visibleRows=rows.filter(p=>p.is_deleted!==true);
+
   document.getElementById("total").textContent=rows.length;
   document.getElementById("pending").textContent=
-   rows.filter(p=>(p.status||"pending")==="pending").length;
+   visibleRows.filter(p=>(p.status||"pending")==="pending").length;
   document.getElementById("approved").textContent=
-   rows.filter(p=>p.status==="approved").length;
+   visibleRows.filter(p=>p.status==="approved").length;
 
   if(rows.length===0){
    message.textContent="Supabase returned 0 publisher records.";
    return;
   }
 
-  message.textContent="Supabase returned "+rows.length+
-   " publisher records. Preparing publisher cards...";
+  message.textContent="Loading publisher details...";
 
-  const [paymentResult,warningResult,notificationResult]=await Promise.all([
+  const [paymentResult,warningResult,notificationResult,actionResult]=await Promise.all([
    db.from("publisher_payment_methods")
     .select("publisher_id,account_holder_name,bank_name,country,iban,swift_bic,currency,payment_status,rejection_reason"),
    db.from("publisher_warnings")
@@ -269,6 +306,9 @@ async function loadPublishers(){
     .order("created_at",{ascending:false}),
    db.from("publisher_notifications")
     .select("id,publisher_id,admin_id,notification_type,title,message,created_at,is_read")
+    .order("created_at",{ascending:false}),
+   db.from("publisher_account_actions")
+    .select("id,publisher_id,admin_id,action,created_at,notes")
     .order("created_at",{ascending:false})
   ]);
 
@@ -293,15 +333,29 @@ async function loadPublishers(){
    });
   }
 
+  const actionMap=new Map();
+  if(!actionResult.error){
+   (actionResult.data||[]).forEach(x=>{
+    if(!actionMap.has(x.publisher_id)) actionMap.set(x.publisher_id,[]);
+    actionMap.get(x.publisher_id).push(x);
+   });
+  }
+
   const fragment=document.createDocumentFragment();
 
   rows.forEach(p=>{
+   const deleted=p.is_deleted===true;
    const box=document.createElement("div");
-   box.className="publisher";
+   box.className=deleted?"publisher deletedCard":"publisher";
 
    const heading=document.createElement("h3");
    heading.textContent=p.full_name||"Unnamed Publisher";
    box.appendChild(heading);
+
+   const state=document.createElement("div");
+   state.className=deleted?"deletedLabel":"activeLabel";
+   state.textContent=deleted?"SOFT DELETED ACCOUNT":"ACCOUNT NOT DELETED";
+   box.appendChild(state);
 
    addLine(box,"Publisher ID",p.id);
    addLine(box,"Name",p.full_name);
@@ -313,6 +367,11 @@ async function loadPublishers(){
    addLine(box,"Status",p.status||"pending");
    addLine(box,"Account Active",p.is_active?"Yes":"No");
    addLine(box,"Registration Date",p.created_at?new Date(p.created_at).toLocaleString():"Not available");
+
+   if(deleted){
+    addLine(box,"Deleted Date",p.deleted_at?new Date(p.deleted_at).toLocaleString():"Not available");
+    addLine(box,"Deleted By Admin ID",p.deleted_by);
+   }
 
    // BANK DETAILS
    const bank=document.createElement("div");
@@ -337,38 +396,80 @@ async function loadPublishers(){
      addLine(bank,"Payment Status",pay.payment_status);
      addLine(bank,"Rejection Reason",pay.rejection_reason);
 
-     const controls=document.createElement("div");
-     controls.className="paymentControls";
-     const reason=document.createElement("textarea");
-     reason.placeholder="Rejection reason (required when rejecting)";
-     reason.value=pay.rejection_reason||"";
-     controls.appendChild(reason);
-     controls.append(
-      makeButton("Set Pending","pendingBtn",()=>changePaymentStatus(p.id,"pending","")),
-      makeButton("Approve Payment Details","approve",()=>changePaymentStatus(p.id,"approved","")),
-      makeButton("Reject Payment Details","reject",()=>changePaymentStatus(p.id,"rejected",reason.value))
-     );
-     bank.appendChild(controls);
+     if(!deleted){
+      const controls=document.createElement("div");
+      controls.className="paymentControls";
+      const reason=document.createElement("textarea");
+      reason.placeholder="Rejection reason (required when rejecting)";
+      reason.value=pay.rejection_reason||"";
+      controls.appendChild(reason);
+      controls.append(
+       makeButton("Set Pending","pendingBtn",()=>changePaymentStatus(p.id,"pending","")),
+       makeButton("Approve Payment Details","approve",()=>changePaymentStatus(p.id,"approved","")),
+       makeButton("Reject Payment Details","reject",()=>changePaymentStatus(p.id,"rejected",reason.value))
+      );
+      bank.appendChild(controls);
+     }else{
+      addLine(bank,"Payment Controls","Unavailable while account is soft deleted.");
+     }
     }
    }
    box.appendChild(bank);
 
-   // PUBLISHER ACCOUNT CONTROLS
+   // PUBLISHER ACCOUNT MANAGEMENT
    const pc=document.createElement("div");
    pc.className="publisherControls";
    const ph=document.createElement("h4");
    ph.textContent="Publisher Account Management";
    pc.appendChild(ph);
-   pc.append(
-    makeButton("Approve Publisher","approve",()=>changePublisherStatus(p.id,"approved")),
-    makeButton("Reject Publisher","reject",()=>changePublisherStatus(p.id,"rejected"))
-   );
-   if(p.is_active){
-    pc.appendChild(makeButton("Deactivate Account","deactivate",()=>changePublisherActive(p.id,false)));
+
+   if(deleted){
+    pc.appendChild(makeButton("Restore Account","restore",()=>restorePublisher(p)));
    }else{
-    pc.appendChild(makeButton("Reactivate Account","activate",()=>changePublisherActive(p.id,true)));
+    pc.append(
+     makeButton("Approve Publisher","approve",()=>changePublisherStatus(p.id,"approved")),
+     makeButton("Reject Publisher","reject",()=>changePublisherStatus(p.id,"rejected"))
+    );
+
+    if(p.is_active){
+     pc.appendChild(makeButton("Deactivate Account","deactivate",()=>changePublisherActive(p.id,false)));
+    }else{
+     pc.appendChild(makeButton("Reactivate Account","activate",()=>changePublisherActive(p.id,true)));
+    }
+
+    pc.appendChild(makeButton("Soft Delete Account","softDelete",()=>softDeletePublisher(p)));
    }
    box.appendChild(pc);
+
+   // ACCOUNT ACTION HISTORY
+   const hb=document.createElement("div");
+   hb.className="historyControls";
+   const hh=document.createElement("h4");
+   hh.textContent="Account Delete / Restore History";
+   hb.appendChild(hh);
+
+   if(actionResult.error){
+    const err=document.createElement("p");
+    err.className="errorText";
+    err.textContent="History error: "+actionResult.error.message;
+    hb.appendChild(err);
+   }else{
+    const history=actionMap.get(p.id)||[];
+    if(!history.length){
+     addLine(hb,"History","No delete or restore actions recorded.");
+    }else{
+     history.forEach(a=>{
+      const item=document.createElement("div");
+      item.className="historyItem";
+      addLine(item,"Action",a.action==="soft_deleted"?"Account Soft Deleted":a.action==="restored"?"Account Restored":a.action);
+      addLine(item,"Date",a.created_at?new Date(a.created_at).toLocaleString():"Not available");
+      addLine(item,"Admin ID",a.admin_id);
+      addLine(item,"Notes",a.notes);
+      hb.appendChild(item);
+     });
+    }
+   }
+   box.appendChild(hb);
 
    // WARNING SYSTEM
    const wb=document.createElement("div");
@@ -377,11 +478,15 @@ async function loadPublishers(){
    wh.textContent="Publisher Warning System";
    wb.appendChild(wh);
 
-   const wi=document.createElement("textarea");
-   wi.maxLength=2000;
-   wi.placeholder="Write warning message (minimum 5 characters)...";
-   wb.appendChild(wi);
-   wb.appendChild(makeButton("Send Warning","warningBtn",()=>sendPublisherWarning(p.id,wi)));
+   if(!deleted){
+    const wi=document.createElement("textarea");
+    wi.maxLength=2000;
+    wi.placeholder="Write warning message (minimum 5 characters)...";
+    wb.appendChild(wi);
+    wb.appendChild(makeButton("Send Warning","warningBtn",()=>sendPublisherWarning(p.id,wi)));
+   }else{
+    addLine(wb,"Warning Controls","Unavailable while account is soft deleted.");
+   }
 
    const werr=document.createElement("p");
    werr.className="errorText";
@@ -417,26 +522,30 @@ async function loadPublishers(){
    nh.textContent="Publisher Notification System";
    nb.appendChild(nh);
 
-   const typeSelect=document.createElement("select");
-   [["warning","Warning"],["account","Account Update"],["payment","Payment Update"],["announcement","General Announcement"]]
-    .forEach(x=>{
-     const o=document.createElement("option");
-     o.value=x[0];o.textContent=x[1];typeSelect.appendChild(o);
-    });
-   nb.appendChild(typeSelect);
+   if(!deleted){
+    const typeSelect=document.createElement("select");
+    [["warning","Warning"],["account","Account Update"],["payment","Payment Update"],["announcement","General Announcement"]]
+     .forEach(x=>{
+      const o=document.createElement("option");
+      o.value=x[0];o.textContent=x[1];typeSelect.appendChild(o);
+     });
+    nb.appendChild(typeSelect);
 
-   const title=document.createElement("input");
-   title.maxLength=120;
-   title.placeholder="Notification title";
-   nb.appendChild(title);
+    const title=document.createElement("input");
+    title.maxLength=120;
+    title.placeholder="Notification title";
+    nb.appendChild(title);
 
-   const note=document.createElement("textarea");
-   note.maxLength=2000;
-   note.placeholder="Notification message (minimum 5 characters)";
-   nb.appendChild(note);
+    const note=document.createElement("textarea");
+    note.maxLength=2000;
+    note.placeholder="Notification message (minimum 5 characters)";
+    nb.appendChild(note);
 
-   nb.appendChild(makeButton("Send Notification + Email","notificationBtn",
-    ()=>sendPublisherNotification(p.id,typeSelect,title,note)));
+    nb.appendChild(makeButton("Send Notification + Email","notificationBtn",
+     ()=>sendPublisherNotification(p.id,typeSelect,title,note)));
+   }else{
+    addLine(nb,"Notification Controls","Unavailable while account is soft deleted.");
+   }
 
    const nerr=document.createElement("p");
    nerr.className="errorText";
@@ -478,7 +587,8 @@ async function loadPublishers(){
    " publisher records received; "+rendered+" publisher cards displayed."+
    (paymentResult.error?" Bank details error: "+paymentResult.error.message:" Bank details loaded.")+
    (warningResult.error?" Warning history error: "+warningResult.error.message:" Warning history loaded.")+
-   (notificationResult.error?" Notification history error: "+notificationResult.error.message:" Notification history loaded.");
+   (notificationResult.error?" Notification history error: "+notificationResult.error.message:" Notification history loaded.")+
+   (actionResult.error?" Account action history error: "+actionResult.error.message:" Account action history loaded.");
 
  }catch(err){
   console.error("Publisher dashboard loading error:",err);
@@ -491,6 +601,159 @@ async function loadPublishers(){
 function notificationTypeName(type){
  const names={warning:"Warning",account:"Account Update",payment:"Payment Update",announcement:"General Announcement"};
  return names[type]||"Notification";
+}
+
+// RECORD ACCOUNT ACTION
+async function saveAccountAction(publisherId,action,notes){
+ const {error}=await db.from("publisher_account_actions").insert({
+  publisher_id:publisherId,
+  admin_id:adminUserId,
+  action:action,
+  notes:notes
+ });
+ if(error) throw new Error("Account action history could not be saved: "+error.message);
+}
+
+// SOFT DELETE PUBLISHER
+async function softDeletePublisher(p){
+ if(!adminVerified||!adminUserId) return;
+ if(p.is_deleted===true){
+  alert("This publisher is already soft deleted.");
+  return;
+ }
+
+ const confirmed=confirm(
+  "SOFT DELETE this publisher account?\n\n"+
+  "Publisher: "+(p.full_name||"Unnamed")+"\n"+
+  "Email: "+(p.email||"Not available")+"\n\n"+
+  "Login access will be blocked. Publisher records, bank details and payment history will be retained.\n\n"+
+  "The account can be restored later."
+ );
+ if(!confirmed) return;
+
+ try{
+  const {data,error}=await db.from("publishers")
+   .update({
+    is_deleted:true,
+    deleted_at:new Date().toISOString(),
+    deleted_by:adminUserId
+   })
+   .eq("id",p.id)
+   .eq("is_deleted",false)
+   .select("id")
+   .maybeSingle();
+
+  if(error) throw new Error("Soft delete failed: "+error.message);
+  if(!data) throw new Error("No publisher record was updated. It may already be deleted.");
+
+  let historyMessage="";
+  try{
+   await saveAccountAction(
+    p.id,
+    "soft_deleted",
+    "Publisher account soft deleted by administration. Existing records retained."
+   );
+   historyMessage="Account action history saved.";
+  }catch(historyError){
+   historyMessage="WARNING: "+historyError.message;
+  }
+
+  let notificationMessage="";
+  try{
+   notificationMessage=await createAccountNotification(
+    p.id,
+    "BZlikely Publisher Account Deactivated",
+    "Your BZlikely publisher account has been deactivated by our administration. You can no longer log in while the account remains deactivated. Your publisher records and payment history have been retained.\n\nIf you believe this action was made by mistake, please contact BZlikely support at "+SUPPORT_EMAIL+"."
+   );
+  }catch(notificationError){
+   notificationMessage="Notification/email process failed: "+notificationError.message;
+  }
+
+  alert(
+   "SOFT DELETE COMPLETED.\n\n"+
+   "Publisher login access is now blocked.\n"+
+   "Publisher records and payment details were retained.\n\n"+
+   historyMessage+"\n"+
+   notificationMessage
+  );
+
+  await loadPublishers();
+
+ }catch(err){
+  alert("SOFT DELETE ERROR:\n"+(err.message||String(err))+
+   "\n\nPlease refresh the dashboard and check the publisher record before trying again.");
+  await loadPublishers();
+ }
+}
+
+// RESTORE PUBLISHER
+async function restorePublisher(p){
+ if(!adminVerified||!adminUserId) return;
+ if(p.is_deleted!==true){
+  alert("This publisher account is not soft deleted.");
+  return;
+ }
+
+ if(!confirm(
+  "Restore this publisher account?\n\n"+
+  "Publisher: "+(p.full_name||"Unnamed")+"\n"+
+  "Email: "+(p.email||"Not available")+"\n\n"+
+  "The deleted flag will be removed. Previous approval and active/inactive status will remain unchanged."
+ )) return;
+
+ try{
+  const {data,error}=await db.from("publishers")
+   .update({
+    is_deleted:false,
+    deleted_at:null,
+    deleted_by:null
+   })
+   .eq("id",p.id)
+   .eq("is_deleted",true)
+   .select("id")
+   .maybeSingle();
+
+  if(error) throw new Error("Restore failed: "+error.message);
+  if(!data) throw new Error("No publisher record was restored. It may already be restored.");
+
+  let historyMessage="";
+  try{
+   await saveAccountAction(
+    p.id,
+    "restored",
+    "Publisher account restored by administration. Previous status and active state retained."
+   );
+   historyMessage="Account action history saved.";
+  }catch(historyError){
+   historyMessage="WARNING: "+historyError.message;
+  }
+
+  let notificationMessage="";
+  try{
+   notificationMessage=await createAccountNotification(
+    p.id,
+    "Your BZlikely Publisher Account Has Been Restored",
+    "Your BZlikely publisher account has been restored by our administration. You may now try to log in. Login access will depend on your existing publisher approval status and active/inactive account status. If you need help, contact "+SUPPORT_EMAIL+"."
+   );
+  }catch(notificationError){
+   notificationMessage="Notification/email process failed: "+notificationError.message;
+  }
+
+  alert(
+   "ACCOUNT RESTORE COMPLETED.\n\n"+
+   "Soft delete has been removed.\n"+
+   "Previous approval and active/inactive status were preserved.\n\n"+
+   historyMessage+"\n"+
+   notificationMessage
+  );
+
+  await loadPublishers();
+
+ }catch(err){
+  alert("RESTORE ERROR:\n"+(err.message||String(err))+
+   "\n\nPlease refresh the dashboard and check the publisher record before trying again.");
+  await loadPublishers();
+ }
 }
 
 // DELETE NOTIFICATION
@@ -699,17 +962,16 @@ async function changePublisherStatus(id,status){
  if(!confirm("Set publisher status to "+status+"?")) return;
 
  try{
-  // FIRST: UPDATE PUBLISHER STATUS
   const {error:updateError}=await db.from("publishers")
    .update({status:status})
-   .eq("id",id);
+   .eq("id",id)
+   .eq("is_deleted",false);
 
   if(updateError){
    alert("Publisher update failed: "+updateError.message);
    return;
   }
 
-  // PREPARE NOTIFICATION
   let title="";
   let message="";
 
@@ -721,7 +983,6 @@ async function changePublisherStatus(id,status){
    message="Your BZlikely publisher application has been rejected by our administration. Please contact BZlikely support if you need clarification.";
   }
 
-  // SECOND: SAVE IN-APP NOTIFICATION
   const {data:notification,error:notificationError}=await db
    .from("publisher_notifications")
    .insert({
@@ -747,7 +1008,6 @@ async function changePublisherStatus(id,status){
    return;
   }
 
-  // THIRD: SEND EMAIL
   const {data:emailData,error:emailError}=await db.functions.invoke(
    "send-publisher-email",
    {body:{notification_id:notification.id}}
@@ -784,7 +1044,8 @@ async function changePublisherActive(id,active){
 
  const {error}=await db.from("publishers")
   .update({is_active:active})
-  .eq("id",id);
+  .eq("id",id)
+  .eq("is_deleted",false);
 
  if(error){alert("Account update failed: "+error.message);return;}
  alert("Publisher account updated.");
