@@ -8,56 +8,46 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;padding:18px}
-.container{max-width:900px;margin:auto}
+body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;padding:15px}
+.container{max-width:950px;margin:auto}
 header{background:#142b52;color:white;padding:20px;border-radius:13px}
-.card{background:white;padding:18px;border-radius:12px;margin-top:16px;box-shadow:0 2px 10px #0000000b}
-input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd3df;border-radius:7px;font-family:Arial,sans-serif}
+.card{background:white;padding:17px;border-radius:12px;margin-top:15px;box-shadow:0 2px 10px #0000000b}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd3df;border-radius:7px;font-family:Arial}
 textarea{min-height:85px;resize:vertical}
-button{border:0;padding:11px 15px;border-radius:7px;color:white;cursor:pointer;margin:8px 5px 0 0}
-button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:#1769df}
-.approve{background:#16834b}
-.reject{background:#d93636}
+button{border:0;padding:11px 14px;border-radius:7px;color:white;cursor:pointer;margin:7px 5px 0 0}
+button:disabled{opacity:.5}
+.primary,.notificationBtn{background:#1769df}
+.approve,.activate{background:#16834b}
+.reject,.deactivate,.deleteNotification{background:#d93636}
 .pendingBtn{background:#b77908}
-.deactivate{background:#a83232}
-.activate{background:#16834b}
 .logout{background:#555}
 .warningBtn{background:#8b45b5}
-.notificationBtn{background:#1769df}
-.deleteNotification{background:#d93636}
 .testEmailBtn{background:#087e8b}
 .stats{display:flex;gap:12px;flex-wrap:wrap}
 .stat{flex:1;min-width:110px}
 .stat h2{font-size:27px;margin:8px 0}
-.publisher{border:1px solid #e1e6ee;border-radius:10px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+.publisher{border:1px solid #dce2eb;border-radius:10px;padding:14px;margin-top:14px;overflow-wrap:anywhere;background:#fff}
 .publisher p{margin:7px 0}
 .bankBox{background:#f3f6fb;border-radius:9px;padding:13px;margin-top:14px}
-.bankBox h4{margin:3px 0 12px}
 .small{font-size:13px;color:#687386}
-#message{margin-top:12px;color:#1769df;overflow-wrap:anywhere}
-#errorBox{background:#fff0f0;color:#a00000;padding:15px;border-radius:9px;margin-top:15px;overflow-wrap:anywhere;white-space:pre-wrap}
-.hidden{display:none}
-.paymentControls,.publisherControls,.warningControls,.notificationControls{border-top:1px solid #dce2eb;margin-top:12px;padding-top:10px}
-.reasonBox{background:#fff8e8;border:1px solid #ead9a7;padding:12px;border-radius:8px;margin-top:12px}
-.reasonBox label{font-weight:bold}
-.warningControls{background:#faf6ff;padding:12px;border-radius:9px;margin-top:14px}
-.warningControls h4{margin:3px 0 8px;color:#65318a}
-.warningItem{background:white;border:1px solid #e5d8f0;border-radius:8px;padding:11px;margin-top:9px;overflow-wrap:anywhere}
-.warningItem p{white-space:pre-wrap;margin:7px 0}
-.warningMeta{font-size:12px;color:#687386;margin:5px 0}
-.warningUnread{color:#a04a00;font-weight:bold}
-.warningRead{color:#16834b;font-weight:bold}
-.warningError{color:#b00020;font-size:13px;margin-top:8px;white-space:pre-wrap}
-.notificationControls{background:#f0f6ff;padding:12px;border-radius:9px;margin-top:14px}
-.notificationControls h4{margin:3px 0 8px;color:#174e91}
-.notificationItem{background:white;border:1px solid #d5e2f5;border-radius:8px;padding:11px;margin-top:9px;overflow-wrap:anywhere}
-.notificationItem p{white-space:pre-wrap;margin:7px 0}
-.notificationMeta{font-size:12px;color:#687386;margin:5px 0}
-.notificationUnread{color:#a04a00;font-weight:bold}
-.notificationRead{color:#16834b;font-weight:bold}
-.notificationError{color:#b00020;font-size:13px;margin-top:8px;white-space:pre-wrap}
-#emailTestMessage{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#message,#loginMessage,#emailTestMessage{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#errorBox{background:#fff0f0;color:#a00000;padding:15px;border-radius:9px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.paymentControls,.publisherControls{border-top:1px solid #dce2eb;margin-top:12px;padding-top:10px}
+.reasonBox,.warningControls,.notificationControls{padding:12px;border-radius:9px;margin-top:13px}
+.reasonBox{background:#fff8e8;border:1px solid #ead9a7}
+.warningControls{background:#faf6ff}
+.warningControls h4{color:#65318a}
+.notificationControls{background:#f0f6ff}
+.notificationControls h4{color:#174e91}
+.warningItem,.notificationItem{background:white;border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:9px;overflow-wrap:anywhere}
+.warningItem p,.notificationItem p{white-space:pre-wrap}
+.warningMeta,.notificationMeta{font-size:12px;color:#687386;margin:5px 0}
+.warningUnread,.notificationUnread{color:#a04a00;font-weight:bold}
+.warningRead,.notificationRead{color:#16834b;font-weight:bold}
+.errorText{color:#b00020;white-space:pre-wrap;overflow-wrap:anywhere}
+.successText{color:#16834b;white-space:pre-wrap}
+.sectionTitle{margin-top:0}
 </style>
 </head>
 <body>
@@ -84,28 +74,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div class="card">
 <h3>Publisher Notification Email Test</h3>
-<p class="small">Send the existing test notification to your own registered publisher email address.</p>
+<p class="small">Send the existing test notification to your registered publisher email.</p>
 <button class="testEmailBtn" id="testEmailButton" onclick="testEmailSystem()">Send Publisher Test Email</button>
 <div id="emailTestMessage"></div>
 </div>
 
 <div class="card stats">
-<div class="stat">
-<p class="small">Total Publishers</p>
-<h2 id="total">0</h2>
-</div>
-<div class="stat">
-<p class="small">Pending</p>
-<h2 id="pending">0</h2>
-</div>
-<div class="stat">
-<p class="small">Approved</p>
-<h2 id="approved">0</h2>
-</div>
+<div class="stat"><p class="small">Total Publishers</p><h2 id="total">0</h2></div>
+<div class="stat"><p class="small">Pending</p><h2 id="pending">0</h2></div>
+<div class="stat"><p class="small">Approved</p><h2 id="approved">0</h2></div>
 </div>
 
 <div class="card">
-<h3>Publisher Applications</h3>
+<h3 class="sectionTitle">Publisher Applications</h3>
 <button class="primary" onclick="loadPublishers()">Refresh List</button>
 <div id="message">Loading...</div>
 <div id="publisherList"></div>
@@ -125,6 +106,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let adminVerified=false;
 let adminUserId=null;
+let loadingPublishers=false;
 
 function showError(title,details){
  const box=document.getElementById("errorBox");
@@ -136,14 +118,19 @@ function addLine(parent,label,value){
  const para=document.createElement("p");
  const strong=document.createElement("strong");
  strong.textContent=label+": ";
- para.append(
-  strong,
-  document.createTextNode(
-   value===null||value===undefined||value===""
-   ?"Not provided":String(value)
-  )
- );
+ para.append(strong,document.createTextNode(
+  value===null||value===undefined||value===""
+  ?"Not provided":String(value)
+ ));
  parent.appendChild(para);
+}
+
+function makeButton(text,className,handler){
+ const b=document.createElement("button");
+ b.textContent=text;
+ b.className=className;
+ b.onclick=handler;
+ return b;
 }
 
 async function verifyAdmin(user){
@@ -179,580 +166,362 @@ async function adminLogin(){
  btn.disabled=true;
  msg.textContent="Checking admin login...";
 
- const {data,error}=await db.auth.signInWithPassword({email,password});
-
- if(error){
-  msg.textContent="Login failed: "+error.message;
-  btn.disabled=false;
-  return;
- }
-
  try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error) throw error;
   await verifyAdmin(data.user);
  }catch(err){
   await db.auth.signOut();
   adminVerified=false;
   adminUserId=null;
-  msg.textContent=err.message;
+  msg.textContent="Login failed: "+(err.message||String(err));
+ }finally{
   btn.disabled=false;
  }
 }
 
 async function start(){
- const {data,error}=await db.auth.getSession();
-
- if(error){
-  showError("Session Error",error.message);
-  return;
- }
-
- if(data.session){
-  try{
-   await verifyAdmin(data.session.user);
-  }catch(err){
-   await db.auth.signOut();
-   showError("Admin Access Denied",err.message);
-  }
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error) throw error;
+  if(data.session) await verifyAdmin(data.session.user);
+ }catch(err){
+  await db.auth.signOut();
+  showError("Admin Access Error",err.message||String(err));
  }
 }
 
-// PUBLISHER NOTIFICATION EMAIL TEST
+// EMAIL TEST
 
 async function testEmailSystem(){
  if(!adminVerified||!adminUserId){
-  alert("Admin verification required. Please login again.");
+  alert("Admin verification required.");
   return;
  }
+
+ if(!confirm("Send the existing test notification to your registered publisher email?")) return;
 
  const button=document.getElementById("testEmailButton");
  const message=document.getElementById("emailTestMessage");
-
- if(!confirm("Send the existing test notification to your own registered publisher email?")){
-  return;
- }
-
  button.disabled=true;
- button.textContent="Sending Publisher Email...";
- message.textContent="Connecting to BZlikely email service...";
+ button.textContent="Sending...";
+ message.textContent="Connecting to email service...";
 
  try{
-  const {data,error}=await db.functions.invoke(
-   "test-bzlikely-email",
-   {
-    body:{
-     notification_id:"b17ada99-b8ba-4d13-a703-ebfbcd9f3c25"
-    }
-   }
-  );
+  const {data,error}=await db.functions.invoke("test-bzlikely-email",{
+   body:{notification_id:"b17ada99-b8ba-4d13-a703-ebfbcd9f3c25"}
+  });
 
-  if(error){
-   console.error("Publisher email function error:",error);
-   throw new Error(error.message||"Publisher email request failed.");
-  }
-
+  if(error) throw new Error(error.message);
   if(!data||data.success!==true){
-   throw new Error(
-    data&&data.error
-     ?data.error
-     :"The email service did not confirm success."
-   );
+   throw new Error(data&&data.error?data.error:"Email service did not confirm success.");
   }
 
-  message.textContent=
-   "SUCCESS: "+data.message+
-   "\nCheck your registered publisher email inbox and Spam folder.";
-
-  alert("Publisher notification email request accepted. Please check your publisher email inbox.");
-
- }catch(error){
-  console.error("Publisher email test failed:",error);
-  message.textContent="PUBLISHER EMAIL TEST FAILED: "+
-   (error.message||"Unknown error. Please try again.");
-
+  message.textContent="SUCCESS: "+(data.message||"Email request accepted.")+
+   "\nCheck inbox and Spam folder.";
+ }catch(err){
+  message.textContent="EMAIL TEST FAILED: "+(err.message||String(err));
  }finally{
   button.disabled=false;
   button.textContent="Send Publisher Test Email";
  }
 }
 
-async function loadPublishers(){
- if(!adminVerified) return;
+// LOAD PUBLISHERS
 
+async function loadPublishers(){
+ if(!adminVerified||loadingPublishers) return;
+
+ loadingPublishers=true;
  const message=document.getElementById("message");
  const list=document.getElementById("publisherList");
 
- message.textContent="Loading publishers...";
- list.innerHTML="";
+ message.textContent="Loading publisher records...";
+ list.replaceChildren();
 
- const {data,error}=await db.from("publishers")
-  .select("id,full_name,email,country,status,is_active,website_or_social,promotion_platform,promotion_method")
-  .order("created_at",{ascending:false});
+ try{
+  const {data:publishers,error}=await db.from("publishers")
+   .select("id,full_name,email,country,status,is_active,website_or_social,promotion_platform,promotion_method,created_at")
+   .order("created_at",{ascending:false});
 
- if(error){
-  message.textContent="Publisher Error: "+error.message;
-  return;
- }
+  if(error) throw new Error("Publisher query failed: "+error.message);
 
- const publishers=data||[];
+  const rows=publishers||[];
+  document.getElementById("total").textContent=rows.length;
+  document.getElementById("pending").textContent=
+   rows.filter(p=>(p.status||"pending")==="pending").length;
+  document.getElementById("approved").textContent=
+   rows.filter(p=>p.status==="approved").length;
 
- document.getElementById("total").textContent=publishers.length;
- document.getElementById("pending").textContent=
-  publishers.filter(p=>(p.status||"pending")==="pending").length;
- document.getElementById("approved").textContent=
-  publishers.filter(p=>p.status==="approved").length;
-
- if(!publishers.length){
-  message.textContent="No publishers found.";
-  return;
- }
-
- message.textContent="Loading bank details and notifications...";
-
- const {data:payments,error:paymentError}=await db
-  .from("publisher_payment_methods")
-  .select("publisher_id,account_holder_name,bank_name,country,iban,swift_bic,currency,payment_status,rejection_reason");
-
- const paymentMap=new Map();
- if(!paymentError&&payments){
-  payments.forEach(item=>paymentMap.set(item.publisher_id,item));
- }
-
- const {data:warnings,error:warningLoadError}=await db
-  .from("publisher_warnings")
-  .select("id,publisher_id,admin_id,warning_message,created_at,is_read")
-  .order("created_at",{ascending:false});
-
- const warningMap=new Map();
- if(!warningLoadError&&warnings){
-  warnings.forEach(item=>{
-   if(!warningMap.has(item.publisher_id)){
-    warningMap.set(item.publisher_id,[]);
-   }
-   warningMap.get(item.publisher_id).push(item);
-  });
- }
-
- const {data:notifications,error:notificationLoadError}=await db
-  .from("publisher_notifications")
-  .select("id,publisher_id,admin_id,notification_type,title,message,created_at,is_read")
-  .order("created_at",{ascending:false});
-
- const notificationMap=new Map();
- if(!notificationLoadError&&notifications){
-  notifications.forEach(item=>{
-   if(!notificationMap.has(item.publisher_id)){
-    notificationMap.set(item.publisher_id,[]);
-   }
-   notificationMap.get(item.publisher_id).push(item);
-  });
- }
-
- publishers.forEach(p=>{
-  const box=document.createElement("div");
-  box.className="publisher";
-
-  addLine(box,"Name",p.full_name);
-  addLine(box,"Email",p.email);
-  addLine(box,"Country",p.country);
-  addLine(box,"Website / Social",p.website_or_social);
-  addLine(box,"Promotion Platform",p.promotion_platform);
-  addLine(box,"Promotion Method",p.promotion_method);
-  addLine(box,"Publisher Status",p.status||"pending");
-  addLine(box,"Account Active",p.is_active?"Yes":"No");
-
-  // BANK DETAILS
-
-  const bankBox=document.createElement("div");
-  bankBox.className="bankBox";
-
-  const heading=document.createElement("h4");
-  heading.textContent="Bank Account Details";
-  bankBox.appendChild(heading);
-
-  if(paymentError){
-   addLine(bankBox,"Bank Details Error",paymentError.message);
-  }else{
-   const payment=paymentMap.get(p.id);
-
-   if(payment){
-    addLine(bankBox,"Account Holder",payment.account_holder_name);
-    addLine(bankBox,"Bank Name",payment.bank_name);
-    addLine(bankBox,"Bank Country",payment.country);
-    addLine(bankBox,"IBAN / Account Number",payment.iban);
-    addLine(bankBox,"SWIFT / BIC",payment.swift_bic);
-    addLine(bankBox,"Currency",payment.currency);
-    addLine(bankBox,"Payment Status",payment.payment_status||"pending");
-
-    if(payment.rejection_reason){
-     addLine(bankBox,"Rejection Reason",payment.rejection_reason);
-    }
-
-    const controls=document.createElement("div");
-    controls.className="paymentControls";
-
-    const label=document.createElement("p");
-    label.textContent="Payment Verification";
-    controls.appendChild(label);
-
-    const reasonBox=document.createElement("div");
-    reasonBox.className="reasonBox";
-
-    const reasonLabel=document.createElement("label");
-    reasonLabel.textContent="Rejection Reason (required when rejecting)";
-    reasonBox.appendChild(reasonLabel);
-
-    const reasonInput=document.createElement("textarea");
-    reasonInput.placeholder="Write the exact reason for rejecting these bank details...";
-    reasonInput.value=payment.rejection_reason||"";
-    reasonBox.appendChild(reasonInput);
-    controls.appendChild(reasonBox);
-
-    const pendingBtn=document.createElement("button");
-    pendingBtn.className="pendingBtn";
-    pendingBtn.textContent="Set Pending";
-    pendingBtn.onclick=()=>changePaymentStatus(p.id,"pending","");
-
-    const approveBtn=document.createElement("button");
-    approveBtn.className="approve";
-    approveBtn.textContent="Approve Payment Details";
-    approveBtn.onclick=()=>changePaymentStatus(p.id,"approved","");
-
-    const rejectBtn=document.createElement("button");
-    rejectBtn.className="reject";
-    rejectBtn.textContent="Reject Payment Details";
-    rejectBtn.onclick=()=>changePaymentStatus(p.id,"rejected",reasonInput.value);
-
-    controls.append(pendingBtn,approveBtn,rejectBtn);
-    bankBox.appendChild(controls);
-   }else{
-    addLine(bankBox,"Payment Details","Not submitted yet");
-   }
+  if(rows.length===0){
+   message.textContent="Supabase returned 0 publisher records.";
+   return;
   }
 
-  box.appendChild(bankBox);
+  message.textContent="Supabase returned "+rows.length+
+   " publisher records. Preparing publisher cards...";
 
-  // PUBLISHER MANAGEMENT
+  const [paymentResult,warningResult,notificationResult]=await Promise.all([
+   db.from("publisher_payment_methods")
+    .select("publisher_id,account_holder_name,bank_name,country,iban,swift_bic,currency,payment_status,rejection_reason"),
+   db.from("publisher_warnings")
+    .select("id,publisher_id,admin_id,warning_message,created_at,is_read")
+    .order("created_at",{ascending:false}),
+   db.from("publisher_notifications")
+    .select("id,publisher_id,admin_id,notification_type,title,message,created_at,is_read")
+    .order("created_at",{ascending:false})
+  ]);
 
-  const publisherControls=document.createElement("div");
-  publisherControls.className="publisherControls";
-
-  const controlTitle=document.createElement("p");
-  controlTitle.textContent="Publisher Account Management";
-  publisherControls.appendChild(controlTitle);
-
-  const approve=document.createElement("button");
-  approve.className="approve";
-  approve.textContent="Approve Publisher";
-  approve.onclick=()=>changePublisherStatus(p.id,"approved");
-  publisherControls.appendChild(approve);
-
-  const reject=document.createElement("button");
-  reject.className="reject";
-  reject.textContent="Reject Publisher";
-  reject.onclick=()=>changePublisherStatus(p.id,"rejected");
-  publisherControls.appendChild(reject);
-
-  if(p.is_active){
-   const deactivate=document.createElement("button");
-   deactivate.className="deactivate";
-   deactivate.textContent="Deactivate Account";
-   deactivate.onclick=()=>changePublisherActive(p.id,false);
-   publisherControls.appendChild(deactivate);
-  }else{
-   const activate=document.createElement("button");
-   activate.className="activate";
-   activate.textContent="Reactivate Account";
-   activate.onclick=()=>changePublisherActive(p.id,true);
-   publisherControls.appendChild(activate);
+  const paymentMap=new Map();
+  if(!paymentResult.error){
+   (paymentResult.data||[]).forEach(x=>paymentMap.set(x.publisher_id,x));
   }
 
-  box.appendChild(publisherControls);
-
-  // WARNING SYSTEM
-
-  const warningBox=document.createElement("div");
-  warningBox.className="warningControls";
-
-  const warningHeading=document.createElement("h4");
-  warningHeading.textContent="Publisher Warning System";
-  warningBox.appendChild(warningHeading);
-
-  const warningInfo=document.createElement("p");
-  warningInfo.className="small";
-  warningInfo.textContent="Send an official warning using the existing warning system.";
-  warningBox.appendChild(warningInfo);
-
-  const warningInput=document.createElement("textarea");
-  warningInput.maxLength=2000;
-  warningInput.placeholder="Write warning message (minimum 5 characters, maximum 2000)...";
-  warningBox.appendChild(warningInput);
-
-  const sendWarning=document.createElement("button");
-  sendWarning.className="warningBtn";
-  sendWarning.textContent="Send Warning";
-  sendWarning.onclick=()=>sendPublisherWarning(p.id,warningInput,sendWarning);
-  warningBox.appendChild(sendWarning);
-
-  const warningErrorBox=document.createElement("div");
-  warningErrorBox.className="warningError";
-  warningBox.appendChild(warningErrorBox);
-
-  const historyHeading=document.createElement("p");
-  historyHeading.innerHTML="<strong>Warning History</strong>";
-  warningBox.appendChild(historyHeading);
-
-  if(warningLoadError){
-   warningErrorBox.textContent=
-    "Warning history could not be loaded: "+warningLoadError.message;
-  }else{
-   const publisherWarnings=warningMap.get(p.id)||[];
-
-   if(!publisherWarnings.length){
-    const noWarnings=document.createElement("p");
-    noWarnings.className="small";
-    noWarnings.textContent="No warnings issued to this publisher.";
-    warningBox.appendChild(noWarnings);
-   }else{
-    publisherWarnings.forEach(w=>{
-     const item=document.createElement("div");
-     item.className="warningItem";
-
-     const date=document.createElement("div");
-     date.className="warningMeta";
-     date.textContent="Date: "+
-      (w.created_at?new Date(w.created_at).toLocaleString():"Not available");
-
-     const status=document.createElement("div");
-     status.className="warningMeta "+
-      (w.is_read?"warningRead":"warningUnread");
-     status.textContent=w.is_read?"Read by publisher":"Not read yet";
-
-     const msg=document.createElement("p");
-     msg.textContent=w.warning_message;
-
-     item.append(date,status,msg);
-     warningBox.appendChild(item);
-    });
-   }
+  const warningMap=new Map();
+  if(!warningResult.error){
+   (warningResult.data||[]).forEach(x=>{
+    if(!warningMap.has(x.publisher_id)) warningMap.set(x.publisher_id,[]);
+    warningMap.get(x.publisher_id).push(x);
+   });
   }
 
-  box.appendChild(warningBox);
+  const notificationMap=new Map();
+  if(!notificationResult.error){
+   (notificationResult.data||[]).forEach(x=>{
+    if(!notificationMap.has(x.publisher_id)) notificationMap.set(x.publisher_id,[]);
+    notificationMap.get(x.publisher_id).push(x);
+   });
+  }
 
-  // PUBLISHER NOTIFICATIONS
+  const fragment=document.createDocumentFragment();
 
-  const notificationBox=document.createElement("div");
-  notificationBox.className="notificationControls";
+  rows.forEach(p=>{
+   const box=document.createElement("div");
+   box.className="publisher";
 
-  const notificationHeading=document.createElement("h4");
-  notificationHeading.textContent="Publisher Notification System";
-  notificationBox.appendChild(notificationHeading);
+   const heading=document.createElement("h3");
+   heading.textContent=p.full_name||"Unnamed Publisher";
+   box.appendChild(heading);
 
-  const notificationInfo=document.createElement("p");
-  notificationInfo.className="small";
-  notificationInfo.textContent="Send an account update, payment update, warning or general announcement to this publisher.";
-  notificationBox.appendChild(notificationInfo);
+   addLine(box,"Publisher ID",p.id);
+   addLine(box,"Name",p.full_name);
+   addLine(box,"Email",p.email);
+   addLine(box,"Country",p.country);
+   addLine(box,"Website / Social",p.website_or_social);
+   addLine(box,"Promotion Platform",p.promotion_platform);
+   addLine(box,"Promotion Method",p.promotion_method);
+   addLine(box,"Status",p.status||"pending");
+   addLine(box,"Account Active",p.is_active?"Yes":"No");
+   addLine(box,"Registration Date",p.created_at?new Date(p.created_at).toLocaleString():"Not available");
 
-  const typeLabel=document.createElement("label");
-  typeLabel.textContent="Notification Type";
-  notificationBox.appendChild(typeLabel);
+   // BANK DETAILS
+   const bank=document.createElement("div");
+   bank.className="bankBox";
+   const bh=document.createElement("h4");
+   bh.textContent="Bank Account Details";
+   bank.appendChild(bh);
 
-  const typeSelect=document.createElement("select");
-
-  [
-   ["warning","Warning"],
-   ["account","Account Update"],
-   ["payment","Payment Update"],
-   ["announcement","General Announcement"]
-  ].forEach(option=>{
-   const opt=document.createElement("option");
-   opt.value=option[0];
-   opt.textContent=option[1];
-   typeSelect.appendChild(opt);
-  });
-
-  notificationBox.appendChild(typeSelect);
-
-  const titleLabel=document.createElement("label");
-  titleLabel.textContent="Notification Title";
-  notificationBox.appendChild(titleLabel);
-
-  const titleInput=document.createElement("input");
-  titleInput.type="text";
-  titleInput.maxLength=120;
-  titleInput.placeholder="Example: Payment Details Approved";
-  notificationBox.appendChild(titleInput);
-
-  const messageLabel=document.createElement("label");
-  messageLabel.textContent="Notification Message";
-  notificationBox.appendChild(messageLabel);
-
-  const notificationInput=document.createElement("textarea");
-  notificationInput.maxLength=2000;
-  notificationInput.placeholder="Write notification message (minimum 5 characters, maximum 2000)...";
-  notificationBox.appendChild(notificationInput);
-
-  const sendNotification=document.createElement("button");
-  sendNotification.className="notificationBtn";
-  sendNotification.textContent="Send Notification";
-  sendNotification.onclick=()=>sendPublisherNotification(
-   p.id,typeSelect,titleInput,notificationInput,sendNotification
-  );
-  notificationBox.appendChild(sendNotification);
-
-  const notificationErrorBox=document.createElement("div");
-  notificationErrorBox.className="notificationError";
-  notificationBox.appendChild(notificationErrorBox);
-
-  const notificationHistoryHeading=document.createElement("p");
-  notificationHistoryHeading.innerHTML="<strong>Notification History</strong>";
-  notificationBox.appendChild(notificationHistoryHeading);
-
-  if(notificationLoadError){
-   notificationErrorBox.textContent=
-    "Notification history could not be loaded: "+notificationLoadError.message;
-  }else{
-   const publisherNotifications=notificationMap.get(p.id)||[];
-
-   if(!publisherNotifications.length){
-    const noNotifications=document.createElement("p");
-    noNotifications.className="small";
-    noNotifications.textContent="No notifications sent to this publisher.";
-    notificationBox.appendChild(noNotifications);
+   if(paymentResult.error){
+    addLine(bank,"Bank Details Error",paymentResult.error.message);
    }else{
-    publisherNotifications.forEach(n=>{
-     const item=document.createElement("div");
-     item.className="notificationItem";
+    const pay=paymentMap.get(p.id);
+    if(!pay){
+     addLine(bank,"Payment Details","Not submitted yet");
+    }else{
+     addLine(bank,"Account Holder",pay.account_holder_name);
+     addLine(bank,"Bank Name",pay.bank_name);
+     addLine(bank,"Bank Country",pay.country);
+     addLine(bank,"IBAN / Account Number",pay.iban);
+     addLine(bank,"SWIFT / BIC",pay.swift_bic);
+     addLine(bank,"Currency",pay.currency);
+     addLine(bank,"Payment Status",pay.payment_status);
+     addLine(bank,"Rejection Reason",pay.rejection_reason);
 
-     const type=document.createElement("div");
-     type.className="notificationMeta";
-     type.textContent="Type: "+notificationTypeName(n.notification_type);
-
-     const date=document.createElement("div");
-     date.className="notificationMeta";
-     date.textContent="Date: "+
-      (n.created_at?new Date(n.created_at).toLocaleString():"Not available");
-
-     const status=document.createElement("div");
-     status.className="notificationMeta "+
-      (n.is_read?"notificationRead":"notificationUnread");
-     status.textContent=n.is_read?"Read by publisher":"Not read yet";
-
-     const title=document.createElement("strong");
-     title.textContent=n.title;
-
-     const msg=document.createElement("p");
-     msg.textContent=n.message;
-
-     const deleteButton=document.createElement("button");
-     deleteButton.className="deleteNotification";
-     deleteButton.textContent="Delete Notification";
-     deleteButton.onclick=()=>deletePublisherNotification(
-      n.id,p.id,deleteButton
+     const controls=document.createElement("div");
+     controls.className="paymentControls";
+     const reason=document.createElement("textarea");
+     reason.placeholder="Rejection reason (required when rejecting)";
+     reason.value=pay.rejection_reason||"";
+     controls.appendChild(reason);
+     controls.append(
+      makeButton("Set Pending","pendingBtn",()=>changePaymentStatus(p.id,"pending","")),
+      makeButton("Approve Payment Details","approve",()=>changePaymentStatus(p.id,"approved","")),
+      makeButton("Reject Payment Details","reject",()=>changePaymentStatus(p.id,"rejected",reason.value))
      );
-
-     item.append(type,date,status,title,msg,deleteButton);
-     notificationBox.appendChild(item);
-    });
+     bank.appendChild(controls);
+    }
    }
-  }
+   box.appendChild(bank);
 
-  box.appendChild(notificationBox);
- });
+   // PUBLISHER ACCOUNT CONTROLS
+   const pc=document.createElement("div");
+   pc.className="publisherControls";
+   const ph=document.createElement("h4");
+   ph.textContent="Publisher Account Management";
+   pc.appendChild(ph);
+   pc.append(
+    makeButton("Approve Publisher","approve",()=>changePublisherStatus(p.id,"approved")),
+    makeButton("Reject Publisher","reject",()=>changePublisherStatus(p.id,"rejected"))
+   );
+   if(p.is_active){
+    pc.appendChild(makeButton("Deactivate Account","deactivate",()=>changePublisherActive(p.id,false)));
+   }else{
+    pc.appendChild(makeButton("Reactivate Account","activate",()=>changePublisherActive(p.id,true)));
+   }
+   box.appendChild(pc);
 
- message.textContent=
-  "Publisher list loaded. "+
-  (paymentError?"Bank details could not be loaded. ":"Bank details loaded. ")+
-  (warningLoadError
-   ?"Warning history could not be loaded. "
-   :"Warning history loaded. ")+
-  (notificationLoadError
-   ?"Notification history could not be loaded: "+notificationLoadError.message
-   :"Notification history loaded.");
+   // WARNING SYSTEM
+   const wb=document.createElement("div");
+   wb.className="warningControls";
+   const wh=document.createElement("h4");
+   wh.textContent="Publisher Warning System";
+   wb.appendChild(wh);
+
+   const wi=document.createElement("textarea");
+   wi.maxLength=2000;
+   wi.placeholder="Write warning message (minimum 5 characters)...";
+   wb.appendChild(wi);
+   wb.appendChild(makeButton("Send Warning","warningBtn",()=>sendPublisherWarning(p.id,wi)));
+
+   const werr=document.createElement("p");
+   werr.className="errorText";
+   wb.appendChild(werr);
+
+   const whead=document.createElement("h4");
+   whead.textContent="Warning History";
+   wb.appendChild(whead);
+
+   if(warningResult.error){
+    werr.textContent="Warning history error: "+warningResult.error.message;
+   }else{
+    const history=warningMap.get(p.id)||[];
+    if(!history.length){
+     addLine(wb,"History","No warnings issued.");
+    }else{
+     history.forEach(w=>{
+      const item=document.createElement("div");
+      item.className="warningItem";
+      addLine(item,"Date",w.created_at?new Date(w.created_at).toLocaleString():"Not available");
+      addLine(item,"Status",w.is_read?"Read by publisher":"Not read yet");
+      addLine(item,"Warning",w.warning_message);
+      wb.appendChild(item);
+     });
+    }
+   }
+   box.appendChild(wb);
+
+   // NOTIFICATION SYSTEM
+   const nb=document.createElement("div");
+   nb.className="notificationControls";
+   const nh=document.createElement("h4");
+   nh.textContent="Publisher Notification System";
+   nb.appendChild(nh);
+
+   const typeSelect=document.createElement("select");
+   [["warning","Warning"],["account","Account Update"],["payment","Payment Update"],["announcement","General Announcement"]]
+    .forEach(x=>{
+     const o=document.createElement("option");
+     o.value=x[0];o.textContent=x[1];typeSelect.appendChild(o);
+    });
+   nb.appendChild(typeSelect);
+
+   const title=document.createElement("input");
+   title.maxLength=120;
+   title.placeholder="Notification title";
+   nb.appendChild(title);
+
+   const note=document.createElement("textarea");
+   note.maxLength=2000;
+   note.placeholder="Notification message (minimum 5 characters)";
+   nb.appendChild(note);
+
+   nb.appendChild(makeButton("Send Notification + Email","notificationBtn",
+    ()=>sendPublisherNotification(p.id,typeSelect,title,note)));
+
+   const nerr=document.createElement("p");
+   nerr.className="errorText";
+   nb.appendChild(nerr);
+
+   const nhead=document.createElement("h4");
+   nhead.textContent="Notification History";
+   nb.appendChild(nhead);
+
+   if(notificationResult.error){
+    nerr.textContent="Notification history error: "+notificationResult.error.message;
+   }else{
+    const history=notificationMap.get(p.id)||[];
+    if(!history.length){
+     addLine(nb,"History","No notifications sent.");
+    }else{
+     history.forEach(n=>{
+      const item=document.createElement("div");
+      item.className="notificationItem";
+      addLine(item,"Type",notificationTypeName(n.notification_type));
+      addLine(item,"Date",n.created_at?new Date(n.created_at).toLocaleString():"Not available");
+      addLine(item,"Status",n.is_read?"Read by publisher":"Not read yet");
+      addLine(item,"Title",n.title);
+      addLine(item,"Message",n.message);
+      item.appendChild(makeButton("Delete Notification","deleteNotification",
+       ()=>deletePublisherNotification(n.id,p.id)));
+      nb.appendChild(item);
+     });
+    }
+   }
+   box.appendChild(nb);
+   fragment.appendChild(box);
+  });
+
+  list.appendChild(fragment);
+
+  const rendered=list.querySelectorAll(".publisher").length;
+  message.textContent="SUCCESS: "+rows.length+
+   " publisher records received; "+rendered+" publisher cards displayed."+
+   (paymentResult.error?" Bank details error: "+paymentResult.error.message:" Bank details loaded.")+
+   (warningResult.error?" Warning history error: "+warningResult.error.message:" Warning history loaded.")+
+   (notificationResult.error?" Notification history error: "+notificationResult.error.message:" Notification history loaded.");
+
+ }catch(err){
+  console.error("Publisher dashboard loading error:",err);
+  message.textContent="DASHBOARD ERROR: "+(err.message||String(err));
+ }finally{
+  loadingPublishers=false;
+ }
 }
 
 function notificationTypeName(type){
- const names={
-  warning:"Warning",
-  account:"Account Update",
-  payment:"Payment Update",
-  announcement:"General Announcement"
- };
+ const names={warning:"Warning",account:"Account Update",payment:"Payment Update",announcement:"General Announcement"};
  return names[type]||"Notification";
 }
 
-async function deletePublisherNotification(notificationId,publisherId,button){
- if(!adminVerified||!adminUserId){
-  alert("Admin verification required.");
-  return;
- }
-
- if(!confirm("Are you sure you want to permanently delete this notification? This action cannot be undone.")){
-  return;
- }
-
- button.disabled=true;
- button.textContent="Deleting...";
+// DELETE NOTIFICATION
+async function deletePublisherNotification(id,publisherId){
+ if(!adminVerified) return;
+ if(!confirm("Permanently delete this notification?")) return;
 
  const {error}=await db.from("publisher_notifications")
-  .delete()
-  .eq("id",notificationId)
-  .eq("publisher_id",publisherId);
+  .delete().eq("id",id).eq("publisher_id",publisherId);
 
- if(error){
-  alert("Notification deletion failed: "+error.message);
-  button.disabled=false;
-  button.textContent="Delete Notification";
-  return;
- }
-
- alert("Notification deleted successfully.");
+ if(error){alert("Delete failed: "+error.message);return;}
+ alert("Notification deleted.");
  await loadPublishers();
 }
 
-// PUBLISHER NOTIFICATION + AUTOMATIC EMAIL
-
-async function sendPublisherNotification(publisherId,typeSelect,titleInput,messageInput,button){
- if(!adminVerified||!adminUserId){
-  alert("Admin verification required. Please login again.");
-  return;
- }
+// SEND NOTIFICATION AND EMAIL
+async function sendPublisherNotification(publisherId,typeSelect,titleInput,messageInput){
+ if(!adminVerified||!adminUserId) return;
 
  const type=typeSelect.value;
  const title=titleInput.value.trim();
  const message=messageInput.value.trim();
 
- if(!title){
-  alert("Please enter a notification title.");
-  return;
- }
-
- if(title.length>120){
-  alert("Title cannot exceed 120 characters.");
-  return;
- }
-
- if(message.length<5){
-  alert("Notification message must contain at least 5 characters.");
-  return;
- }
-
- if(message.length>2000){
-  alert("Notification message cannot exceed 2000 characters.");
-  return;
- }
-
- if(!confirm("Send this "+notificationTypeName(type)+" to this publisher? An email will also be attempted.")){
-  return;
- }
-
- button.disabled=true;
- button.textContent="Saving Notification...";
-
- let notificationSaved=false;
+ if(!title){alert("Enter notification title.");return;}
+ if(title.length>120){alert("Title maximum is 120 characters.");return;}
+ if(message.length<5){alert("Message must contain at least 5 characters.");return;}
+ if(message.length>2000){alert("Message maximum is 2000 characters.");return;}
+ if(!confirm("Save this notification and attempt to email the publisher?")) return;
 
  try{
-  const {data:notification,error:insertError}=await db
-   .from("publisher_notifications")
+  const {data,error}=await db.from("publisher_notifications")
    .insert({
     publisher_id:publisherId,
     admin_id:adminUserId,
@@ -760,194 +529,101 @@ async function sendPublisherNotification(publisherId,typeSelect,titleInput,messa
     title:title,
     message:message
    })
-   .select("id")
-   .single();
+   .select("id").single();
 
-  if(insertError){
-   throw new Error("Notification could not be saved: "+insertError.message);
-  }
+  if(error) throw new Error("Notification save failed: "+error.message);
+  if(!data||!data.id) throw new Error("Notification ID was not returned.");
 
-  if(!notification||!notification.id){
-   throw new Error("Notification save could not be confirmed.");
-  }
-
-  notificationSaved=true;
-
-  button.textContent="Sending Email...";
-
-  const {data:emailData,error:emailError}=await db.functions.invoke(
-   "send-publisher-email",
-   {
-    body:{
-     notification_id:notification.id
-    }
-   }
-  );
+  const {data:emailData,error:emailError}=await db.functions.invoke("send-publisher-email",{
+   body:{notification_id:data.id}
+  });
 
   if(emailError){
-   console.error("Publisher email error:",emailError);
-
-   alert(
-    "Notification saved successfully in BZlikely.\n\n"+
-    "However, email could not be sent or confirmed.\n"+
-    "Email error: "+emailError.message
-   );
-
+   alert("Notification saved, but email failed or could not be confirmed:\n"+emailError.message);
   }else if(!emailData||emailData.success!==true){
-
-   alert(
-    "Notification saved successfully in BZlikely.\n\n"+
-    "Email service did not confirm success: "+
-    (emailData&&emailData.error?emailData.error:"Unknown email error.")
-   );
-
+   alert("Notification saved, but email service did not confirm success:\n"+
+    (emailData&&emailData.error?emailData.error:"Unknown email error"));
   }else{
-
-   alert(
-    "Notification saved successfully in BZlikely.\n\n"+
-    "Email accepted by Gmail.\n"+
-    "Publisher notification ID: "+notification.id
-   );
+   alert("Notification saved. Email accepted by Gmail. This does not guarantee inbox delivery.");
   }
 
   await loadPublishers();
-
- }catch(error){
-  console.error("Notification process error:",error);
-
-  if(notificationSaved){
-   alert(
-    "Notification was saved in BZlikely, but another step failed.\n\n"+
-    (error.message||"Unknown error.")
-   );
-   try{
-    await loadPublishers();
-   }catch(refreshError){
-    console.error("Publisher list refresh failed:",refreshError);
-   }
-  }else{
-   alert(error.message||"Notification could not be saved.");
-  }
-
- }finally{
-  button.disabled=false;
-  button.textContent="Send Notification";
+ }catch(err){
+  alert(err.message||String(err));
  }
 }
 
-async function sendPublisherWarning(publisherId,input,button){
+// SEND WARNING
+async function sendPublisherWarning(publisherId,input){
  if(!adminVerified||!adminUserId) return;
-
- const warningMessage=input.value.trim();
-
- if(warningMessage.length<5){
-  alert("Warning message must contain at least 5 characters.");
-  return;
- }
-
- if(warningMessage.length>2000){
-  alert("Warning message cannot exceed 2000 characters.");
-  return;
- }
-
- if(!confirm("Are you sure you want to send this warning to the publisher?")){
-  return;
- }
-
- button.disabled=true;
- button.textContent="Sending...";
+ const warning=input.value.trim();
+ if(warning.length<5){alert("Warning must contain at least 5 characters.");return;}
+ if(warning.length>2000){alert("Warning maximum is 2000 characters.");return;}
+ if(!confirm("Send this warning to the publisher?")) return;
 
  const {error}=await db.from("publisher_warnings").insert({
   publisher_id:publisherId,
   admin_id:adminUserId,
-  warning_message:warningMessage
+  warning_message:warning
  });
 
- if(error){
-  alert("Warning could not be sent: "+error.message);
-  button.disabled=false;
-  button.textContent="Send Warning";
-  return;
- }
-
- alert("Warning successfully saved for this publisher.");
+ if(error){alert("Warning failed: "+error.message);return;}
+ alert("Warning saved successfully.");
  await loadPublishers();
 }
 
+// PAYMENT STATUS
 async function changePaymentStatus(publisherId,status,reason){
  if(!adminVerified) return;
-
- const cleanReason=(reason||"").trim();
-
- if(status==="rejected"&&!cleanReason){
-  alert("Please write a rejection reason before rejecting bank details.");
-  return;
+ const clean=(reason||"").trim();
+ if(status==="rejected"&&!clean){
+  alert("Rejection reason is required.");return;
  }
-
- if(!confirm("Change payment verification status to "+status+"?")) return;
+ if(!confirm("Change payment status to "+status+"?")) return;
 
  const {error}=await db.from("publisher_payment_methods")
   .update({
    payment_status:status,
-   rejection_reason:status==="rejected"?cleanReason:null,
+   rejection_reason:status==="rejected"?clean:null,
    updated_at:new Date().toISOString()
   })
   .eq("publisher_id",publisherId);
 
- if(error){
-  alert("Payment status update failed: "+error.message);
-  return;
- }
-
- alert("Payment verification status updated: "+status);
+ if(error){alert("Payment update failed: "+error.message);return;}
+ alert("Payment status updated.");
  await loadPublishers();
 }
 
+// APPROVE / REJECT PUBLISHER
 async function changePublisherStatus(id,status){
  if(!adminVerified) return;
-
- const warning=status==="rejected"
-  ?"Reject this publisher? Their tracking links will stop working."
-  :"Approve this publisher?";
-
- if(!confirm(warning)) return;
+ if(!confirm("Set publisher status to "+status+"?")) return;
 
  const {error}=await db.from("publishers")
   .update({status:status})
   .eq("id",id);
 
- if(error){
-  alert("Publisher update failed: "+error.message);
-  return;
- }
-
- alert("Publisher status updated: "+status);
+ if(error){alert("Publisher update failed: "+error.message);return;}
+ alert("Publisher status updated.");
  await loadPublishers();
 }
 
+// ACTIVATE / DEACTIVATE
 async function changePublisherActive(id,active){
  if(!adminVerified) return;
-
  const action=active?"reactivate":"deactivate";
-
- if(!confirm("Are you sure you want to "+action+" this publisher account?")){
-  return;
- }
+ if(!confirm("Are you sure you want to "+action+" this account?")) return;
 
  const {error}=await db.from("publishers")
   .update({is_active:active})
   .eq("id",id);
 
- if(error){
-  alert("Account "+action+" failed: "+error.message);
-  return;
- }
-
- alert("Publisher account "+
-  (active?"reactivated":"deactivated")+" successfully.");
+ if(error){alert("Account update failed: "+error.message);return;}
+ alert("Publisher account updated.");
  await loadPublishers();
 }
 
+// LOGOUT
 async function logout(){
  await db.auth.signOut();
  adminVerified=false;
