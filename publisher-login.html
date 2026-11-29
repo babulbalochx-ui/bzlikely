@@ -75,8 +75,6 @@ a{color:#1746a2}
 
 <script>
 const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
-
-// Paste your current Supabase Publishable Key here.
 const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
 
 const supabaseClient = window.supabase.createClient(
@@ -170,7 +168,7 @@ form.addEventListener("submit", async function(event) {
     const {data: publisher, error: statusError} =
       await supabaseClient
         .from("publishers")
-        .select("status,is_active")
+        .select("status,is_active,is_deleted")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -183,6 +181,14 @@ form.addEventListener("submit", async function(event) {
       await supabaseClient.auth.signOut();
       showMessage(
         "Publisher record not found. Please contact BZlikely support."
+      );
+      return;
+    }
+
+    if(publisher.is_deleted === true) {
+      await supabaseClient.auth.signOut();
+      showMessage(
+        "Your BZlikely publisher account has been deactivated by our administration. If you believe this happened by mistake, please contact bzlikelybusiness@gmail.com."
       );
       return;
     }
