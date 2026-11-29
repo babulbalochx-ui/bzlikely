@@ -83,9 +83,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="dashboard" class="hidden">
 
 <div class="card">
-<h3>Email System Test</h3>
-<p class="small">Send a test email to the BZlikely company email address to verify the email connection.</p>
-<button class="testEmailBtn" id="testEmailButton" onclick="testEmailSystem()">Send Test Email</button>
+<h3>Publisher Notification Email Test</h3>
+<p class="small">Send the existing test notification to your own registered publisher email address.</p>
+<button class="testEmailBtn" id="testEmailButton" onclick="testEmailSystem()">Send Publisher Test Email</button>
 <div id="emailTestMessage"></div>
 </div>
 
@@ -216,7 +216,7 @@ async function start(){
  }
 }
 
-// TEST EMAIL FUNCTION
+// PUBLISHER NOTIFICATION EMAIL TEST
 
 async function testEmailSystem(){
  if(!adminVerified||!adminUserId){
@@ -227,25 +227,27 @@ async function testEmailSystem(){
  const button=document.getElementById("testEmailButton");
  const message=document.getElementById("emailTestMessage");
 
- if(!confirm("Send a test email to bzlikelybusiness@gmail.com?")){
+ if(!confirm("Send the existing test notification to your own registered publisher email?")){
   return;
  }
 
  button.disabled=true;
- button.textContent="Sending Test Email...";
+ button.textContent="Sending Publisher Email...";
  message.textContent="Connecting to BZlikely email service...";
 
  try{
   const {data,error}=await db.functions.invoke(
    "test-bzlikely-email",
    {
-    body:{}
+    body:{
+     notification_id:"b17ada99-b8ba-4d13-a703-ebfbcd9f3c25"
+    }
    }
   );
 
   if(error){
-   console.error("Test email function error:",error);
-   throw new Error(error.message||"Email function request failed.");
+   console.error("Publisher email function error:",error);
+   throw new Error(error.message||"Publisher email request failed.");
   }
 
   if(!data||data.success!==true){
@@ -258,18 +260,18 @@ async function testEmailSystem(){
 
   message.textContent=
    "SUCCESS: "+data.message+
-   "\nCheck the inbox of bzlikelybusiness@gmail.com.";
+   "\nCheck your registered publisher email inbox and Spam folder.";
 
-  alert("Test email request accepted. Please check the company Gmail inbox.");
+  alert("Publisher notification email request accepted. Please check your publisher email inbox.");
 
  }catch(error){
-  console.error("Email test failed:",error);
-  message.textContent="EMAIL TEST FAILED: "+
+  console.error("Publisher email test failed:",error);
+  message.textContent="PUBLISHER EMAIL TEST FAILED: "+
    (error.message||"Unknown error. Please try again.");
 
  }finally{
   button.disabled=false;
-  button.textContent="Send Test Email";
+  button.textContent="Send Publisher Test Email";
  }
 }
 
@@ -756,7 +758,7 @@ async function sendPublisherNotification(publisherId,typeSelect,titleInput,messa
   return;
  }
 
- alert("Notification successfully sent to this publisher.");
+ alert("Notification successfully saved for this publisher.");
  await loadPublishers();
 }
 
