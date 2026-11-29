@@ -599,7 +599,6 @@ async function changePaymentStatus(publisherId,status,reason){
  if(!confirm("Change payment status to "+status+"?")) return;
 
  try{
-  // FIRST: UPDATE PAYMENT STATUS
   const {error:updateError}=await db.from("publisher_payment_methods")
    .update({
     payment_status:status,
@@ -613,14 +612,12 @@ async function changePaymentStatus(publisherId,status,reason){
    return;
   }
 
-  // PENDING DOES NOT SEND NOTIFICATION OR EMAIL
   if(status==="pending"){
    alert("Payment status changed to Pending. No notification or email was sent.");
    await loadPublishers();
    return;
   }
 
-  // PREPARE APPROVAL OR REJECTION MESSAGE
   let title="";
   let message="";
 
@@ -634,7 +631,6 @@ async function changePaymentStatus(publisherId,status,reason){
     "\n\nPlease review the reason, correct your bank details, and submit them again.";
   }
 
-  // SECOND: SAVE IN-APP NOTIFICATION
   const {data:notification,error:notificationError}=await db
    .from("publisher_notifications")
    .insert({
@@ -648,11 +644,8 @@ async function changePaymentStatus(publisherId,status,reason){
    .single();
 
   if(notificationError){
-   alert(
-    "Payment status was updated, but in-app notification could not be saved.\n\n"+
-    "Error: "+notificationError.message+
-    "\n\nEmail was not attempted."
-   );
+   alert("Payment status was updated, but in-app notification could not be saved.\n\nError: "+
+    notificationError.message+"\n\nEmail was not attempted.");
    await loadPublishers();
    return;
   }
@@ -663,42 +656,25 @@ async function changePaymentStatus(publisherId,status,reason){
    return;
   }
 
-  // THIRD: SEND EMAIL USING EXISTING EDGE FUNCTION
   const {data:emailData,error:emailError}=await db.functions.invoke(
    "send-publisher-email",
    {body:{notification_id:notification.id}}
   );
 
   if(emailError){
-   alert(
-    "Payment status updated successfully.\n"+
-    "In-app notification saved successfully.\n"+
-    "BUT email failed or could not be confirmed.\n\n"+
-    "Email error: "+emailError.message
-   );
+   alert("Payment status updated successfully.\nIn-app notification saved successfully.\nBUT email failed or could not be confirmed.\n\nEmail error: "+emailError.message);
    await loadPublishers();
    return;
   }
 
   if(!emailData||emailData.success!==true){
-   alert(
-    "Payment status updated successfully.\n"+
-    "In-app notification saved successfully.\n"+
-    "BUT email service did not confirm success.\n\n"+
-    "Email response: "+
-    (emailData&&emailData.error?emailData.error:JSON.stringify(emailData))
-   );
+   alert("Payment status updated successfully.\nIn-app notification saved successfully.\nBUT email service did not confirm success.\n\nEmail response: "+
+    (emailData&&emailData.error?emailData.error:JSON.stringify(emailData)));
    await loadPublishers();
    return;
   }
 
-  alert(
-   "SUCCESS!\n\n"+
-   "Payment status updated.\n"+
-   "Publisher in-app notification saved.\n"+
-   "Email accepted by Gmail.\n\n"+
-   "Note: Gmail acceptance does not guarantee inbox delivery. Publisher should check Spam too."
-  );
+  alert("SUCCESS!\n\nPayment status updated.\nPublisher in-app notification saved.\nEmail accepted by Gmail.\n\nNote: Gmail acceptance does not guarantee inbox delivery. Publisher should check Spam too.");
 
   await loadPublishers();
 
@@ -708,18 +684,96 @@ async function changePaymentStatus(publisherId,status,reason){
  }
 }
 
-// APPROVE / REJECT PUBLISHER
+// APPROVE / REJECT PUBLISHER WITH AUTOMATIC NOTIFICATION + EMAIL
 async function changePublisherStatus(id,status){
- if(!adminVerified) return;
+ if(!adminVerified||!adminUserId){
+  alert("Admin verification required.");
+  return;
+ }
+
+ if(!["approved","rejected"].includes(status)){
+  alert("Invalid publisher status.");
+  return;
+ }
+
  if(!confirm("Set publisher status to "+status+"?")) return;
 
- const {error}=await db.from("publishers")
-  .update({status:status})
-  .eq("id",id);
+ try{
+  // FIRST: UPDATE PUBLISHER STATUS
+  const {error:updateError}=await db.from("publishers")
+   .update({status:status})
+   .eq("id",id);
 
- if(error){alert("Publisher update failed: "+error.message);return;}
- alert("Publisher status updated.");
- await loadPublishers();
+  if(updateError){
+   alert("Publisher update failed: "+updateError.message);
+   return;
+  }
+
+  // PREPARE NOTIFICATION
+  let title="";
+  let message="";
+
+  if(status==="approved"){
+   title="Publisher Account Approved";
+   message="Congratulations! Your BZlikely publisher account has been approved by our administration. You can now log in to your publisher account and access the available features.";
+  }else{
+   title="Publisher Account Rejected";
+   message="Your BZlikely publisher application has been rejected by our administration. Please contact BZlikely support if you need clarification.";
+  }
+
+  // SECOND: SAVE IN-APP NOTIFICATION
+  const {data:notification,error:notificationError}=await db
+   .from("publisher_notifications")
+   .insert({
+    publisher_id:id,
+    admin_id:adminUserId,
+    notification_type:"account",
+    title:title,
+    message:message
+   })
+   .select("id")
+   .single();
+
+  if(notificationError){
+   alert("Publisher status updated, but notification could not be saved.\n\nError: "+
+    notificationError.message+"\n\nEmail was not attempted.");
+   await loadPublishers();
+   return;
+  }
+
+  if(!notification||!notification.id){
+   alert("Publisher status updated, but notification ID was not returned. Email was not attempted.");
+   await loadPublishers();
+   return;
+  }
+
+  // THIRD: SEND EMAIL
+  const {data:emailData,error:emailError}=await db.functions.invoke(
+   "send-publisher-email",
+   {body:{notification_id:notification.id}}
+  );
+
+  if(emailError){
+   alert("Publisher status updated.\nIn-app notification saved.\nBUT email failed or could not be confirmed.\n\nEmail error: "+emailError.message);
+   await loadPublishers();
+   return;
+  }
+
+  if(!emailData||emailData.success!==true){
+   alert("Publisher status updated.\nIn-app notification saved.\nBUT email service did not confirm success.\n\nEmail response: "+
+    (emailData&&emailData.error?emailData.error:JSON.stringify(emailData)));
+   await loadPublishers();
+   return;
+  }
+
+  alert("SUCCESS!\n\nPublisher status updated to "+status+".\nIn-app notification saved.\nEmail accepted by Gmail.\n\nGmail acceptance does not guarantee inbox delivery. Publisher should also check Spam.");
+
+  await loadPublishers();
+
+ }catch(err){
+  alert("Publisher approval action error: "+(err.message||String(err)));
+  await loadPublishers();
+ }
 }
 
 // ACTIVATE / DEACTIVATE
