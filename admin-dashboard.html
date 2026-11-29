@@ -119,7 +119,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <script>
 const SUPABASE_URL="https://acnpjyluvhvckrncqkyz.supabase.co";
-const SUPABASE_KEY="sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+const SUPABASE_KEY="sb_publishable_dXscx_nVGSXi8lm6qgra_Q_VqAGIXaZ";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -709,8 +709,13 @@ async function deletePublisherNotification(notificationId,publisherId,button){
  await loadPublishers();
 }
 
+// PUBLISHER NOTIFICATION + AUTOMATIC EMAIL
+
 async function sendPublisherNotification(publisherId,typeSelect,titleInput,messageInput,button){
- if(!adminVerified||!adminUserId) return;
+ if(!adminVerified||!adminUserId){
+  alert("Admin verification required. Please login again.");
+  return;
+ }
 
  const type=typeSelect.value;
  const title=titleInput.value.trim();
@@ -736,30 +741,98 @@ async function sendPublisherNotification(publisherId,typeSelect,titleInput,messa
   return;
  }
 
- if(!confirm("Send this "+notificationTypeName(type)+" to this publisher?")){
+ if(!confirm("Send this "+notificationTypeName(type)+" to this publisher? An email will also be attempted.")){
   return;
  }
 
  button.disabled=true;
- button.textContent="Sending...";
+ button.textContent="Saving Notification...";
 
- const {error}=await db.from("publisher_notifications").insert({
-  publisher_id:publisherId,
-  admin_id:adminUserId,
-  notification_type:type,
-  title:title,
-  message:message
- });
+ let notificationSaved=false;
 
- if(error){
-  alert("Notification could not be sent: "+error.message);
+ try{
+  const {data:notification,error:insertError}=await db
+   .from("publisher_notifications")
+   .insert({
+    publisher_id:publisherId,
+    admin_id:adminUserId,
+    notification_type:type,
+    title:title,
+    message:message
+   })
+   .select("id")
+   .single();
+
+  if(insertError){
+   throw new Error("Notification could not be saved: "+insertError.message);
+  }
+
+  if(!notification||!notification.id){
+   throw new Error("Notification save could not be confirmed.");
+  }
+
+  notificationSaved=true;
+
+  button.textContent="Sending Email...";
+
+  const {data:emailData,error:emailError}=await db.functions.invoke(
+   "send-publisher-email",
+   {
+    body:{
+     notification_id:notification.id
+    }
+   }
+  );
+
+  if(emailError){
+   console.error("Publisher email error:",emailError);
+
+   alert(
+    "Notification saved successfully in BZlikely.\n\n"+
+    "However, email could not be sent or confirmed.\n"+
+    "Email error: "+emailError.message
+   );
+
+  }else if(!emailData||emailData.success!==true){
+
+   alert(
+    "Notification saved successfully in BZlikely.\n\n"+
+    "Email service did not confirm success: "+
+    (emailData&&emailData.error?emailData.error:"Unknown email error.")
+   );
+
+  }else{
+
+   alert(
+    "Notification saved successfully in BZlikely.\n\n"+
+    "Email accepted by Gmail.\n"+
+    "Publisher notification ID: "+notification.id
+   );
+  }
+
+  await loadPublishers();
+
+ }catch(error){
+  console.error("Notification process error:",error);
+
+  if(notificationSaved){
+   alert(
+    "Notification was saved in BZlikely, but another step failed.\n\n"+
+    (error.message||"Unknown error.")
+   );
+   try{
+    await loadPublishers();
+   }catch(refreshError){
+    console.error("Publisher list refresh failed:",refreshError);
+   }
+  }else{
+   alert(error.message||"Notification could not be saved.");
+  }
+
+ }finally{
   button.disabled=false;
   button.textContent="Send Notification";
-  return;
  }
-
- alert("Notification successfully saved for this publisher.");
- await loadPublishers();
 }
 
 async function sendPublisherWarning(publisherId,input,button){
