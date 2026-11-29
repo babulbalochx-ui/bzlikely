@@ -572,26 +572,140 @@ async function sendPublisherWarning(publisherId,input){
  await loadPublishers();
 }
 
-// PAYMENT STATUS
+// PAYMENT STATUS WITH AUTOMATIC NOTIFICATION + EMAIL
 async function changePaymentStatus(publisherId,status,reason){
- if(!adminVerified) return;
- const clean=(reason||"").trim();
- if(status==="rejected"&&!clean){
-  alert("Rejection reason is required.");return;
+ if(!adminVerified||!adminUserId){
+  alert("Admin verification required.");
+  return;
  }
+
+ const clean=(reason||"").trim();
+
+ if(!["pending","approved","rejected"].includes(status)){
+  alert("Invalid payment status.");
+  return;
+ }
+
+ if(status==="rejected"&&!clean){
+  alert("Rejection reason is required.");
+  return;
+ }
+
+ if(status==="rejected"&&clean.length>2000){
+  alert("Rejection reason maximum is 2000 characters.");
+  return;
+ }
+
  if(!confirm("Change payment status to "+status+"?")) return;
 
- const {error}=await db.from("publisher_payment_methods")
-  .update({
-   payment_status:status,
-   rejection_reason:status==="rejected"?clean:null,
-   updated_at:new Date().toISOString()
-  })
-  .eq("publisher_id",publisherId);
+ try{
+  // FIRST: UPDATE PAYMENT STATUS
+  const {error:updateError}=await db.from("publisher_payment_methods")
+   .update({
+    payment_status:status,
+    rejection_reason:status==="rejected"?clean:null,
+    updated_at:new Date().toISOString()
+   })
+   .eq("publisher_id",publisherId);
 
- if(error){alert("Payment update failed: "+error.message);return;}
- alert("Payment status updated.");
- await loadPublishers();
+  if(updateError){
+   alert("Payment update failed: "+updateError.message);
+   return;
+  }
+
+  // PENDING DOES NOT SEND NOTIFICATION OR EMAIL
+  if(status==="pending"){
+   alert("Payment status changed to Pending. No notification or email was sent.");
+   await loadPublishers();
+   return;
+  }
+
+  // PREPARE APPROVAL OR REJECTION MESSAGE
+  let title="";
+  let message="";
+
+  if(status==="approved"){
+   title="Payment Details Approved";
+   message="Good news! Your bank/payment details have been approved by BZlikely administration. Your payment details are now verified.";
+  }else{
+   title="Payment Details Rejected";
+   message="Your bank/payment details have been rejected by BZlikely administration.\n\nReason for Rejection:\n"+
+    clean+
+    "\n\nPlease review the reason, correct your bank details, and submit them again.";
+  }
+
+  // SECOND: SAVE IN-APP NOTIFICATION
+  const {data:notification,error:notificationError}=await db
+   .from("publisher_notifications")
+   .insert({
+    publisher_id:publisherId,
+    admin_id:adminUserId,
+    notification_type:"payment",
+    title:title,
+    message:message
+   })
+   .select("id")
+   .single();
+
+  if(notificationError){
+   alert(
+    "Payment status was updated, but in-app notification could not be saved.\n\n"+
+    "Error: "+notificationError.message+
+    "\n\nEmail was not attempted."
+   );
+   await loadPublishers();
+   return;
+  }
+
+  if(!notification||!notification.id){
+   alert("Payment status updated, but notification ID was not returned. Email was not attempted.");
+   await loadPublishers();
+   return;
+  }
+
+  // THIRD: SEND EMAIL USING EXISTING EDGE FUNCTION
+  const {data:emailData,error:emailError}=await db.functions.invoke(
+   "send-publisher-email",
+   {body:{notification_id:notification.id}}
+  );
+
+  if(emailError){
+   alert(
+    "Payment status updated successfully.\n"+
+    "In-app notification saved successfully.\n"+
+    "BUT email failed or could not be confirmed.\n\n"+
+    "Email error: "+emailError.message
+   );
+   await loadPublishers();
+   return;
+  }
+
+  if(!emailData||emailData.success!==true){
+   alert(
+    "Payment status updated successfully.\n"+
+    "In-app notification saved successfully.\n"+
+    "BUT email service did not confirm success.\n\n"+
+    "Email response: "+
+    (emailData&&emailData.error?emailData.error:JSON.stringify(emailData))
+   );
+   await loadPublishers();
+   return;
+  }
+
+  alert(
+   "SUCCESS!\n\n"+
+   "Payment status updated.\n"+
+   "Publisher in-app notification saved.\n"+
+   "Email accepted by Gmail.\n\n"+
+   "Note: Gmail acceptance does not guarantee inbox delivery. Publisher should check Spam too."
+  );
+
+  await loadPublishers();
+
+ }catch(err){
+  alert("Payment action error: "+(err.message||String(err)));
+  await loadPublishers();
+ }
 }
 
 // APPROVE / REJECT PUBLISHER
