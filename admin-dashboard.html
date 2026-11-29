@@ -1036,20 +1036,81 @@ async function changePublisherStatus(id,status){
  }
 }
 
-// ACTIVATE / DEACTIVATE
+// ACTIVATE / DEACTIVATE WITH AUTOMATIC NOTIFICATION + EMAIL
 async function changePublisherActive(id,active){
- if(!adminVerified) return;
+ if(!adminVerified||!adminUserId){
+  alert("Admin verification required.");
+  return;
+ }
+
+ if(typeof active!=="boolean"){
+  alert("Invalid account action.");
+  return;
+ }
+
  const action=active?"reactivate":"deactivate";
+ const actionTitle=active?"Reactivate":"Deactivate";
+
  if(!confirm("Are you sure you want to "+action+" this account?")) return;
 
- const {error}=await db.from("publishers")
-  .update({is_active:active})
-  .eq("id",id)
-  .eq("is_deleted",false);
+ try{
+  const {data:updateData,error:updateError}=await db.from("publishers")
+   .update({is_active:active})
+   .eq("id",id)
+   .eq("is_deleted",false)
+   .select("id")
+   .maybeSingle();
 
- if(error){alert("Account update failed: "+error.message);return;}
- alert("Publisher account updated.");
- await loadPublishers();
+  if(updateError){
+   alert("Account update failed: "+updateError.message);
+   return;
+  }
+
+  if(!updateData){
+   alert("No account was updated. The publisher may already be deleted or the account state may have changed.");
+   await loadPublishers();
+   return;
+  }
+
+  const title=active
+   ?"Your BZlikely Publisher Account Has Been Reactivated"
+   :"Your BZlikely Publisher Account Has Been Deactivated";
+
+  const message=active
+   ?"Your BZlikely publisher account has been reactivated by our administration. You may now try to log in. Login access still depends on your publisher approval status. If you need help, contact "+SUPPORT_EMAIL+"."
+   :"Your BZlikely publisher account has been deactivated by our administration. You cannot log in while your account remains deactivated. If you believe this action was made by mistake, please contact BZlikely support at "+SUPPORT_EMAIL+".";
+
+  let notificationResult="";
+
+  try{
+   notificationResult=await createAccountNotification(id,title,message);
+  }catch(notificationError){
+   notificationResult="In-app notification/email process failed: "+notificationError.message;
+  }
+
+  if(notificationResult.startsWith("In-app notification saved. Email accepted")){
+   alert(
+    "SUCCESS!\n\n"+
+    "Publisher account "+action+"d successfully.\n"+
+    "In-app notification saved.\n"+
+    "Email accepted by Gmail.\n\n"+
+    "Note: Gmail acceptance does not guarantee inbox delivery. Publisher should also check Spam."
+   );
+  }else{
+   alert(
+    "ACCOUNT "+actionTitle.toUpperCase()+" COMPLETED.\n\n"+
+    "Publisher account status was updated.\n\n"+
+    notificationResult+
+    "\n\nPlease check the notification history and email service before retrying."
+   );
+  }
+
+  await loadPublishers();
+
+ }catch(err){
+  alert("Account "+action+" error: "+(err.message||String(err)));
+  await loadPublishers();
+ }
 }
 
 // LOGOUT
