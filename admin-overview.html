@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -166,6 +167,7 @@ th { color:var(--muted); font-weight:600; }
     margin:12px 0;
     font-size:13px;
     display:none;
+    overflow-wrap:anywhere;
 }
 .message.error { background:#ffe8e8; color:#a32121; }
 .message.info { background:#e8efff; color:#2448bb; }
@@ -400,31 +402,49 @@ function toggleMenu() {
     document.getElementById("overlay").classList.toggle("show");
 }
 
+/* ADMIN VERIFICATION - SAME METHOD AS WORKING ADMIN DASHBOARD */
+
 async function verifyAdmin() {
     const { data: sessionData, error: sessionError } =
         await db.auth.getSession();
 
-    if (sessionError || !sessionData.session) {
+    if (sessionError) {
+        throw new Error(
+            "Session error: " + sessionError.message
+        );
+    }
+
+    if (!sessionData.session) {
+        document.getElementById("welcomeText").textContent =
+            "Admin login required.";
+
         window.location.replace("admin-dashboard.html");
         return false;
     }
 
     const user = sessionData.session.user;
 
-    const { data: admin, error } = await db
+    const { data, error } = await db
         .from("admins")
         .select("user_id")
         .eq("user_id", user.id)
         .maybeSingle();
 
-    if (error || !admin) {
-        await db.auth.signOut();
-        alert("Access denied. Administrator account not verified.");
-        window.location.replace("admin-dashboard.html");
-        return false;
+    if (error) {
+        throw new Error(
+            "Admin verification failed: " + error.message
+        );
+    }
+
+    if (!data) {
+        throw new Error(
+            "This account is not authorized as an admin. User ID: " +
+            user.id
+        );
     }
 
     currentAdmin = user;
+
     document.getElementById("welcomeText").textContent =
         "Welcome, " + (user.email || "Administrator");
 
@@ -439,6 +459,7 @@ async function logout() {
         return;
     }
 
+    currentAdmin = null;
     window.location.replace("admin-dashboard.html");
 }
 
@@ -449,7 +470,11 @@ function getDateRange() {
     let end = new Date(now);
 
     if (period === "today") {
-        start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        start = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
     } else if (period === "7") {
         start = new Date(now);
         start.setDate(start.getDate() - 6);
@@ -462,23 +487,50 @@ function getDateRange() {
         const startValue = document.getElementById("startDate").value;
         const endValue = document.getElementById("endDate").value;
 
-        if (!startValue || !endValue) return { start:null, end:null, valid:false };
+        if (!startValue || !endValue) {
+            return {
+                start:null,
+                end:null,
+                valid:false
+            };
+        }
 
         start = new Date(startValue + "T00:00:00");
         end = new Date(endValue + "T23:59:59.999");
 
         if (start > end) {
-            showMessage("Start date cannot be later than end date.", "error");
-            return { start:null, end:null, valid:false };
+            showMessage(
+                "Start date cannot be later than end date.",
+                "error"
+            );
+
+            return {
+                start:null,
+                end:null,
+                valid:false
+            };
         }
+    } else if (period === "all") {
+        start = null;
+        end = null;
     }
 
-    return { start, end, valid:true };
+    return {
+        start,
+        end,
+        valid:true
+    };
 }
 
 function dateFilter(query, column, range) {
-    if (range.start) query = query.gte(column, range.start.toISOString());
-    if (range.end) query = query.lte(column, range.end.toISOString());
+    if (range.start) {
+        query = query.gte(column, range.start.toISOString());
+    }
+
+    if (range.end) {
+        query = query.lte(column, range.end.toISOString());
+    }
+
     return query;
 }
 
@@ -488,40 +540,83 @@ async function getCount(table, configure) {
         head:true
     });
 
-    if (configure) query = configure(query);
+    if (configure) {
+        query = configure(query);
+    }
 
     const { count, error } = await query;
+
     if (error) throw error;
+
     return count || 0;
 }
 
 async function loadOverview() {
+    if (!currentAdmin) {
+        showMessage(
+            "Admin verification is required before loading Overview.",
+            "error"
+        );
+        return;
+    }
+
     hideMessage();
 
     const period = document.getElementById("periodFilter").value;
+
     document.getElementById("startDate").style.display =
         period === "custom" ? "inline-block" : "none";
+
     document.getElementById("endDate").style.display =
         period === "custom" ? "inline-block" : "none";
 
     const range = getDateRange();
+
     if (!range.valid) return;
 
     try {
-        const activePublisher = q => q.eq("is_deleted", false);
-        const deletedPublisher = q => q.eq("is_deleted", true);
+        const activePublisher = q =>
+            q.eq("is_deleted", false);
+
+        const deletedPublisher = q =>
+            q.eq("is_deleted", true);
 
         const [
-            total, pending, approved, rejected,
-            active, inactive, deleted, clicks
+            total,
+            pending,
+            approved,
+            rejected,
+            active,
+            inactive,
+            deleted,
+            clicks
         ] = await Promise.all([
-            getCount("publishers", q => activePublisher(q)),
-            getCount("publishers", q => activePublisher(q).eq("status","pending")),
-            getCount("publishers", q => activePublisher(q).eq("status","approved")),
-            getCount("publishers", q => activePublisher(q).eq("status","rejected")),
-            getCount("publishers", q => activePublisher(q).eq("is_active",true)),
-            getCount("publishers", q => activePublisher(q).eq("is_active",false)),
+            getCount("publishers", q =>
+                activePublisher(q)
+            ),
+
+            getCount("publishers", q =>
+                activePublisher(q).eq("status","pending")
+            ),
+
+            getCount("publishers", q =>
+                activePublisher(q).eq("status","approved")
+            ),
+
+            getCount("publishers", q =>
+                activePublisher(q).eq("status","rejected")
+            ),
+
+            getCount("publishers", q =>
+                activePublisher(q).eq("is_active",true)
+            ),
+
+            getCount("publishers", q =>
+                activePublisher(q).eq("is_active",false)
+            ),
+
             getCount("publishers", deletedPublisher),
+
             getCount("publisher_clicks")
         ]);
 
@@ -540,9 +635,11 @@ async function loadOverview() {
         ]);
 
     } catch (error) {
-        console.error(error);
+        console.error("Overview loading error:", error);
+
         showMessage(
-            "Overview data could not be loaded: " + error.message,
+            "Overview data could not be loaded: " +
+            (error.message || String(error)),
             "error"
         );
     }
@@ -558,61 +655,105 @@ function buildDailyCounts(rows, dateColumn, range) {
 
     if (!range.start || !range.end) {
         rows.forEach(row => {
-            const key = makeDayKey(new Date(row[dateColumn]));
+            const key = makeDayKey(
+                new Date(row[dateColumn])
+            );
+
             counts[key] = (counts[key] || 0) + 1;
         });
+
+        const sortedLabels = Object.keys(counts).sort();
+
         return {
-            labels:Object.keys(counts).sort(),
-            values:Object.keys(counts).sort().map(k => counts[k])
+            labels:sortedLabels,
+            values:sortedLabels.map(k => counts[k])
         };
     }
 
     const cursor = new Date(range.start);
     const last = new Date(range.end);
+
     cursor.setHours(0,0,0,0);
     last.setHours(0,0,0,0);
 
     while (cursor <= last) {
         const key = makeDayKey(cursor);
+
         labels.push(key);
         counts[key] = 0;
+
         cursor.setDate(cursor.getDate() + 1);
     }
 
     rows.forEach(row => {
-        const key = makeDayKey(new Date(row[dateColumn]));
-        if (Object.prototype.hasOwnProperty.call(counts,key)) {
+        const key = makeDayKey(
+            new Date(row[dateColumn])
+        );
+
+        if (
+            Object.prototype.hasOwnProperty.call(
+                counts,
+                key
+            )
+        ) {
             counts[key]++;
         }
     });
 
-    return { labels, values:labels.map(k => counts[k]) };
+    return {
+        labels,
+        values:labels.map(k => counts[k])
+    };
 }
 
 async function loadCharts(range) {
-    let publisherQuery = db.from("publishers")
+    let publisherQuery = db
+        .from("publishers")
         .select("created_at")
         .eq("is_deleted",false);
 
-    let clickQuery = db.from("publisher_clicks")
+    let clickQuery = db
+        .from("publisher_clicks")
         .select("clicked_at");
 
-    publisherQuery = dateFilter(publisherQuery,"created_at",range);
-    clickQuery = dateFilter(clickQuery,"clicked_at",range);
+    publisherQuery = dateFilter(
+        publisherQuery,
+        "created_at",
+        range
+    );
 
-    const [publisherResult, clickResult] = await Promise.all([
+    clickQuery = dateFilter(
+        clickQuery,
+        "clicked_at",
+        range
+    );
+
+    const [
+        publisherResult,
+        clickResult
+    ] = await Promise.all([
         publisherQuery,
         clickQuery
     ]);
 
-    if (publisherResult.error) throw publisherResult.error;
-    if (clickResult.error) throw clickResult.error;
+    if (publisherResult.error) {
+        throw publisherResult.error;
+    }
+
+    if (clickResult.error) {
+        throw clickResult.error;
+    }
 
     const registrations = buildDailyCounts(
-        publisherResult.data || [], "created_at", range
+        publisherResult.data || [],
+        "created_at",
+        range
     );
+
     const clicks = buildDailyCounts(
-        clickResult.data || [], "clicked_at", range
+        clickResult.data || [],
+        "clicked_at",
+        range
     );
 
     drawChart(
@@ -635,8 +776,10 @@ function drawChart(canvasId, labels, values, label) {
 
     const config = {
         type:"line",
+
         data:{
             labels,
+
             datasets:[{
                 label,
                 data:values,
@@ -647,38 +790,60 @@ function drawChart(canvasId, labels, values, label) {
                 pointRadius:3
             }]
         },
+
         options:{
             responsive:true,
             maintainAspectRatio:false,
+
             plugins:{
-                legend:{display:false}
+                legend:{
+                    display:false
+                }
             },
+
             scales:{
                 y:{
                     beginAtZero:true,
-                    ticks:{precision:0}
+                    ticks:{
+                        precision:0
+                    }
                 },
+
                 x:{
-                    ticks:{maxTicksLimit:7}
+                    ticks:{
+                        maxTicksLimit:7
+                    }
                 }
             }
         }
     };
 
     if (canvasId === "registrationChart") {
-        if (registrationChart) registrationChart.destroy();
+        if (registrationChart) {
+            registrationChart.destroy();
+        }
+
         registrationChart = new Chart(canvas,config);
+
     } else {
-        if (clickChart) clickChart.destroy();
+        if (clickChart) {
+            clickChart.destroy();
+        }
+
         clickChart = new Chart(canvas,config);
     }
 }
 
 async function loadRecentActivities() {
     const body = document.getElementById("activityResults");
-    body.innerHTML = '<tr><td colspan="4" class="empty">Loading...</td></tr>';
 
-    const { data:actions, error } = await db
+    body.innerHTML =
+        '<tr><td colspan="4" class="empty">Loading...</td></tr>';
+
+    const {
+        data:actions,
+        error
+    } = await db
         .from("publisher_account_actions")
         .select("id, publisher_id, admin_id, action, created_at, notes")
         .order("created_at",{ascending:false})
@@ -687,20 +852,32 @@ async function loadRecentActivities() {
     if (error) throw error;
 
     if (!actions || actions.length === 0) {
-        body.innerHTML = '<tr><td colspan="4" class="empty">No admin activities recorded yet.</td></tr>';
+        body.innerHTML =
+            '<tr><td colspan="4" class="empty">No admin activities recorded yet.</td></tr>';
+
         return;
     }
 
-    const publisherIds = [...new Set(actions.map(a => a.publisher_id))];
-    const { data:publishers, error:publisherError } = await db
-        .from("publishers")
-        .select("id, full_name, email")
-        .in("id",publisherIds);
+    const publisherIds = [
+        ...new Set(actions.map(a => a.publisher_id).filter(Boolean))
+    ];
 
-    if (publisherError) throw publisherError;
+    let publishers = [];
+
+    if (publisherIds.length > 0) {
+        const result = await db
+            .from("publishers")
+            .select("id, full_name, email")
+            .in("id",publisherIds);
+
+        if (result.error) throw result.error;
+
+        publishers = result.data || [];
+    }
 
     const publisherMap = {};
-    (publishers || []).forEach(p => {
+
+    publishers.forEach(p => {
         publisherMap[p.id] = p;
     });
 
@@ -708,11 +885,13 @@ async function loadRecentActivities() {
 
     actions.forEach(action => {
         const publisher = publisherMap[action.publisher_id];
+
         const name = publisher
             ? publisher.full_name + " (" + publisher.email + ")"
             : "Publisher record unavailable";
 
         const tr = document.createElement("tr");
+
         [
             action.action || "—",
             name,
@@ -722,6 +901,7 @@ async function loadRecentActivities() {
                 : "—"
         ].forEach(value => {
             const td = document.createElement("td");
+
             td.textContent = value;
             tr.appendChild(td);
         });
@@ -731,40 +911,80 @@ async function loadRecentActivities() {
 }
 
 async function searchPublishers() {
-    const search = document.getElementById("publisherSearch").value.trim();
+    if (!currentAdmin) {
+        showMessage(
+            "Admin verification is required.",
+            "error"
+        );
+        return;
+    }
+
+    const search = document
+        .getElementById("publisherSearch")
+        .value
+        .trim();
+
     const body = document.getElementById("publisherResults");
     const message = document.getElementById("searchMessage");
 
     message.style.display = "none";
 
     if (search.length < 2) {
-        message.textContent = "Please enter at least 2 characters.";
+        message.textContent =
+            "Please enter at least 2 characters.";
+
         message.className = "message error";
         message.style.display = "block";
+
         return;
     }
 
-    body.innerHTML = '<tr><td colspan="6" class="empty">Searching...</td></tr>';
+    body.innerHTML =
+        '<tr><td colspan="6" class="empty">Searching...</td></tr>';
 
-    let query = db.from("publishers")
+    const safeSearch = search.replace(/[%(),]/g,"");
+
+    if (!safeSearch.trim()) {
+        message.textContent =
+            "Please enter a valid search term.";
+
+        message.className = "message error";
+        message.style.display = "block";
+
+        return;
+    }
+
+    const query = db
+        .from("publishers")
         .select("id, full_name, email, country, status, is_active, is_deleted, created_at")
-        .or("full_name.ilike.%" + search.replace(/[%(),]/g,"") +
-            "%,email.ilike.%" + search.replace(/[%(),]/g,"") + "%")
+        .or(
+            "full_name.ilike.%" + safeSearch +
+            "%,email.ilike.%" + safeSearch + "%"
+        )
         .order("created_at",{ascending:false})
         .limit(30);
 
-    const { data, error } = await query;
+    const {
+        data,
+        error
+    } = await query;
 
     if (error) {
         body.innerHTML = "";
-        message.textContent = "Search failed: " + error.message;
+
+        message.textContent =
+            "Search failed: " + error.message;
+
         message.className = "message error";
         message.style.display = "block";
+
         return;
     }
 
     if (!data || data.length === 0) {
-        body.innerHTML = '<tr><td colspan="6" class="empty">No matching publishers found.</td></tr>';
+        body.innerHTML =
+            '<tr><td colspan="6" class="empty">No matching publishers found.</td></tr>';
+
         return;
     }
 
@@ -789,27 +1009,35 @@ async function searchPublishers() {
 
         values.forEach(value => {
             const td = document.createElement("td");
+
             td.textContent = value;
             tr.appendChild(td);
         });
 
         const statusCell = document.createElement("td");
         const statusBadge = document.createElement("span");
-        statusBadge.className = "status " + statusClass;
+
+        statusBadge.className =
+            "status " + statusClass;
+
         statusBadge.textContent = p.is_deleted
             ? "Deleted"
             : (p.status || "Unknown");
+
         statusCell.appendChild(statusBadge);
         tr.appendChild(statusCell);
 
         const accountCell = document.createElement("td");
+
         accountCell.textContent = accountStatus;
         tr.appendChild(accountCell);
 
         const dateCell = document.createElement("td");
+
         dateCell.textContent = p.created_at
             ? new Date(p.created_at).toLocaleDateString()
             : "—";
+
         tr.appendChild(dateCell);
 
         body.appendChild(tr);
@@ -818,19 +1046,46 @@ async function searchPublishers() {
 
 function clearSearch() {
     document.getElementById("publisherSearch").value = "";
+
     document.getElementById("publisherResults").innerHTML =
         '<tr><td colspan="6" class="empty">Search for a publisher.</td></tr>';
-    document.getElementById("searchMessage").style.display = "none";
+
+    document.getElementById("searchMessage").style.display =
+        "none";
 }
 
-document.getElementById("publisherSearch").addEventListener("keydown", e => {
-    if (e.key === "Enter") searchPublishers();
-});
+document
+    .getElementById("publisherSearch")
+    .addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+            searchPublishers();
+        }
+    });
+
+/* START ADMIN OVERVIEW */
 
 async function startOverview() {
-    const allowed = await verifyAdmin();
-    if (!allowed) return;
-    await loadOverview();
+    try {
+        const allowed = await verifyAdmin();
+
+        if (!allowed) return;
+
+        await loadOverview();
+
+    } catch (error) {
+        console.error(
+            "Admin Overview Error:",
+            error
+        );
+
+        document.getElementById("welcomeText").textContent =
+            "Administrator verification failed.";
+
+        showMessage(
+            error.message || String(error),
+            "error"
+        );
+    }
 }
 
 startOverview();
