@@ -162,11 +162,10 @@ h1{font-size:22px}
 <div class="field">
 <label for="notificationType">Notification Type</label>
 <select id="notificationType" required>
-<option value="general">General</option>
+<option value="announcement">Announcement</option>
 <option value="account">Account</option>
 <option value="payment">Payment</option>
 <option value="warning">Warning</option>
-<option value="system">System</option>
 </select>
 </div>
 
@@ -205,11 +204,10 @@ h1{font-size:22px}
 
 <select id="typeFilter" onchange="renderNotifications()">
 <option value="all">All Types</option>
-<option value="general">General</option>
+<option value="announcement">Announcement</option>
 <option value="account">Account</option>
 <option value="payment">Payment</option>
 <option value="warning">Warning</option>
-<option value="system">System</option>
 </select>
 
 <button class="btn primary" onclick="loadNotifications()">↻ Refresh</button>
@@ -408,7 +406,7 @@ return `
 <div class="notification-meta">
 Publisher: ${escapeHtml(publisher?.full_name||"Unknown Publisher")}<br>
 Email: ${escapeHtml(publisher?.email||"Unavailable")}<br>
-Type: ${escapeHtml(n.notification_type||"General")}<br>
+Type: ${escapeHtml(n.notification_type||"Announcement")}<br>
 Date: ${escapeHtml(date)}
 </div>
 </div>
