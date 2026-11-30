@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BZlikely - Admin Overview</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#687386;
+    --primary:#315efb;
+    --border:#e5e9f2;
+    --sidebar:#111b32;
+}
+* { box-sizing:border-box; }
+body {
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+button,input,select { font:inherit; }
+.layout { display:flex; min-height:100vh; }
+.sidebar {
+    width:245px;
+    background:var(--sidebar);
+    color:white;
+    padding:22px 15px;
+    position:fixed;
+    inset:0 auto 0 0;
+    z-index:20;
+    overflow-y:auto;
+}
+.brand {
+    font-size:23px;
+    font-weight:bold;
+    padding:8px 12px 28px;
+}
+.brand span { color:#7da0ff; }
+.nav-title {
+    color:#8996b2;
+    font-size:11px;
+    padding:12px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+.nav-link {
+    display:block;
+    color:#dce4f5;
+    text-decoration:none;
+    padding:12px;
+    margin:4px 0;
+    border-radius:9px;
+    font-size:14px;
+}
+.nav-link.active { background:#294a9d; color:white; }
+.nav-link.disabled { opacity:.42; cursor:not-allowed; }
+.sidebar-note {
+    color:#8996b2;
+    font-size:12px;
+    line-height:1.6;
+    padding:15px 12px;
+}
+.main {
+    margin-left:245px;
+    width:calc(100% - 245px);
+    padding:26px;
+}
+.topbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:25px;
+}
+.topbar h1 { margin:0; font-size:25px; }
+.topbar p { color:var(--muted); margin:7px 0 0; font-size:13px; }
+.top-actions { display:flex; gap:9px; align-items:center; }
+.btn {
+    border:0;
+    background:var(--primary);
+    color:white;
+    border-radius:8px;
+    padding:10px 14px;
+    cursor:pointer;
+}
+.btn.secondary { background:#e8edff; color:#2448bb; }
+.menu-btn {
+    display:none;
+    border:0;
+    background:white;
+    padding:10px;
+    border-radius:8px;
+    font-size:20px;
+}
+.section-title {
+    font-size:17px;
+    margin:25px 0 14px;
+}
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+}
+.stat-card,.panel {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:18px;
+}
+.stat-label { color:var(--muted); font-size:13px; }
+.stat-value { font-size:27px; font-weight:bold; margin-top:12px; }
+.stat-sub { color:var(--muted); font-size:11px; margin-top:7px; }
+.grid-two {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+.panel h3 { font-size:15px; margin:0 0 16px; }
+.filters {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin-bottom:15px;
+}
+input,select {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:11px;
+    color:var(--text);
+}
+input[type="date"] { min-width:145px; }
+.search-input { flex:1; min-width:190px; }
+.chart-wrap { height:260px; position:relative; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td {
+    padding:12px 9px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+}
+th { color:var(--muted); font-weight:600; }
+.status {
+    display:inline-block;
+    border-radius:20px;
+    padding:5px 9px;
+    background:#edf1f8;
+    font-size:11px;
+}
+.status.approved { background:#e3f8eb; color:#16753c; }
+.status.pending { background:#fff3d9; color:#916000; }
+.status.rejected { background:#ffe7e7; color:#b32626; }
+.status.deleted { background:#eee8ff; color:#6138a5; }
+.message {
+    padding:12px;
+    border-radius:8px;
+    margin:12px 0;
+    font-size:13px;
+    display:none;
+}
+.message.error { background:#ffe8e8; color:#a32121; }
+.message.info { background:#e8efff; color:#2448bb; }
+.empty { color:var(--muted); padding:20px 0; text-align:center; }
+.overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#0008;
+    z-index:15;
+}
+.footer-note {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:25px;
+    line-height:1.6;
+}
+@media(max-width:1050px) {
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:750px) {
+    .sidebar { transform:translateX(-100%); transition:.2s; }
+    .sidebar.open { transform:translateX(0); }
+    .overlay.show { display:block; }
+    .main { margin-left:0; width:100%; padding:17px; }
+    .menu-btn { display:block; }
+    .topbar { align-items:flex-start; }
+    .topbar h1 { font-size:21px; }
+    .top-actions { flex-wrap:wrap; justify-content:flex-end; }
+    .grid-two { grid-template-columns:1fr; }
+    .stats { gap:10px; }
+    .stat-card { padding:14px; }
+    .stat-value { font-size:23px; }
+}
+@media(max-width:390px) {
+    .stats { grid-template-columns:1fr 1fr; }
+    .stat-value { font-size:21px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">BZ<span>likely</span></div>
+
+    <div class="nav-title">Main Menu</div>
+    <a class="nav-link active" href="admin-overview.html">▦ &nbsp; Overview</a>
+    <span class="nav-link disabled">♙ &nbsp; Publisher Management</span>
+    <span class="nav-link disabled">▣ &nbsp; Payment Management</span>
+    <span class="nav-link disabled">✉ &nbsp; Notifications & Emails</span>
+    <span class="nav-link disabled">⚑ &nbsp; Warnings & Support</span>
+
+    <div class="nav-title">Business</div>
+    <span class="nav-link disabled">↗ &nbsp; Affiliate Networks</span>
+    <span class="nav-link disabled">⌁ &nbsp; Tracking & Conversions</span>
+    <span class="nav-link disabled">＄ &nbsp; Commission & Earnings</span>
+    <span class="nav-link disabled">▤ &nbsp; Reports & Analytics</span>
+
+    <div class="nav-title">System</div>
+    <span class="nav-link disabled">♧ &nbsp; Security & Admin Logs</span>
+    <span class="nav-link disabled">⚙ &nbsp; Website Settings</span>
+
+    <div class="sidebar-note">
+        These sections will become active as their modules are developed.
+    </div>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            <div>
+                <h1>Admin Overview</h1>
+                <p id="welcomeText">Verifying administrator...</p>
+            </div>
+        </div>
+        <div class="top-actions">
+            <button class="btn secondary" onclick="loadOverview()">↻ Refresh</button>
+            <button class="btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div id="pageMessage" class="message"></div>
+
+    <div class="filters">
+        <select id="periodFilter" onchange="loadOverview()">
+            <option value="today">Today</option>
+            <option value="7" selected>Last 7 Days</option>
+            <option value="30">Last 30 Days</option>
+            <option value="all">All Time</option>
+            <option value="custom">Custom Date</option>
+        </select>
+        <input type="date" id="startDate" style="display:none" onchange="loadOverview()">
+        <input type="date" id="endDate" style="display:none" onchange="loadOverview()">
+    </div>
+
+    <h2 class="section-title">Publisher Statistics</h2>
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-label">Total Publishers</div>
+            <div class="stat-value" id="totalPublishers">—</div>
+            <div class="stat-sub">Excluding deleted accounts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Publishers</div>
+            <div class="stat-value" id="pendingPublishers">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Approved Publishers</div>
+            <div class="stat-value" id="approvedPublishers">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Rejected Publishers</div>
+            <div class="stat-value" id="rejectedPublishers">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Accounts</div>
+            <div class="stat-value" id="activePublishers">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Deactivated Accounts</div>
+            <div class="stat-value" id="inactivePublishers">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Deleted Accounts</div>
+            <div class="stat-value" id="deletedPublishers">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Clicks</div>
+            <div class="stat-value" id="totalClicks">—</div>
+            <div class="stat-sub">All recorded clicks</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Activity Statistics</h2>
+    <div class="grid-two">
+        <section class="panel">
+            <h3>Publisher Registrations</h3>
+            <div class="chart-wrap"><canvas id="registrationChart"></canvas></div>
+        </section>
+        <section class="panel">
+            <h3>Affiliate Link Clicks</h3>
+            <div class="chart-wrap"><canvas id="clickChart"></canvas></div>
+        </section>
+    </div>
+
+    <h2 class="section-title">Publisher Search</h2>
+    <section class="panel">
+        <div class="filters">
+            <input class="search-input" id="publisherSearch"
+                placeholder="Search by publisher name or email...">
+            <button class="btn" onclick="searchPublishers()">Search</button>
+            <button class="btn secondary" onclick="clearSearch()">Clear</button>
+        </div>
+        <div id="searchMessage" class="message"></div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Publisher</th>
+                        <th>Email</th>
+                        <th>Country</th>
+                        <th>Application</th>
+                        <th>Account</th>
+                        <th>Registration</th>
+                    </tr>
+                </thead>
+                <tbody id="publisherResults">
+                    <tr><td colspan="6" class="empty">Search for a publisher.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <h2 class="section-title">Recent Admin Activities</h2>
+    <section class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Publisher</th>
+                        <th>Notes</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="activityResults">
+                    <tr><td colspan="4" class="empty">Loading activities...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="footer-note">
+        BZlikely Admin Panel · Statistics are loaded from Supabase.
+        Conversion, commission and payout statistics will be added when their database modules are ready.
+    </div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dXscx_nVGSXi8lm6qgra_Q_VqAGIXaZ";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentAdmin = null;
+let registrationChart = null;
+let clickChart = null;
+
+function showMessage(message, type="info") {
+    const box = document.getElementById("pageMessage");
+    box.textContent = message;
+    box.className = "message " + type;
+    box.style.display = "block";
+}
+
+function hideMessage() {
+    const box = document.getElementById("pageMessage");
+    box.style.display = "none";
+}
+
+function setValue(id, value) {
+    document.getElementById(id).textContent =
+        Number(value || 0).toLocaleString();
+}
+
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("overlay").classList.toggle("show");
+}
+
+async function verifyAdmin() {
+    const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        window.location.replace("admin-dashboard.html");
+        return false;
+    }
+
+    const user = sessionData.session.user;
+
+    const { data: admin, error } = await db
+        .from("admins")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (error || !admin) {
+        await db.auth.signOut();
+        alert("Access denied. Administrator account not verified.");
+        window.location.replace("admin-dashboard.html");
+        return false;
+    }
+
+    currentAdmin = user;
+    document.getElementById("welcomeText").textContent =
+        "Welcome, " + (user.email || "Administrator");
+
+    return true;
+}
+
+async function logout() {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        alert("Logout failed: " + error.message);
+        return;
+    }
+
+    window.location.replace("admin-dashboard.html");
+}
+
+function getDateRange() {
+    const period = document.getElementById("periodFilter").value;
+    const now = new Date();
+    let start = null;
+    let end = new Date(now);
+
+    if (period === "today") {
+        start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    } else if (period === "7") {
+        start = new Date(now);
+        start.setDate(start.getDate() - 6);
+        start.setHours(0,0,0,0);
+    } else if (period === "30") {
+        start = new Date(now);
+        start.setDate(start.getDate() - 29);
+        start.setHours(0,0,0,0);
+    } else if (period === "custom") {
+        const startValue = document.getElementById("startDate").value;
+        const endValue = document.getElementById("endDate").value;
+
+        if (!startValue || !endValue) return { start:null, end:null, valid:false };
+
+        start = new Date(startValue + "T00:00:00");
+        end = new Date(endValue + "T23:59:59.999");
+
+        if (start > end) {
+            showMessage("Start date cannot be later than end date.", "error");
+            return { start:null, end:null, valid:false };
+        }
+    }
+
+    return { start, end, valid:true };
+}
+
+function dateFilter(query, column, range) {
+    if (range.start) query = query.gte(column, range.start.toISOString());
+    if (range.end) query = query.lte(column, range.end.toISOString());
+    return query;
+}
+
+async function getCount(table, configure) {
+    let query = db.from(table).select("id", {
+        count:"exact",
+        head:true
+    });
+
+    if (configure) query = configure(query);
+
+    const { count, error } = await query;
+    if (error) throw error;
+    return count || 0;
+}
+
+async function loadOverview() {
+    hideMessage();
+
+    const period = document.getElementById("periodFilter").value;
+    document.getElementById("startDate").style.display =
+        period === "custom" ? "inline-block" : "none";
+    document.getElementById("endDate").style.display =
+        period === "custom" ? "inline-block" : "none";
+
+    const range = getDateRange();
+    if (!range.valid) return;
+
+    try {
+        const activePublisher = q => q.eq("is_deleted", false);
+        const deletedPublisher = q => q.eq("is_deleted", true);
+
+        const [
+            total, pending, approved, rejected,
+            active, inactive, deleted, clicks
+        ] = await Promise.all([
+            getCount("publishers", q => activePublisher(q)),
+            getCount("publishers", q => activePublisher(q).eq("status","pending")),
+            getCount("publishers", q => activePublisher(q).eq("status","approved")),
+            getCount("publishers", q => activePublisher(q).eq("status","rejected")),
+            getCount("publishers", q => activePublisher(q).eq("is_active",true)),
+            getCount("publishers", q => activePublisher(q).eq("is_active",false)),
+            getCount("publishers", deletedPublisher),
+            getCount("publisher_clicks")
+        ]);
+
+        setValue("totalPublishers", total);
+        setValue("pendingPublishers", pending);
+        setValue("approvedPublishers", approved);
+        setValue("rejectedPublishers", rejected);
+        setValue("activePublishers", active);
+        setValue("inactivePublishers", inactive);
+        setValue("deletedPublishers", deleted);
+        setValue("totalClicks", clicks);
+
+        await Promise.all([
+            loadCharts(range),
+            loadRecentActivities()
+        ]);
+
+    } catch (error) {
+        console.error(error);
+        showMessage(
+            "Overview data could not be loaded: " + error.message,
+            "error"
+        );
+    }
+}
+
+function makeDayKey(date) {
+    return date.toISOString().slice(0,10);
+}
+
+function buildDailyCounts(rows, dateColumn, range) {
+    const counts = {};
+    const labels = [];
+
+    if (!range.start || !range.end) {
+        rows.forEach(row => {
+            const key = makeDayKey(new Date(row[dateColumn]));
+            counts[key] = (counts[key] || 0) + 1;
+        });
+        return {
+            labels:Object.keys(counts).sort(),
+            values:Object.keys(counts).sort().map(k => counts[k])
+        };
+    }
+
+    const cursor = new Date(range.start);
+    const last = new Date(range.end);
+    cursor.setHours(0,0,0,0);
+    last.setHours(0,0,0,0);
+
+    while (cursor <= last) {
+        const key = makeDayKey(cursor);
+        labels.push(key);
+        counts[key] = 0;
+        cursor.setDate(cursor.getDate() + 1);
+    }
+
+    rows.forEach(row => {
+        const key = makeDayKey(new Date(row[dateColumn]));
+        if (Object.prototype.hasOwnProperty.call(counts,key)) {
+            counts[key]++;
+        }
+    });
+
+    return { labels, values:labels.map(k => counts[k]) };
+}
+
+async function loadCharts(range) {
+    let publisherQuery = db.from("publishers")
+        .select("created_at")
+        .eq("is_deleted",false);
+
+    let clickQuery = db.from("publisher_clicks")
+        .select("clicked_at");
+
+    publisherQuery = dateFilter(publisherQuery,"created_at",range);
+    clickQuery = dateFilter(clickQuery,"clicked_at",range);
+
+    const [publisherResult, clickResult] = await Promise.all([
+        publisherQuery,
+        clickQuery
+    ]);
+
+    if (publisherResult.error) throw publisherResult.error;
+    if (clickResult.error) throw clickResult.error;
+
+    const registrations = buildDailyCounts(
+        publisherResult.data || [], "created_at", range
+    );
+    const clicks = buildDailyCounts(
+        clickResult.data || [], "clicked_at", range
+    );
+
+    drawChart(
+        "registrationChart",
+        registrations.labels,
+        registrations.values,
+        "Registrations"
+    );
+
+    drawChart(
+        "clickChart",
+        clicks.labels,
+        clicks.values,
+        "Clicks"
+    );
+}
+
+function drawChart(canvasId, labels, values, label) {
+    const canvas = document.getElementById(canvasId);
+
+    const config = {
+        type:"line",
+        data:{
+            labels,
+            datasets:[{
+                label,
+                data:values,
+                borderColor:"#315efb",
+                backgroundColor:"rgba(49,94,251,0.12)",
+                fill:true,
+                tension:0.3,
+                pointRadius:3
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{
+                legend:{display:false}
+            },
+            scales:{
+                y:{
+                    beginAtZero:true,
+                    ticks:{precision:0}
+                },
+                x:{
+                    ticks:{maxTicksLimit:7}
+                }
+            }
+        }
+    };
+
+    if (canvasId === "registrationChart") {
+        if (registrationChart) registrationChart.destroy();
+        registrationChart = new Chart(canvas,config);
+    } else {
+        if (clickChart) clickChart.destroy();
+        clickChart = new Chart(canvas,config);
+    }
+}
+
+async function loadRecentActivities() {
+    const body = document.getElementById("activityResults");
+    body.innerHTML = '<tr><td colspan="4" class="empty">Loading...</td></tr>';
+
+    const { data:actions, error } = await db
+        .from("publisher_account_actions")
+        .select("id, publisher_id, admin_id, action, created_at, notes")
+        .order("created_at",{ascending:false})
+        .limit(10);
+
+    if (error) throw error;
+
+    if (!actions || actions.length === 0) {
+        body.innerHTML = '<tr><td colspan="4" class="empty">No admin activities recorded yet.</td></tr>';
+        return;
+    }
+
+    const publisherIds = [...new Set(actions.map(a => a.publisher_id))];
+    const { data:publishers, error:publisherError } = await db
+        .from("publishers")
+        .select("id, full_name, email")
+        .in("id",publisherIds);
+
+    if (publisherError) throw publisherError;
+
+    const publisherMap = {};
+    (publishers || []).forEach(p => {
+        publisherMap[p.id] = p;
+    });
+
+    body.innerHTML = "";
+
+    actions.forEach(action => {
+        const publisher = publisherMap[action.publisher_id];
+        const name = publisher
+            ? publisher.full_name + " (" + publisher.email + ")"
+            : "Publisher record unavailable";
+
+        const tr = document.createElement("tr");
+        [
+            action.action || "—",
+            name,
+            action.notes || "—",
+            action.created_at
+                ? new Date(action.created_at).toLocaleString()
+                : "—"
+        ].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+
+        body.appendChild(tr);
+    });
+}
+
+async function searchPublishers() {
+    const search = document.getElementById("publisherSearch").value.trim();
+    const body = document.getElementById("publisherResults");
+    const message = document.getElementById("searchMessage");
+
+    message.style.display = "none";
+
+    if (search.length < 2) {
+        message.textContent = "Please enter at least 2 characters.";
+        message.className = "message error";
+        message.style.display = "block";
+        return;
+    }
+
+    body.innerHTML = '<tr><td colspan="6" class="empty">Searching...</td></tr>';
+
+    let query = db.from("publishers")
+        .select("id, full_name, email, country, status, is_active, is_deleted, created_at")
+        .or("full_name.ilike.%" + search.replace(/[%(),]/g,"") +
+            "%,email.ilike.%" + search.replace(/[%(),]/g,"") + "%")
+        .order("created_at",{ascending:false})
+        .limit(30);
+
+    const { data, error } = await query;
+
+    if (error) {
+        body.innerHTML = "";
+        message.textContent = "Search failed: " + error.message;
+        message.className = "message error";
+        message.style.display = "block";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" class="empty">No matching publishers found.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = "";
+
+    data.forEach(p => {
+        const tr = document.createElement("tr");
+
+        const accountStatus = p.is_deleted
+            ? "Deleted"
+            : (p.is_active ? "Active" : "Deactivated");
+
+        const statusClass = p.is_deleted
+            ? "deleted"
+            : (p.status || "").toLowerCase();
+
+        const values = [
+            p.full_name || "—",
+            p.email || "—",
+            p.country || "—"
+        ];
+
+        values.forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+
+        const statusCell = document.createElement("td");
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "status " + statusClass;
+        statusBadge.textContent = p.is_deleted
+            ? "Deleted"
+            : (p.status || "Unknown");
+        statusCell.appendChild(statusBadge);
+        tr.appendChild(statusCell);
+
+        const accountCell = document.createElement("td");
+        accountCell.textContent = accountStatus;
+        tr.appendChild(accountCell);
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = p.created_at
+            ? new Date(p.created_at).toLocaleDateString()
+            : "—";
+        tr.appendChild(dateCell);
+
+        body.appendChild(tr);
+    });
+}
+
+function clearSearch() {
+    document.getElementById("publisherSearch").value = "";
+    document.getElementById("publisherResults").innerHTML =
+        '<tr><td colspan="6" class="empty">Search for a publisher.</td></tr>';
+    document.getElementById("searchMessage").style.display = "none";
+}
+
+document.getElementById("publisherSearch").addEventListener("keydown", e => {
+    if (e.key === "Enter") searchPublishers();
+});
+
+async function startOverview() {
+    const allowed = await verifyAdmin();
+    if (!allowed) return;
+    await loadOverview();
+}
+
+startOverview();
+</script>
+
+</body>
+</html>
