@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BZlikely - Security & Admin Logs</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
+.sidebar{position:fixed;left:0;top:0;width:250px;height:100vh;background:#172338;color:white;padding:22px 15px;overflow-y:auto;z-index:10}
+.logo{font-size:23px;font-weight:bold;margin:5px 10px 28px}
+.logo span{color:#42c6a5}
+.nav-title{font-size:11px;color:#9ba9bd;margin:22px 10px 9px;text-transform:uppercase;letter-spacing:1px}
+.nav a{display:block;color:#cbd5e1;text-decoration:none;padding:12px 13px;margin:4px 0;border-radius:8px;font-size:14px}
+.nav a:hover,.nav a.active{background:#263b58;color:white}
+.main{margin-left:250px;padding:28px;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:12px}
+.topbar h1{font-size:25px;margin:0}
+.menu-btn{display:none;background:#172338;color:white;border:0;border-radius:7px;padding:10px 13px;font-size:19px}
+.subtitle{color:#718096;font-size:14px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat,.panel,.module{background:white;border:1px solid #e5eaf1;border-radius:12px;padding:19px}
+.stat small{color:#718096;font-size:13px}
+.stat h2{font-size:25px;margin:12px 0 3px}
+.stat p{color:#8994a5;font-size:12px;margin:0}
+.panel{margin-bottom:22px}
+.panel h2{font-size:18px;margin:0 0 9px}
+.panel p{color:#718096;font-size:14px;line-height:1.6;margin:0}
+.section-title{font-size:18px;margin:25px 0 13px}
+.modules{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.module h3{font-size:15px;margin:0 0 9px}
+.module p{font-size:13px;color:#718096;line-height:1.5;margin:0 0 14px}
+.status{display:inline-block;background:#eef1f5;color:#596579;padding:6px 10px;border-radius:20px;font-size:11px}
+.note{background:#fff8e8;border:1px solid #f2dfae;color:#76591b;padding:15px;border-radius:10px;font-size:13px;line-height:1.6;margin-top:22px}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:8}
+@media(max-width:900px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.overlay.show{display:block}
+.main{margin-left:0;padding:18px}
+.menu-btn{display:block}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+.modules{grid-template-columns:1fr}
+.topbar h1{font-size:19px}
+.stat{padding:14px}
+.stat h2{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+<div class="logo">BZ<span>likely</span></div>
+
+<nav class="nav">
+<div class="nav-title">Main</div>
+<a href="admin-overview.html">📊 Overview</a>
+<a href="admin-dashboard.html">👥 Publisher Management</a>
+
+<div class="nav-title">Management</div>
+<a href="admin-payments.html">💳 Payment Management</a>
+<a href="admin-notifications.html">🔔 Notifications & Emails</a>
+<a href="admin-support.html">🛟 Warnings & Support</a>
+
+<div class="nav-title">Business</div>
+<a href="admin-networks.html">🌐 Affiliate Networks</a>
+<a href="admin-tracking.html">🔗 Tracking & Conversions</a>
+<a href="admin-commissions.html">💰 Commission & Earnings</a>
+<a href="admin-reports.html">📈 Reports & Analytics</a>
+
+<div class="nav-title">System</div>
+<a class="active" href="admin-security.html">🔐 Security & Admin Logs</a>
+<a href="admin-settings.html">⚙️ Website Settings</a>
+</nav>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+<div>
+<h1>Security & Admin Logs</h1>
+<div class="subtitle">Manage administrator access, security and activity records.</div>
+</div>
+<button class="menu-btn" onclick="toggleMenu()">☰</button>
+</div>
+
+<div class="stats">
+<div class="stat">
+<small>Registered Admins</small>
+<h2>—</h2>
+<p>Not connected yet</p>
+</div>
+<div class="stat">
+<small>Admin Activities</small>
+<h2>—</h2>
+<p>Not connected yet</p>
+</div>
+<div class="stat">
+<small>Security Events</small>
+<h2>—</h2>
+<p>Not connected yet</p>
+</div>
+<div class="stat">
+<small>Login Events</small>
+<h2>—</h2>
+<p>Not connected yet</p>
+</div>
+</div>
+
+<section class="panel">
+<h2>Security Control Center</h2>
+<p>
+This section will manage BZlikely administrator access, security events,
+login records, permissions and audit history. Actual records will appear
+after the required database features are implemented.
+</p>
+</section>
+
+<h2 class="section-title">Security & Administration</h2>
+
+<div class="modules">
+
+<div class="module">
+<h3>Admin Activity Logs</h3>
+<p>Record important actions performed by administrators, including account changes and management actions.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+<div class="module">
+<h3>Login & Authentication Events</h3>
+<p>View administrator login attempts, successful logins, failed attempts and authentication events.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+<div class="module">
+<h3>Admin Roles & Permissions</h3>
+<p>Create administrator roles and control which sections and actions each administrator can access.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+<div class="module">
+<h3>Admin Account Management</h3>
+<p>Manage administrator accounts, invite new administrators and control their access status.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+<div class="module">
+<h3>Security Events</h3>
+<p>Maintain records of important security-related events and suspicious account activity.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+<div class="module">
+<h3>Database Access Controls</h3>
+<p>Review database access rules, Row Level Security policies and protected data permissions.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+<div class="module">
+<h3>Session Management</h3>
+<p>Manage administrator sessions and plan controls for session expiry and sign-out.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+<div class="module">
+<h3>Audit History</h3>
+<p>Keep a reviewable history of important administrative and system changes.</p>
+<span class="status">Coming Soon</span>
+</div>
+
+</div>
+
+<div class="note">
+<strong>Important:</strong> BZlikely Super Admin will retain full control.
+Future administrators will receive limited permissions according to their
+assigned roles. Security logs and permissions must be enforced through
+Supabase database policies and trusted backend functions, not just this page.
+</div>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+
+const supabaseClient = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+async function verifyAdmin(){
+ try{
+  const {data:{user},error} = await supabaseClient.auth.getUser();
+
+  if(error || !user){
+   window.location.replace("admin-dashboard.html");
+   return;
+  }
+
+  const {data:admin,error:adminError} = await supabaseClient
+   .from("admins")
+   .select("user_id")
+   .eq("user_id",user.id)
+   .maybeSingle();
+
+  if(adminError || !admin){
+   window.location.replace("admin-dashboard.html");
+   return;
+  }
+
+ }catch(error){
+  console.error("Admin verification failed:",error);
+  window.location.replace("admin-dashboard.html");
+ }
+}
+
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+
+verifyAdmin();
+</script>
+
+</body>
+</html>
