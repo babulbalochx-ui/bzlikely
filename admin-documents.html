@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BZlikely - Document Requests & Verification</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#1e293b}
+header{background:#10233f;color:white;padding:17px 20px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+header h2{margin:0;font-size:19px}
+.menu{font-size:25px;cursor:pointer;border:0;background:none;color:white}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+.sidebar{width:250px;background:#10233f;color:white;padding:18px 12px;flex-shrink:0}
+.sidebar a{display:block;color:#dbeafe;text-decoration:none;padding:12px;border-radius:8px;margin:4px 0;font-size:14px}
+.sidebar a:hover,.sidebar a.active{background:#24518a;color:white}
+.main{padding:22px;width:100%;max-width:1400px;margin:auto}
+.card{background:white;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 2px 9px #0000000c}
+h3{margin:0 0 15px;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 9px #0000000c}
+.stat small{color:#64748b}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:white}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:8px;padding:11px 15px;background:#1765c1;color:white;font-weight:600;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#64748b}
+button.success{background:#15803d}
+button.danger{background:#b91c1c}
+button.warning{background:#b45309}
+button.small{padding:8px 10px;font-size:12px;margin:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e2e8f0;font-size:13px;vertical-align:top}
+th{background:#f8fafc;color:#475569}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;background:#e2e8f0}
+.requested{background:#fef3c7;color:#92400e}
+.submitted{background:#dbeafe;color:#1d4ed8}
+.approved{background:#dcfce7;color:#166534}
+.rejected{background:#fee2e2;color:#991b1b}
+#message{padding:12px;border-radius:8px;margin-bottom:15px;display:none;font-size:14px}
+#message.ok{display:block;background:#dcfce7;color:#166534}
+#message.err{display:block;background:#fee2e2;color:#991b1b}
+.hidden{display:none!important}
+.muted{color:#64748b;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:800px){
+ .sidebar{display:none;position:fixed;z-index:10;top:60px;bottom:0;left:0;overflow:auto;width:260px}
+ .sidebar.open{display:block}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .main{padding:13px}
+ .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="menu" onclick="toggleMenu()">☰</button>
+  <h2>BZlikely Admin</h2>
+ </div>
+ <span style="font-size:12px">Document Verification</span>
+</header>
+
+<div class="layout">
+
+<nav class="sidebar" id="sidebar">
+ <a href="admin-overview.html">Overview</a>
+ <a href="admin-dashboard.html">Publisher Management</a>
+ <a href="admin-payments.html">Payment Management</a>
+ <a href="admin-notifications.html">Notifications & Emails</a>
+ <a href="admin-support.html">Warnings & Support</a>
+ <a href="admin-documents.html" class="active">Document Requests & Verification</a>
+ <a href="admin-networks.html">Affiliate Networks</a>
+ <a href="admin-tracking.html">Tracking & Conversions</a>
+ <a href="admin-commissions.html">Commission & Earnings</a>
+ <a href="admin-reports.html">Reports & Analytics</a>
+ <a href="admin-security.html">Security & Admin Logs</a>
+ <a href="admin-settings.html">Website Settings</a>
+ <a href="#" onclick="logout()">Logout</a>
+</nav>
+
+<main class="main">
+
+<div id="message"></div>
+
+<div class="stats">
+ <div class="stat"><small>Total Requests</small><strong id="totalRequests">0</strong></div>
+ <div class="stat"><small>Awaiting Documents</small><strong id="pendingRequests">0</strong></div>
+ <div class="stat"><small>Documents Submitted</small><strong id="submittedDocs">0</strong></div>
+ <div class="stat"><small>Approved Documents</small><strong id="approvedDocs">0</strong></div>
+</div>
+
+<section class="card">
+ <h3>Request Documents from Publisher</h3>
+
+ <label>Select Publisher</label>
+ <select id="publisherSelect">
+  <option value="">Loading publishers...</option>
+ </select>
+
+ <div class="row">
+  <div>
+   <label>Document Type</label>
+   <select id="documentType">
+    <option value="">Select document type</option>
+    <option value="Identity Document">Identity Document</option>
+    <option value="Address Proof">Address Proof</option>
+    <option value="Bank Statement">Bank Statement</option>
+    <option value="Business Document">Business Document</option>
+    <option value="Other">Other</option>
+   </select>
+  </div>
+  <div>
+   <label>Due Date (Optional)</label>
+   <input type="date" id="dueDate">
+  </div>
+ </div>
+
+ <label>Request Instructions</label>
+ <textarea id="requestMessage" placeholder="Explain which document is required and any instructions for the publisher..."></textarea>
+
+ <button id="sendRequestBtn" onclick="createRequest()">Send Document Request</button>
+ <p class="muted">The publisher will receive an in-app notification and an email request.</p>
+</section>
+
+<section class="card">
+ <h3>Document Requests History</h3>
+ <div class="row">
+  <div>
+   <label>Search</label>
+   <input id="requestSearch" placeholder="Search publisher or document..." oninput="renderRequests()">
+  </div>
+  <div>
+   <label>Filter Status</label>
+   <select id="requestFilter" onchange="renderRequests()">
+    <option value="">All Statuses</option>
+    <option value="requested">Requested</option>
+    <option value="submitted">Submitted</option>
+    <option value="approved">Approved</option>
+    <option value="rejected">Rejected</option>
+   </select>
+  </div>
+ </div>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Publisher</th>
+     <th>Document</th>
+     <th>Request Message</th>
+     <th>Status</th>
+     <th>Due Date</th>
+     <th>Created</th>
+    </tr>
+   </thead>
+   <tbody id="requestsBody">
+    <tr><td colspan="6">Loading...</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="card">
+ <h3>Uploaded Documents & Verification</h3>
+ <div class="row">
+  <div>
+   <label>Search</label>
+   <input id="documentSearch" placeholder="Search publisher or filename..." oninput="renderDocuments()">
+  </div>
+  <div>
+   <label>Filter Status</label>
+   <select id="documentFilter" onchange="renderDocuments()">
+    <option value="">All Statuses</option>
+    <option value="submitted">Submitted</option>
+    <option value="approved">Approved</option>
+    <option value="rejected">Rejected</option>
+    <option value="superseded">Superseded</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Publisher</th>
+     <th>Filename</th>
+     <th>File Details</th>
+     <th>Status</th>
+     <th>Uploaded</th>
+     <th>Actions</th>
+    </tr>
+   </thead>
+   <tbody id="documentsBody">
+    <tr><td colspan="6">Loading...</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentAdmin = null;
+let publishers = [];
+let requests = [];
+let documents = [];
+
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+function showMessage(text,type="ok"){
+ const box=document.getElementById("message");
+ box.textContent=text;
+ box.className=type;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage(){
+ const box=document.getElementById("message");
+ box.textContent="";
+ box.style.display="none";
+ box.className="";
+}
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function dateText(value){
+ if(!value) return "—";
+ return new Date(value).toLocaleDateString();
+}
+
+function statusBadge(status){
+ return `<span class="status ${safe(status)}">${safe(status)}</span>`;
+}
+
+async function verifyAdmin(){
+ const {data:{session},error}=await db.auth.getSession();
+
+ if(error || !session){
+  location.href="admin-login.html";
+  return false;
+ }
+
+ const {data,error:adminError}=await db
+  .from("admins")
+  .select("user_id")
+  .eq("user_id",session.user.id)
+  .maybeSingle();
+
+ if(adminError || !data){
+  await db.auth.signOut();
+  alert("Admin access denied.");
+  location.href="admin-login.html";
+  return false;
+ }
+
+ currentAdmin=session.user;
+ return true;
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.href="admin-login.html";
+}
+
+async function loadPublishers(){
+ const {data,error}=await db
+  .from("publishers")
+  .select("id,full_name,email,status,is_active,is_deleted")
+  .eq("is_deleted",false)
+  .order("full_name");
+
+ if(error){
+  showMessage("Could not load publishers: "+error.message,"err");
+  return;
+ }
+
+ publishers=data || [];
+
+ const select=document.getElementById("publisherSelect");
+ select.innerHTML='<option value="">Select a publisher</option>';
+
+ publishers.forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=`${p.full_name || "Unnamed"} — ${p.email || ""}`;
+  select.appendChild(option);
+ });
+}
+
+async function loadRequests(){
+ const {data,error}=await db
+  .from("publisher_document_requests")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  showMessage("Could not load document requests: "+error.message,"err");
+  return;
+ }
+
+ requests=data || [];
+}
+
+async function loadDocuments(){
+ const {data,error}=await db
+  .from("publisher_documents")
+  .select("*")
+  .order("uploaded_at",{ascending:false});
+
+ if(error){
+  showMessage("Could not load uploaded documents: "+error.message,"err");
+  return;
+ }
+
+ documents=data || [];
+}
+
+function publisherName(id){
+ const p=publishers.find(x=>x.id===id);
+ return p ? `${p.full_name || "Unknown"} (${p.email || ""})` : id;
+}
+
+function renderRequests(){
+ const search=document.getElementById("requestSearch").value.toLowerCase();
+ const filter=document.getElementById("requestFilter").value;
+
+ const rows=requests.filter(r=>{
+  const name=publisherName(r.publisher_id).toLowerCase();
+  return (!search || name.includes(search) || (r.document_type||"").toLowerCase().includes(search))
+   && (!filter || r.status===filter);
+ });
+
+ const body=document.getElementById("requestsBody");
+
+ if(!rows.length){
+  body.innerHTML='<tr><td colspan="6">No document requests found.</td></tr>';
+  return;
+ }
+
+ body.innerHTML=rows.map(r=>`
+  <tr>
+   <td>${safe(publisherName(r.publisher_id))}</td>
+   <td>${safe(r.document_type)}</td>
+   <td>${safe(r.request_message)}</td>
+   <td>${statusBadge(r.status)}</td>
+   <td>${dateText(r.due_date)}</td>
+   <td>${dateText(r.created_at)}</td>
+  </tr>
+ `).join("");
+}
+
+function renderDocuments(){
+ const search=document.getElementById("documentSearch").value.toLowerCase();
+ const filter=document.getElementById("documentFilter").value;
+
+ const rows=documents.filter(d=>{
+  const name=publisherName(d.publisher_id).toLowerCase();
+  return (!search || name.includes(search) || (d.original_filename||"").toLowerCase().includes(search))
+   && (!filter || d.status===filter);
+ });
+
+ const body=document.getElementById("documentsBody");
+
+ if(!rows.length){
+  body.innerHTML='<tr><td colspan="6">No uploaded documents found.</td></tr>';
+  return;
+ }
+
+ body.innerHTML=rows.map(d=>{
+  const canReview=d.status==="submitted";
+  return `
+   <tr>
+    <td>${safe(publisherName(d.publisher_id))}</td>
+    <td>${safe(d.original_filename)}</td>
+    <td>${safe(d.mime_type)}<br>${(Number(d.file_size||0)/1024/1024).toFixed(2)} MB</td>
+    <td>${statusBadge(d.status)}</td>
+    <td>${dateText(d.uploaded_at)}</td>
+    <td>
+     <div class="actions">
+      <button class="small secondary" onclick="downloadDocument('${d.id}')">View / Download</button>
+      ${canReview ? `
+       <button class="small success" onclick="reviewDocument('${d.id}','approved')">Approve</button>
+       <button class="small danger" onclick="reviewDocument('${d.id}','rejected')">Reject</button>
+      ` : ""}
+     </div>
+     ${d.review_note ? `<p class="muted">Review: ${safe(d.review_note)}</p>` : ""}
+    </td>
+   </tr>
+  `;
+ }).join("");
+}
+
+function updateStats(){
+ document.getElementById("totalRequests").textContent=requests.length;
+ document.getElementById("pendingRequests").textContent=requests.filter(r=>r.status==="requested").length;
+ document.getElementById("submittedDocs").textContent=documents.filter(d=>d.status==="submitted").length;
+ document.getElementById("approvedDocs").textContent=documents.filter(d=>d.status==="approved").length;
+}
+
+async function refreshAll(){
+ await Promise.all([loadRequests(),loadDocuments()]);
+ renderRequests();
+ renderDocuments();
+ updateStats();
+}
+
+async function sendNotification(publisherId,title,message){
+ const {data,error}=await db
+  .from("publisher_notifications")
+  .insert({
+   publisher_id:publisherId,
+   admin_id:currentAdmin.id,
+   notification_type:"account",
+   title:title,
+   message:message,
+   is_read:false
+  })
+  .select("id")
+  .single();
+
+ if(error) throw new Error("Notification could not be saved: "+error.message);
+
+ const {error:emailError}=await db.functions.invoke("send-publisher-email",{
+  body:{notification_id:data.id}
+ });
+
+ if(emailError){
+  return "Notification saved, but email request failed: "+emailError.message;
+ }
+
+ return "Notification saved and email request submitted. Actual email delivery is not yet confirmed.";
+}
+
+async function createRequest(){
+ clearMessage();
+
+ const publisherId=document.getElementById("publisherSelect").value;
+ const type=document.getElementById("documentType").value;
+ const message=document.getElementById("requestMessage").value.trim();
+ const dueDate=document.getElementById("dueDate").value;
+
+ if(!publisherId || !type || !message){
+  showMessage("Please select a publisher, document type and enter instructions.","err");
+  return;
+ }
+
+ const btn=document.getElementById("sendRequestBtn");
+ btn.disabled=true;
+
+ try{
+  const {data,error}=await db
+   .from("publisher_document_requests")
+   .insert({
+    publisher_id:publisherId,
+    admin_id:currentAdmin.id,
+    document_type:type,
+    request_message:message,
+    status:"requested",
+    due_date:dueDate || null
+   })
+   .select()
+   .single();
+
+  if(error) throw new Error("Request creation failed: "+error.message);
+
+  let emailResult="";
+  try{
+   emailResult=await sendNotification(
+    publisherId,
+    "Document Request from BZlikely",
+    `BZlikely administration has requested a document: ${type}.\n\nInstructions: ${message}${dueDate ? "\n\nDue date: "+dueDate : ""}`
+   );
+  }catch(e){
+   emailResult=e.message;
+  }
+
+  document.getElementById("documentType").value="";
+  document.getElementById("requestMessage").value="";
+  document.getElementById("dueDate").value="";
+
+  await refreshAll();
+  showMessage("Document request created. "+emailResult,"ok");
+
+ }catch(e){
+  showMessage(e.message,"err");
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function downloadDocument(id){
+ const doc=documents.find(d=>d.id===id);
+ if(!doc) return;
+
+ const {data,error}=await db.storage
+  .from("publisher-documents")
+  .createSignedUrl(doc.storage_path,300);
+
+ if(error){
+  showMessage("Could not create secure download link: "+error.message,"err");
+  return;
+ }
+
+ window.open(data.signedUrl,"_blank","noopener,noreferrer");
+}
+
+async function reviewDocument(id,newStatus){
+ const doc=documents.find(d=>d.id===id);
+ if(!doc) return;
+
+ let reason=null;
+
+ if(newStatus==="rejected"){
+  reason=prompt("Enter the rejection reason. This will be shared with the publisher:");
+  if(reason===null) return;
+  reason=reason.trim();
+  if(!reason){
+   alert("A rejection reason is required.");
+   return;
+  }
+ }else{
+  if(!confirm("Approve this document?")) return;
+ }
+
+ try{
+  const {error}=await db
+   .from("publisher_documents")
+   .update({
+    status:newStatus,
+    review_note:reason,
+    reviewed_by:currentAdmin.id,
+    reviewed_at:new Date().toISOString()
+   })
+   .eq("id",id);
+
+  if(error) throw new Error("Document review failed: "+error.message);
+
+  const {error:requestError}=await db
+   .from("publisher_document_requests")
+   .update({
+    status:newStatus,
+    updated_at:new Date().toISOString()
+   })
+   .eq("id",doc.request_id);
+
+  if(requestError){
+   showMessage("Document reviewed, but request status could not be updated: "+requestError.message,"err");
+   await refreshAll();
+   return;
+  }
+
+  const title=newStatus==="approved" ? "Document Approved" : "Document Rejected";
+  const message=newStatus==="approved"
+   ? `Your ${doc.original_filename} document has been approved by BZlikely administration.`
+   : `Your ${doc.original_filename} document was rejected. Reason: ${reason}`;
+
+  let notificationResult="";
+  try{
+   notificationResult=await sendNotification(doc.publisher_id,title,message);
+  }catch(e){
+   notificationResult=e.message;
+  }
+
+  await refreshAll();
+  showMessage("Document "+newStatus+". "+notificationResult,"ok");
+
+ }catch(e){
+  showMessage(e.message,"err");
+ }
+}
+
+async function requestUpdatedDocument(requestId){
+ const req=requests.find(r=>r.id===requestId);
+ if(!req) return;
+
+ const message=prompt("Enter instructions for the updated document:");
+ if(message===null) return;
+ if(!message.trim()){
+  alert("Please enter instructions.");
+  return;
+ }
+
+ try{
+  const {error}=await db
+   .from("publisher_document_requests")
+   .update({
+    status:"requested",
+    request_message:message.trim(),
+    updated_at:new Date().toISOString()
+   })
+   .eq("id",requestId);
+
+  if(error) throw new Error(error.message);
+
+  let notificationResult="";
+  try{
+   notificationResult=await sendNotification(
+    req.publisher_id,
+    "Updated Document Required",
+    `BZlikely administration needs an updated ${req.document_type} document.\n\nInstructions: ${message.trim()}`
+   );
+  }catch(e){
+   notificationResult=e.message;
+  }
+
+  await refreshAll();
+  showMessage("Updated document request saved. "+notificationResult,"ok");
+
+ }catch(e){
+  showMessage("Could not request updated document: "+e.message,"err");
+ }
+}
+
+async function init(){
+ const ok=await verifyAdmin();
+ if(!ok) return;
+
+ await loadPublishers();
+ await refreshAll();
+}
+
+init();
+</script>
+
+</body>
+</html>
+
