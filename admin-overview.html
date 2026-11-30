@@ -12,7 +12,7 @@
 <style>
 :root {
     --bg:#f4f6fb;
-    --card:#ffffff;
+    --card:#fff;
     --text:#172033;
     --muted:#687386;
     --primary:#315efb;
@@ -22,12 +22,13 @@
 * { box-sizing:border-box; }
 body {
     margin:0;
-    font-family:Arial, sans-serif;
+    font-family:Arial,sans-serif;
     background:var(--bg);
     color:var(--text);
 }
 button,input,select { font:inherit; }
 .layout { display:flex; min-height:100vh; }
+
 .sidebar {
     width:245px;
     background:var(--sidebar);
@@ -60,8 +61,18 @@ button,input,select { font:inherit; }
     border-radius:9px;
     font-size:14px;
 }
-.nav-link.active { background:#294a9d; color:white; }
-.nav-link.disabled { opacity:.42; cursor:not-allowed; }
+.nav-link:hover:not(.disabled) {
+    background:#243657;
+    color:white;
+}
+.nav-link.active {
+    background:#294a9d;
+    color:white;
+}
+.nav-link.disabled {
+    opacity:.42;
+    cursor:not-allowed;
+}
 .sidebar-note {
     color:#8996b2;
     font-size:12px;
@@ -81,8 +92,16 @@ button,input,select { font:inherit; }
     margin-bottom:25px;
 }
 .topbar h1 { margin:0; font-size:25px; }
-.topbar p { color:var(--muted); margin:7px 0 0; font-size:13px; }
-.top-actions { display:flex; gap:9px; align-items:center; }
+.topbar p {
+    color:var(--muted);
+    margin:7px 0 0;
+    font-size:13px;
+}
+.top-actions {
+    display:flex;
+    gap:9px;
+    align-items:center;
+}
 .btn {
     border:0;
     background:var(--primary);
@@ -91,7 +110,10 @@ button,input,select { font:inherit; }
     padding:10px 14px;
     cursor:pointer;
 }
-.btn.secondary { background:#e8edff; color:#2448bb; }
+.btn.secondary {
+    background:#e8edff;
+    color:#2448bb;
+}
 .menu-btn {
     display:none;
     border:0;
@@ -99,6 +121,7 @@ button,input,select { font:inherit; }
     padding:10px;
     border-radius:8px;
     font-size:20px;
+    cursor:pointer;
 }
 .section-title {
     font-size:17px;
@@ -115,15 +138,29 @@ button,input,select { font:inherit; }
     border-radius:13px;
     padding:18px;
 }
-.stat-label { color:var(--muted); font-size:13px; }
-.stat-value { font-size:27px; font-weight:bold; margin-top:12px; }
-.stat-sub { color:var(--muted); font-size:11px; margin-top:7px; }
+.stat-label {
+    color:var(--muted);
+    font-size:13px;
+}
+.stat-value {
+    font-size:27px;
+    font-weight:bold;
+    margin-top:12px;
+}
+.stat-sub {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:7px;
+}
 .grid-two {
     display:grid;
     grid-template-columns:1fr 1fr;
     gap:16px;
 }
-.panel h3 { font-size:15px; margin:0 0 16px; }
+.panel h3 {
+    font-size:15px;
+    margin:0 0 16px;
+}
 .filters {
     display:flex;
     flex-wrap:wrap;
@@ -140,16 +177,26 @@ input,select {
 }
 input[type="date"] { min-width:145px; }
 .search-input { flex:1; min-width:190px; }
-.chart-wrap { height:260px; position:relative; }
+.chart-wrap {
+    height:260px;
+    position:relative;
+}
 .table-wrap { overflow-x:auto; }
-table { width:100%; border-collapse:collapse; font-size:13px; }
+table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
 th,td {
     padding:12px 9px;
     text-align:left;
     border-bottom:1px solid var(--border);
     white-space:nowrap;
 }
-th { color:var(--muted); font-weight:600; }
+th {
+    color:var(--muted);
+    font-weight:600;
+}
 .status {
     display:inline-block;
     border-radius:20px;
@@ -157,10 +204,22 @@ th { color:var(--muted); font-weight:600; }
     background:#edf1f8;
     font-size:11px;
 }
-.status.approved { background:#e3f8eb; color:#16753c; }
-.status.pending { background:#fff3d9; color:#916000; }
-.status.rejected { background:#ffe7e7; color:#b32626; }
-.status.deleted { background:#eee8ff; color:#6138a5; }
+.status.approved {
+    background:#e3f8eb;
+    color:#16753c;
+}
+.status.pending {
+    background:#fff3d9;
+    color:#916000;
+}
+.status.rejected {
+    background:#ffe7e7;
+    color:#b32626;
+}
+.status.deleted {
+    background:#eee8ff;
+    color:#6138a5;
+}
 .message {
     padding:12px;
     border-radius:8px;
@@ -169,9 +228,19 @@ th { color:var(--muted); font-weight:600; }
     display:none;
     overflow-wrap:anywhere;
 }
-.message.error { background:#ffe8e8; color:#a32121; }
-.message.info { background:#e8efff; color:#2448bb; }
-.empty { color:var(--muted); padding:20px 0; text-align:center; }
+.message.error {
+    background:#ffe8e8;
+    color:#a32121;
+}
+.message.info {
+    background:#e8efff;
+    color:#2448bb;
+}
+.empty {
+    color:var(--muted);
+    padding:20px 0;
+    text-align:center;
+}
 .overlay {
     display:none;
     position:fixed;
@@ -185,18 +254,33 @@ th { color:var(--muted); font-weight:600; }
     margin-top:25px;
     line-height:1.6;
 }
+
 @media(max-width:1050px) {
-    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .stats {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
 }
 @media(max-width:750px) {
-    .sidebar { transform:translateX(-100%); transition:.2s; }
-    .sidebar.open { transform:translateX(0); }
+    .sidebar {
+        transform:translateX(-100%);
+        transition:transform .2s;
+    }
+    .sidebar.open {
+        transform:translateX(0);
+    }
     .overlay.show { display:block; }
-    .main { margin-left:0; width:100%; padding:17px; }
+    .main {
+        margin-left:0;
+        width:100%;
+        padding:17px;
+    }
     .menu-btn { display:block; }
     .topbar { align-items:flex-start; }
     .topbar h1 { font-size:21px; }
-    .top-actions { flex-wrap:wrap; justify-content:flex-end; }
+    .top-actions {
+        flex-wrap:wrap;
+        justify-content:flex-end;
+    }
     .grid-two { grid-template-columns:1fr; }
     .stats { gap:10px; }
     .stat-card { padding:14px; }
@@ -214,48 +298,79 @@ th { color:var(--muted); font-weight:600; }
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
 <aside class="sidebar" id="sidebar">
+
     <div class="brand">BZ<span>likely</span></div>
 
     <div class="nav-title">Main Menu</div>
-    <a class="nav-link active" href="admin-overview.html">▦ &nbsp; Overview</a>
-    <span class="nav-link disabled">♙ &nbsp; Publisher Management</span>
+
+    <a class="nav-link active"
+       href="admin-overview.html"
+       onclick="closeMenu()">
+       ▦ &nbsp; Overview
+    </a>
+
+    <a class="nav-link"
+       href="admin-dashboard.html"
+       onclick="closeMenu()">
+       ♙ &nbsp; Publisher Management
+    </a>
+
     <span class="nav-link disabled">▣ &nbsp; Payment Management</span>
     <span class="nav-link disabled">✉ &nbsp; Notifications & Emails</span>
     <span class="nav-link disabled">⚑ &nbsp; Warnings & Support</span>
 
     <div class="nav-title">Business</div>
+
     <span class="nav-link disabled">↗ &nbsp; Affiliate Networks</span>
     <span class="nav-link disabled">⌁ &nbsp; Tracking & Conversions</span>
     <span class="nav-link disabled">＄ &nbsp; Commission & Earnings</span>
     <span class="nav-link disabled">▤ &nbsp; Reports & Analytics</span>
 
     <div class="nav-title">System</div>
+
     <span class="nav-link disabled">♧ &nbsp; Security & Admin Logs</span>
     <span class="nav-link disabled">⚙ &nbsp; Website Settings</span>
 
     <div class="sidebar-note">
-        These sections will become active as their modules are developed.
+        Other sections will become active as their modules are developed.
     </div>
+
 </aside>
 
 <main class="main">
+
     <header class="topbar">
+
         <div style="display:flex;gap:12px;align-items:flex-start;">
-            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+            <button class="menu-btn"
+                    onclick="toggleMenu()"
+                    aria-label="Open navigation menu">
+                ☰
+            </button>
+
             <div>
                 <h1>Admin Overview</h1>
                 <p id="welcomeText">Verifying administrator...</p>
             </div>
+
         </div>
+
         <div class="top-actions">
-            <button class="btn secondary" onclick="loadOverview()">↻ Refresh</button>
-            <button class="btn" onclick="logout()">Logout</button>
+            <button class="btn secondary" onclick="loadOverview()">
+                ↻ Refresh
+            </button>
+            <button class="btn" onclick="logout()">
+                Logout
+            </button>
         </div>
+
     </header>
 
     <div id="pageMessage" class="message"></div>
 
     <div class="filters">
+
         <select id="periodFilter" onchange="loadOverview()">
             <option value="today">Today</option>
             <option value="7" selected>Last 7 Days</option>
@@ -263,70 +378,111 @@ th { color:var(--muted); font-weight:600; }
             <option value="all">All Time</option>
             <option value="custom">Custom Date</option>
         </select>
-        <input type="date" id="startDate" style="display:none" onchange="loadOverview()">
-        <input type="date" id="endDate" style="display:none" onchange="loadOverview()">
+
+        <input type="date"
+               id="startDate"
+               style="display:none"
+               onchange="loadOverview()">
+
+        <input type="date"
+               id="endDate"
+               style="display:none"
+               onchange="loadOverview()">
+
     </div>
 
     <h2 class="section-title">Publisher Statistics</h2>
+
     <div class="stats">
+
         <div class="stat-card">
             <div class="stat-label">Total Publishers</div>
             <div class="stat-value" id="totalPublishers">—</div>
             <div class="stat-sub">Excluding deleted accounts</div>
         </div>
+
         <div class="stat-card">
             <div class="stat-label">Pending Publishers</div>
             <div class="stat-value" id="pendingPublishers">—</div>
         </div>
+
         <div class="stat-card">
             <div class="stat-label">Approved Publishers</div>
             <div class="stat-value" id="approvedPublishers">—</div>
         </div>
+
         <div class="stat-card">
             <div class="stat-label">Rejected Publishers</div>
             <div class="stat-value" id="rejectedPublishers">—</div>
         </div>
+
         <div class="stat-card">
             <div class="stat-label">Active Accounts</div>
             <div class="stat-value" id="activePublishers">—</div>
         </div>
+
         <div class="stat-card">
             <div class="stat-label">Deactivated Accounts</div>
             <div class="stat-value" id="inactivePublishers">—</div>
         </div>
+
         <div class="stat-card">
             <div class="stat-label">Deleted Accounts</div>
             <div class="stat-value" id="deletedPublishers">—</div>
         </div>
+
         <div class="stat-card">
             <div class="stat-label">Total Clicks</div>
             <div class="stat-value" id="totalClicks">—</div>
             <div class="stat-sub">All recorded clicks</div>
         </div>
+
     </div>
 
     <h2 class="section-title">Activity Statistics</h2>
+
     <div class="grid-two">
+
         <section class="panel">
             <h3>Publisher Registrations</h3>
-            <div class="chart-wrap"><canvas id="registrationChart"></canvas></div>
+            <div class="chart-wrap">
+                <canvas id="registrationChart"></canvas>
+            </div>
         </section>
+
         <section class="panel">
             <h3>Affiliate Link Clicks</h3>
-            <div class="chart-wrap"><canvas id="clickChart"></canvas></div>
+            <div class="chart-wrap">
+                <canvas id="clickChart"></canvas>
+            </div>
         </section>
+
     </div>
 
     <h2 class="section-title">Publisher Search</h2>
+
     <section class="panel">
+
         <div class="filters">
-            <input class="search-input" id="publisherSearch"
-                placeholder="Search by publisher name or email...">
-            <button class="btn" onclick="searchPublishers()">Search</button>
-            <button class="btn secondary" onclick="clearSearch()">Clear</button>
+
+            <input class="search-input"
+                   id="publisherSearch"
+                   placeholder="Search by publisher name or email...">
+
+            <button class="btn" onclick="searchPublishers()">
+                Search
+            </button>
+
+            <button class="btn secondary" onclick="clearSearch()">
+                Clear
+            </button>
+
         </div>
+
         <div id="searchMessage" class="message"></div>
+
         <div class="table-wrap">
+
             <table>
                 <thead>
                     <tr>
@@ -338,16 +494,26 @@ th { color:var(--muted); font-weight:600; }
                         <th>Registration</th>
                     </tr>
                 </thead>
+
                 <tbody id="publisherResults">
-                    <tr><td colspan="6" class="empty">Search for a publisher.</td></tr>
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Search for a publisher.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
+
         </div>
+
     </section>
 
     <h2 class="section-title">Recent Admin Activities</h2>
+
     <section class="panel">
+
         <div class="table-wrap">
+
             <table>
                 <thead>
                     <tr>
@@ -357,30 +523,59 @@ th { color:var(--muted); font-weight:600; }
                         <th>Date</th>
                     </tr>
                 </thead>
+
                 <tbody id="activityResults">
-                    <tr><td colspan="4" class="empty">Loading activities...</td></tr>
+                    <tr>
+                        <td colspan="4" class="empty">
+                            Loading activities...
+                        </td>
+                    </tr>
                 </tbody>
             </table>
+
         </div>
+
     </section>
 
     <div class="footer-note">
         BZlikely Admin Panel · Statistics are loaded from Supabase.
-        Conversion, commission and payout statistics will be added when their database modules are ready.
+        Conversion, commission and payout statistics will be added
+        when their database modules are ready.
     </div>
+
 </main>
 
 <script>
-const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+const SUPABASE_URL =
+    "https://acnpjyluvhvckrncqkyz.supabase.co";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_KEY =
+    "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 let currentAdmin = null;
 let registrationChart = null;
 let clickChart = null;
 
-function showMessage(message, type="info") {
+/* MOBILE MENU */
+
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("overlay").classList.toggle("show");
+}
+
+function closeMenu() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("overlay").classList.remove("show");
+}
+
+/* MESSAGES */
+
+function showMessage(message,type="info") {
     const box = document.getElementById("pageMessage");
     box.textContent = message;
     box.className = "message " + type;
@@ -388,30 +583,23 @@ function showMessage(message, type="info") {
 }
 
 function hideMessage() {
-    const box = document.getElementById("pageMessage");
-    box.style.display = "none";
+    document.getElementById("pageMessage").style.display = "none";
 }
 
-function setValue(id, value) {
+function setValue(id,value) {
     document.getElementById(id).textContent =
         Number(value || 0).toLocaleString();
 }
 
-function toggleMenu() {
-    document.getElementById("sidebar").classList.toggle("open");
-    document.getElementById("overlay").classList.toggle("show");
-}
-
-/* ADMIN VERIFICATION - SAME METHOD AS WORKING ADMIN DASHBOARD */
+/* ADMIN VERIFICATION */
 
 async function verifyAdmin() {
-    const { data: sessionData, error: sessionError } =
+
+    const {data:sessionData,error:sessionError} =
         await db.auth.getSession();
 
     if (sessionError) {
-        throw new Error(
-            "Session error: " + sessionError.message
-        );
+        throw new Error("Session error: " + sessionError.message);
     }
 
     if (!sessionData.session) {
@@ -424,10 +612,10 @@ async function verifyAdmin() {
 
     const user = sessionData.session.user;
 
-    const { data, error } = await db
+    const {data,error} = await db
         .from("admins")
         .select("user_id")
-        .eq("user_id", user.id)
+        .eq("user_id",user.id)
         .maybeSingle();
 
     if (error) {
@@ -438,8 +626,7 @@ async function verifyAdmin() {
 
     if (!data) {
         throw new Error(
-            "This account is not authorized as an admin. User ID: " +
-            user.id
+            "This account is not authorized as an admin."
         );
     }
 
@@ -451,8 +638,11 @@ async function verifyAdmin() {
     return true;
 }
 
+/* LOGOUT */
+
 async function logout() {
-    const { error } = await db.auth.signOut();
+
+    const {error} = await db.auth.signOut();
 
     if (error) {
         alert("Logout failed: " + error.message);
@@ -463,36 +653,48 @@ async function logout() {
     window.location.replace("admin-dashboard.html");
 }
 
+/* DATE FILTER */
+
 function getDateRange() {
-    const period = document.getElementById("periodFilter").value;
+
+    const period =
+        document.getElementById("periodFilter").value;
+
     const now = new Date();
+
     let start = null;
     let end = new Date(now);
 
     if (period === "today") {
+
         start = new Date(
             now.getFullYear(),
             now.getMonth(),
             now.getDate()
         );
+
     } else if (period === "7") {
+
         start = new Date(now);
         start.setDate(start.getDate() - 6);
         start.setHours(0,0,0,0);
+
     } else if (period === "30") {
+
         start = new Date(now);
         start.setDate(start.getDate() - 29);
         start.setHours(0,0,0,0);
+
     } else if (period === "custom") {
-        const startValue = document.getElementById("startDate").value;
-        const endValue = document.getElementById("endDate").value;
+
+        const startValue =
+            document.getElementById("startDate").value;
+
+        const endValue =
+            document.getElementById("endDate").value;
 
         if (!startValue || !endValue) {
-            return {
-                start:null,
-                end:null,
-                valid:false
-            };
+            return {start:null,end:null,valid:false};
         }
 
         start = new Date(startValue + "T00:00:00");
@@ -504,38 +706,40 @@ function getDateRange() {
                 "error"
             );
 
-            return {
-                start:null,
-                end:null,
-                valid:false
-            };
+            return {start:null,end:null,valid:false};
         }
+
     } else if (period === "all") {
+
         start = null;
         end = null;
     }
 
-    return {
-        start,
-        end,
-        valid:true
-    };
+    return {start,end,valid:true};
 }
 
-function dateFilter(query, column, range) {
+function dateFilter(query,column,range) {
+
     if (range.start) {
-        query = query.gte(column, range.start.toISOString());
+        query = query.gte(
+            column,
+            range.start.toISOString()
+        );
     }
 
     if (range.end) {
-        query = query.lte(column, range.end.toISOString());
+        query = query.lte(
+            column,
+            range.end.toISOString()
+        );
     }
 
     return query;
 }
 
-async function getCount(table, configure) {
-    let query = db.from(table).select("id", {
+async function getCount(table,configure) {
+
+    let query = db.from(table).select("id",{
         count:"exact",
         head:true
     });
@@ -544,17 +748,20 @@ async function getCount(table, configure) {
         query = configure(query);
     }
 
-    const { count, error } = await query;
+    const {count,error} = await query;
 
     if (error) throw error;
 
     return count || 0;
 }
 
+/* LOAD OVERVIEW */
+
 async function loadOverview() {
+
     if (!currentAdmin) {
         showMessage(
-            "Admin verification is required before loading Overview.",
+            "Admin verification is required.",
             "error"
         );
         return;
@@ -562,7 +769,8 @@ async function loadOverview() {
 
     hideMessage();
 
-    const period = document.getElementById("periodFilter").value;
+    const period =
+        document.getElementById("periodFilter").value;
 
     document.getElementById("startDate").style.display =
         period === "custom" ? "inline-block" : "none";
@@ -575,11 +783,12 @@ async function loadOverview() {
     if (!range.valid) return;
 
     try {
+
         const activePublisher = q =>
-            q.eq("is_deleted", false);
+            q.eq("is_deleted",false);
 
         const deletedPublisher = q =>
-            q.eq("is_deleted", true);
+            q.eq("is_deleted",true);
 
         const [
             total,
@@ -591,51 +800,53 @@ async function loadOverview() {
             deleted,
             clicks
         ] = await Promise.all([
-            getCount("publishers", q =>
+
+            getCount("publishers",q =>
                 activePublisher(q)
             ),
 
-            getCount("publishers", q =>
+            getCount("publishers",q =>
                 activePublisher(q).eq("status","pending")
             ),
 
-            getCount("publishers", q =>
+            getCount("publishers",q =>
                 activePublisher(q).eq("status","approved")
             ),
 
-            getCount("publishers", q =>
+            getCount("publishers",q =>
                 activePublisher(q).eq("status","rejected")
             ),
 
-            getCount("publishers", q =>
+            getCount("publishers",q =>
                 activePublisher(q).eq("is_active",true)
             ),
 
-            getCount("publishers", q =>
+            getCount("publishers",q =>
                 activePublisher(q).eq("is_active",false)
             ),
 
-            getCount("publishers", deletedPublisher),
+            getCount("publishers",deletedPublisher),
 
             getCount("publisher_clicks")
         ]);
 
-        setValue("totalPublishers", total);
-        setValue("pendingPublishers", pending);
-        setValue("approvedPublishers", approved);
-        setValue("rejectedPublishers", rejected);
-        setValue("activePublishers", active);
-        setValue("inactivePublishers", inactive);
-        setValue("deletedPublishers", deleted);
-        setValue("totalClicks", clicks);
+        setValue("totalPublishers",total);
+        setValue("pendingPublishers",pending);
+        setValue("approvedPublishers",approved);
+        setValue("rejectedPublishers",rejected);
+        setValue("activePublishers",active);
+        setValue("inactivePublishers",inactive);
+        setValue("deletedPublishers",deleted);
+        setValue("totalClicks",clicks);
 
         await Promise.all([
             loadCharts(range),
             loadRecentActivities()
         ]);
 
-    } catch (error) {
-        console.error("Overview loading error:", error);
+    } catch(error) {
+
+        console.error("Overview loading error:",error);
 
         showMessage(
             "Overview data could not be loaded: " +
@@ -645,15 +856,19 @@ async function loadOverview() {
     }
 }
 
+/* CHARTS */
+
 function makeDayKey(date) {
     return date.toISOString().slice(0,10);
 }
 
-function buildDailyCounts(rows, dateColumn, range) {
+function buildDailyCounts(rows,dateColumn,range) {
+
     const counts = {};
     const labels = [];
 
     if (!range.start || !range.end) {
+
         rows.forEach(row => {
             const key = makeDayKey(
                 new Date(row[dateColumn])
@@ -662,7 +877,8 @@ function buildDailyCounts(rows, dateColumn, range) {
             counts[key] = (counts[key] || 0) + 1;
         });
 
-        const sortedLabels = Object.keys(counts).sort();
+        const sortedLabels =
+            Object.keys(counts).sort();
 
         return {
             labels:sortedLabels,
@@ -677,6 +893,7 @@ function buildDailyCounts(rows, dateColumn, range) {
     last.setHours(0,0,0,0);
 
     while (cursor <= last) {
+
         const key = makeDayKey(cursor);
 
         labels.push(key);
@@ -686,14 +903,14 @@ function buildDailyCounts(rows, dateColumn, range) {
     }
 
     rows.forEach(row => {
+
         const key = makeDayKey(
             new Date(row[dateColumn])
         );
 
         if (
             Object.prototype.hasOwnProperty.call(
-                counts,
-                key
+                counts,key
             )
         ) {
             counts[key]++;
@@ -707,6 +924,7 @@ function buildDailyCounts(rows, dateColumn, range) {
 }
 
 async function loadCharts(range) {
+
     let publisherQuery = db
         .from("publishers")
         .select("created_at")
@@ -717,15 +935,11 @@ async function loadCharts(range) {
         .select("clicked_at");
 
     publisherQuery = dateFilter(
-        publisherQuery,
-        "created_at",
-        range
+        publisherQuery,"created_at",range
     );
 
     clickQuery = dateFilter(
-        clickQuery,
-        "clicked_at",
-        range
+        clickQuery,"clicked_at",range
     );
 
     const [
@@ -771,8 +985,10 @@ async function loadCharts(range) {
     );
 }
 
-function drawChart(canvasId, labels, values, label) {
-    const canvas = document.getElementById(canvasId);
+function drawChart(canvasId,labels,values,label) {
+
+    const canvas =
+        document.getElementById(canvasId);
 
     const config = {
         type:"line",
@@ -796,29 +1012,24 @@ function drawChart(canvasId, labels, values, label) {
             maintainAspectRatio:false,
 
             plugins:{
-                legend:{
-                    display:false
-                }
+                legend:{display:false}
             },
 
             scales:{
                 y:{
                     beginAtZero:true,
-                    ticks:{
-                        precision:0
-                    }
+                    ticks:{precision:0}
                 },
 
                 x:{
-                    ticks:{
-                        maxTicksLimit:7
-                    }
+                    ticks:{maxTicksLimit:7}
                 }
             }
         }
     };
 
     if (canvasId === "registrationChart") {
+
         if (registrationChart) {
             registrationChart.destroy();
         }
@@ -826,6 +1037,7 @@ function drawChart(canvasId, labels, values, label) {
         registrationChart = new Chart(canvas,config);
 
     } else {
+
         if (clickChart) {
             clickChart.destroy();
         }
@@ -834,24 +1046,26 @@ function drawChart(canvasId, labels, values, label) {
     }
 }
 
+/* RECENT ADMIN ACTIVITIES */
+
 async function loadRecentActivities() {
-    const body = document.getElementById("activityResults");
+
+    const body =
+        document.getElementById("activityResults");
 
     body.innerHTML =
         '<tr><td colspan="4" class="empty">Loading...</td></tr>';
 
-    const {
-        data:actions,
-        error
-    } = await db
+    const {data:actions,error} = await db
         .from("publisher_account_actions")
-        .select("id, publisher_id, admin_id, action, created_at, notes")
+        .select("id,publisher_id,admin_id,action,created_at,notes")
         .order("created_at",{ascending:false})
         .limit(10);
 
     if (error) throw error;
 
     if (!actions || actions.length === 0) {
+
         body.innerHTML =
             '<tr><td colspan="4" class="empty">No admin activities recorded yet.</td></tr>';
 
@@ -859,15 +1073,18 @@ async function loadRecentActivities() {
     }
 
     const publisherIds = [
-        ...new Set(actions.map(a => a.publisher_id).filter(Boolean))
+        ...new Set(
+            actions.map(a => a.publisher_id).filter(Boolean)
+        )
     ];
 
     let publishers = [];
 
     if (publisherIds.length > 0) {
+
         const result = await db
             .from("publishers")
-            .select("id, full_name, email")
+            .select("id,full_name,email")
             .in("id",publisherIds);
 
         if (result.error) throw result.error;
@@ -884,7 +1101,9 @@ async function loadRecentActivities() {
     body.innerHTML = "";
 
     actions.forEach(action => {
-        const publisher = publisherMap[action.publisher_id];
+
+        const publisher =
+            publisherMap[action.publisher_id];
 
         const name = publisher
             ? publisher.full_name + " (" + publisher.email + ")"
@@ -900,8 +1119,8 @@ async function loadRecentActivities() {
                 ? new Date(action.created_at).toLocaleString()
                 : "—"
         ].forEach(value => {
-            const td = document.createElement("td");
 
+            const td = document.createElement("td");
             td.textContent = value;
             tr.appendChild(td);
         });
@@ -910,7 +1129,10 @@ async function loadRecentActivities() {
     });
 }
 
+/* PUBLISHER SEARCH */
+
 async function searchPublishers() {
+
     if (!currentAdmin) {
         showMessage(
             "Admin verification is required.",
@@ -921,15 +1143,18 @@ async function searchPublishers() {
 
     const search = document
         .getElementById("publisherSearch")
-        .value
-        .trim();
+        .value.trim();
 
-    const body = document.getElementById("publisherResults");
-    const message = document.getElementById("searchMessage");
+    const body =
+        document.getElementById("publisherResults");
+
+    const message =
+        document.getElementById("searchMessage");
 
     message.style.display = "none";
 
     if (search.length < 2) {
+
         message.textContent =
             "Please enter at least 2 characters.";
 
@@ -942,9 +1167,11 @@ async function searchPublishers() {
     body.innerHTML =
         '<tr><td colspan="6" class="empty">Searching...</td></tr>';
 
-    const safeSearch = search.replace(/[%(),]/g,"");
+    const safeSearch =
+        search.replace(/[%(),]/g,"");
 
     if (!safeSearch.trim()) {
+
         message.textContent =
             "Please enter a valid search term.";
 
@@ -954,9 +1181,9 @@ async function searchPublishers() {
         return;
     }
 
-    const query = db
+    const {data,error} = await db
         .from("publishers")
-        .select("id, full_name, email, country, status, is_active, is_deleted, created_at")
+        .select("id,full_name,email,country,status,is_active,is_deleted,created_at")
         .or(
             "full_name.ilike.%" + safeSearch +
             "%,email.ilike.%" + safeSearch + "%"
@@ -964,12 +1191,8 @@ async function searchPublishers() {
         .order("created_at",{ascending:false})
         .limit(30);
 
-    const {
-        data,
-        error
-    } = await query;
-
     if (error) {
+
         body.innerHTML = "";
 
         message.textContent =
@@ -982,6 +1205,7 @@ async function searchPublishers() {
     }
 
     if (!data || data.length === 0) {
+
         body.innerHTML =
             '<tr><td colspan="6" class="empty">No matching publishers found.</td></tr>';
 
@@ -991,6 +1215,7 @@ async function searchPublishers() {
     body.innerHTML = "";
 
     data.forEach(p => {
+
         const tr = document.createElement("tr");
 
         const accountStatus = p.is_deleted
@@ -1001,21 +1226,22 @@ async function searchPublishers() {
             ? "deleted"
             : (p.status || "").toLowerCase();
 
-        const values = [
+        [
             p.full_name || "—",
             p.email || "—",
             p.country || "—"
-        ];
+        ].forEach(value => {
 
-        values.forEach(value => {
             const td = document.createElement("td");
-
             td.textContent = value;
             tr.appendChild(td);
         });
 
-        const statusCell = document.createElement("td");
-        const statusBadge = document.createElement("span");
+        const statusCell =
+            document.createElement("td");
+
+        const statusBadge =
+            document.createElement("span");
 
         statusBadge.className =
             "status " + statusClass;
@@ -1027,12 +1253,14 @@ async function searchPublishers() {
         statusCell.appendChild(statusBadge);
         tr.appendChild(statusCell);
 
-        const accountCell = document.createElement("td");
+        const accountCell =
+            document.createElement("td");
 
         accountCell.textContent = accountStatus;
         tr.appendChild(accountCell);
 
-        const dateCell = document.createElement("td");
+        const dateCell =
+            document.createElement("td");
 
         dateCell.textContent = p.created_at
             ? new Date(p.created_at).toLocaleDateString()
@@ -1045,6 +1273,7 @@ async function searchPublishers() {
 }
 
 function clearSearch() {
+
     document.getElementById("publisherSearch").value = "";
 
     document.getElementById("publisherResults").innerHTML =
@@ -1056,27 +1285,27 @@ function clearSearch() {
 
 document
     .getElementById("publisherSearch")
-    .addEventListener("keydown", e => {
+    .addEventListener("keydown",e => {
         if (e.key === "Enter") {
             searchPublishers();
         }
     });
 
-/* START ADMIN OVERVIEW */
+/* START */
 
 async function startOverview() {
+
     try {
+
         const allowed = await verifyAdmin();
 
         if (!allowed) return;
 
         await loadOverview();
 
-    } catch (error) {
-        console.error(
-            "Admin Overview Error:",
-            error
-        );
+    } catch(error) {
+
+        console.error("Admin Overview Error:",error);
 
         document.getElementById("welcomeText").textContent =
             "Administrator verification failed.";
@@ -1089,7 +1318,7 @@ async function startOverview() {
 }
 
 startOverview();
-</script>
 
+</script>
 </body>
 </html>
