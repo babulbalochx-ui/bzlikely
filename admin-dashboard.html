@@ -6,44 +6,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BZlikely Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;padding:15px}
-.container{max-width:950px;margin:auto}
-header{background:#142b52;color:white;padding:20px;border-radius:13px}
-.card{background:white;padding:17px;border-radius:12px;margin-top:15px;box-shadow:0 2px 10px #0000000b}
-input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd3df;border-radius:7px;font-family:Arial}
+body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033}
+.hidden{display:none!important}
+
+.sidebar{
+ position:fixed;left:0;top:0;width:250px;height:100vh;
+ background:#172338;color:white;padding:22px 15px;
+ overflow-y:auto;z-index:20
+}
+.logo{font-size:23px;font-weight:bold;margin:5px 10px 28px}
+.logo span{color:#42c6a5}
+.nav-title{
+ font-size:11px;color:#9ba9bd;margin:22px 10px 9px;
+ text-transform:uppercase;letter-spacing:1px
+}
+.nav a{
+ display:block;color:#cbd5e1;text-decoration:none;
+ padding:12px 13px;margin:4px 0;border-radius:8px;font-size:14px
+}
+.nav a:hover,.nav a.active{background:#263b58;color:white}
+
+.container{max-width:950px;margin:auto;padding:15px}
+.admin-main{margin-left:250px;max-width:none;padding:20px 25px}
+
+header{
+ background:#142b52;color:white;padding:20px;
+ border-radius:13px;display:flex;align-items:center;gap:14px
+}
+.headerText{flex:1}
+header h2{margin:0 0 8px}
+header p{margin:5px 0}
+.menu-btn{
+ display:none;background:#263b58;color:white;
+ border:1px solid #526783;padding:10px 13px;
+ border-radius:7px;font-size:22px;cursor:pointer
+}
+
+.card{
+ background:white;padding:17px;border-radius:12px;
+ margin-top:15px;box-shadow:0 2px 10px #0000000b
+}
+input,textarea,select{
+ width:100%;padding:12px;margin:8px 0;
+ border:1px solid #ccd3df;border-radius:7px;font-family:Arial
+}
 textarea{min-height:85px;resize:vertical}
-button{border:0;padding:11px 14px;border-radius:7px;color:white;cursor:pointer;margin:7px 5px 0 0}
+button{
+ border:0;padding:11px 14px;border-radius:7px;
+ color:white;cursor:pointer;margin:7px 5px 0 0
+}
 button:disabled{opacity:.5;cursor:not-allowed}
 .primary,.notificationBtn{background:#1769df}
-.approve,.activate{background:#16834b}
+.approve,.activate,.restore{background:#16834b}
 .reject,.deactivate,.deleteNotification,.softDelete{background:#d93636}
 .pendingBtn{background:#b77908}
 .logout{background:#555}
 .warningBtn{background:#8b45b5}
 .testEmailBtn{background:#087e8b}
-.restore{background:#16834b}
+
 .stats{display:flex;gap:12px;flex-wrap:wrap}
 .stat{flex:1;min-width:110px}
 .stat h2{font-size:27px;margin:8px 0}
-.publisher{border:1px solid #dce2eb;border-radius:10px;padding:14px;margin-top:14px;overflow-wrap:anywhere;background:#fff}
+.publisher{
+ border:1px solid #dce2eb;border-radius:10px;
+ padding:14px;margin-top:14px;overflow-wrap:anywhere;background:#fff
+}
 .publisher.deletedCard{border:2px solid #d93636;background:#fffafa}
 .publisher p{margin:7px 0}
 .bankBox{background:#f3f6fb;border-radius:9px;padding:13px;margin-top:14px}
 .small{font-size:13px;color:#687386}
-#message,#loginMessage,#emailTestMessage{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-#errorBox{background:#fff0f0;color:#a00000;padding:15px;border-radius:9px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-.hidden{display:none!important}
+#message,#loginMessage,#emailTestMessage{
+ margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere
+}
+#errorBox{
+ background:#fff0f0;color:#a00000;padding:15px;
+ border-radius:9px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere
+}
 .paymentControls,.publisherControls{border-top:1px solid #dce2eb;margin-top:12px;padding-top:10px}
-.reasonBox,.warningControls,.notificationControls,.historyControls{padding:12px;border-radius:9px;margin-top:13px}
+.reasonBox,.warningControls,.notificationControls,.historyControls{
+ padding:12px;border-radius:9px;margin-top:13px
+}
 .reasonBox{background:#fff8e8;border:1px solid #ead9a7}
 .warningControls{background:#faf6ff}
 .warningControls h4{color:#65318a}
 .notificationControls{background:#f0f6ff}
 .notificationControls h4{color:#174e91}
 .historyControls{background:#f2f7f3}
-.warningItem,.notificationItem,.historyItem{background:white;border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:9px;overflow-wrap:anywhere}
+.warningItem,.notificationItem,.historyItem{
+ background:white;border:1px solid #ddd;border-radius:8px;
+ padding:11px;margin-top:9px;overflow-wrap:anywhere
+}
 .warningItem p,.notificationItem p,.historyItem p{white-space:pre-wrap}
 .warningMeta,.notificationMeta{font-size:12px;color:#687386;margin:5px 0}
 .warningUnread,.notificationUnread{color:#a04a00;font-weight:bold}
@@ -51,17 +106,45 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .errorText{color:#b00020;white-space:pre-wrap;overflow-wrap:anywhere}
 .successText{color:#16834b;white-space:pre-wrap}
 .sectionTitle{margin-top:0}
-.deletedLabel{display:inline-block;background:#ffe1e1;color:#a00000;padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0}
-.activeLabel{display:inline-block;background:#e0f6e9;color:#126638;padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0}
+.deletedLabel{
+ display:inline-block;background:#ffe1e1;color:#a00000;
+ padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0
+}
+.activeLabel{
+ display:inline-block;background:#e0f6e9;color:#126638;
+ padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0
+}
+.overlay{
+ display:none;position:fixed;inset:0;background:#0008;z-index:15
+}
+
+@media(max-width:900px){
+ .sidebar{transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block}
+ .admin-main{margin-left:0;padding:12px}
+ .menu-btn{display:block}
+}
+@media(max-width:550px){
+ .admin-main{padding:10px}
+ header{padding:15px}
+ header h2{font-size:19px}
+ .card{padding:13px}
+ .stat h2{font-size:23px}
+}
 </style>
 </head>
-<body>
-<div class="container">
 
+<body>
+
+<div class="overlay" id="adminOverlay" onclick="toggleAdminMenu()"></div>
+
+<div class="container" id="loginContainer">
 <header>
+<div class="headerText">
 <h2>BZlikely Admin Dashboard</h2>
 <p>Company Administration Panel</p>
-<p id="adminEmail"></p>
+</div>
 </header>
 
 <div id="errorBox" class="hidden"></div>
@@ -74,8 +157,47 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="primary" id="loginButton" onclick="adminLogin()">Login as Admin</button>
 <div id="loginMessage"></div>
 </div>
+</div>
 
 <div id="dashboard" class="hidden">
+
+<aside class="sidebar" id="adminSidebar">
+<div class="logo">BZ<span>likely</span></div>
+
+<nav class="nav">
+<div class="nav-title">Main</div>
+<a href="admin-overview.html">📊 Overview</a>
+<a class="active" href="admin-dashboard.html">👥 Publisher Management</a>
+
+<div class="nav-title">Management</div>
+<a href="admin-payments.html">💳 Payment Management</a>
+<a href="admin-notifications.html">🔔 Notifications & Emails</a>
+<a href="admin-support.html">🛟 Warnings & Support</a>
+
+<div class="nav-title">Business</div>
+<a href="admin-networks.html">🌐 Affiliate Networks</a>
+<a href="admin-tracking.html">🔗 Tracking & Conversions</a>
+<a href="admin-commissions.html">💰 Commission & Earnings</a>
+<a href="admin-reports.html">📈 Reports & Analytics</a>
+
+<div class="nav-title">System</div>
+<a href="admin-security.html">🔐 Security & Admin Logs</a>
+<a href="admin-settings.html">⚙️ Website Settings</a>
+</nav>
+</aside>
+
+<div class="container admin-main">
+
+<header>
+<button class="menu-btn" onclick="toggleAdminMenu()" aria-label="Open navigation menu">☰</button>
+<div class="headerText">
+<h2>BZlikely Admin Dashboard</h2>
+<p>Company Administration Panel</p>
+<p id="adminEmail"></p>
+</div>
+</header>
+
+<div id="errorBoxDashboard" class="hidden"></div>
 
 <div class="card">
 <h3>Publisher Notification Email Test</h3>
@@ -100,6 +222,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="card">
 <button class="logout" onclick="logout()">Logout</button>
 </div>
+
 </div>
 </div>
 
@@ -113,6 +236,11 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let adminVerified=false;
 let adminUserId=null;
 let loadingPublishers=false;
+
+function toggleAdminMenu(){
+ document.getElementById("adminSidebar").classList.toggle("open");
+ document.getElementById("adminOverlay").classList.toggle("show");
+}
 
 function showError(title,details){
  const box=document.getElementById("errorBox");
@@ -152,7 +280,7 @@ async function verifyAdmin(user){
  adminUserId=user.id;
 
  document.getElementById("adminEmail").textContent="Logged in: "+user.email;
- document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("loginContainer").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
 
  await loadPublishers();
@@ -1123,5 +1251,6 @@ async function logout(){
 
 start();
 </script>
+
 </body>
 </html>
