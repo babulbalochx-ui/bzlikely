@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,7 +21,7 @@ body{font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
 .menu-btn{display:none;border:0;background:#172235;color:white;padding:10px 14px;border-radius:7px;font-size:18px}
 .admin-label{font-size:13px;color:#64748b}
 h1{font-size:25px;margin-bottom:7px}
-.subtitle{color:#718096;font-size:14px}
+.subtitle{color:#718096;font-size:14px;line-height:1.5}
 .card{background:white;border-radius:12px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:20px}
 .section-title{font-size:18px;margin-bottom:8px}
 .description{font-size:13px;color:#718096;line-height:1.6}
@@ -29,34 +30,60 @@ h1{font-size:25px;margin-bottom:7px}
 .stat-name{font-size:13px;color:#718096;margin-bottom:12px}
 .stat-value{font-size:25px;font-weight:bold;color:#172235}
 .stat-note{font-size:12px;color:#9aa5b5;margin-top:7px}
-.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.module{border:1px solid #e8edf3;border-radius:10px;padding:18px}
-.module h3{font-size:15px;margin-bottom:8px}
-.module p{font-size:13px;color:#718096;line-height:1.5}
-.status{display:inline-block;background:#fff3d6;color:#946200;padding:5px 9px;border-radius:20px;font-size:11px;margin-top:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:bold;color:#475569}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce3ec;border-radius:8px;font-size:14px;background:white;color:#202938;font-family:Arial}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-size:13px;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#172235;color:white}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{width:auto;min-width:140px}
+.warning-list{display:flex;flex-direction:column;gap:12px}
+.warning-item{border:1px solid #e5eaf1;border-left:4px solid #e0a12c;border-radius:10px;padding:16px}
+.warning-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.warning-title{font-size:15px;font-weight:bold;overflow-wrap:anywhere}
+.warning-meta{font-size:12px;color:#718096;margin-top:6px;line-height:1.6;overflow-wrap:anywhere}
+.warning-message{font-size:13px;line-height:1.6;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:#eef2f7;color:#475569;white-space:nowrap}
+.pill.unread{background:#fff3d6;color:#946200}
+.pill.read{background:#dcfce7;color:#166534}
+.message{display:none;padding:12px;border-radius:8px;margin:14px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.message.show{display:block}
+.message.success{background:#dcfce7;color:#166534}
+.message.error{background:#fee2e2;color:#991b1b}
+.message.info{background:#eef5ff;color:#1e40af}
+.loading,.empty{text-align:center;padding:30px 15px;color:#718096;font-size:14px}
 .notice{background:#eef5ff;border-left:4px solid #3978d6;padding:15px;border-radius:7px;font-size:13px;line-height:1.6}
 .footer{text-align:center;color:#9aa5b5;font-size:12px;padding:20px}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:90}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){
 .sidebar{transform:translateX(-100%);transition:.25s}
 .sidebar.open{transform:translateX(0)}
 .overlay.show{display:block}
 .main{margin-left:0;width:100%;padding:18px}
 .menu-btn{display:block}
-.stats{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:520px){
-.module-grid{grid-template-columns:1fr}
 .stats{gap:10px}
 .stat{padding:15px}
 .stat-value{font-size:21px}
 h1{font-size:22px}
+.card{padding:16px}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.warning-head{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
-<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
 <aside class="sidebar" id="sidebar">
 <div class="brand">BZ<span>likely</span></div>
@@ -88,106 +115,88 @@ h1{font-size:22px}
 
 <header>
 <h1>Warnings & Support</h1>
-<p class="subtitle">Manage publisher warnings, complaints, support requests and account issues.</p>
+<p class="subtitle">Manage publisher warnings and support operations.</p>
 </header>
 
 <section class="stats">
 <div class="stat">
 <div class="stat-name">Total Warnings</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-value" id="totalWarnings">—</div>
+<div class="stat-note">All recorded warnings</div>
 </div>
 <div class="stat">
-<div class="stat-name">Open Support Tickets</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-name">Unread Warnings</div>
+<div class="stat-value" id="unreadWarnings">—</div>
+<div class="stat-note">Not yet read by publishers</div>
 </div>
 <div class="stat">
-<div class="stat-name">Resolved Tickets</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-name">Read Warnings</div>
+<div class="stat-value" id="readWarnings">—</div>
+<div class="stat-note">Marked as read</div>
 </div>
 <div class="stat">
-<div class="stat-name">Pending Documents</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-name">Registered Publishers</div>
+<div class="stat-value" id="publisherCount">—</div>
+<div class="stat-note">Publisher records loaded</div>
 </div>
 </section>
 
 <section class="card">
-<h2 class="section-title">Warnings & Support Center</h2>
-<p class="description">
-Central area for handling publisher policy warnings, support requests,
-account complaints and document verification requests.
-</p>
+<h2 class="section-title">Issue Publisher Warning</h2>
+<p class="description">Select a publisher and record an official warning. The system will also create an in-app notification and request an email.</p>
+
+<div id="warningMessage" class="message"></div>
+
+<form id="warningForm">
+<div class="form-grid">
+
+<div class="field full">
+<label for="publisherSelect">Select Publisher</label>
+<select id="publisherSelect" required>
+<option value="">Loading publishers...</option>
+</select>
+</div>
+
+<div class="field full">
+<label for="warningReason">Warning Reason / Details</label>
+<textarea id="warningReason" maxlength="5000" placeholder="Clearly explain the policy issue or reason for this warning..." required></textarea>
+</div>
+
+<div class="field full">
+<button type="submit" class="btn primary" id="warningButton">Issue Warning & Send Notification</button>
+</div>
+
+</div>
+</form>
 </section>
 
 <section class="card">
-<h2 class="section-title">Support Management Modules</h2>
-<p class="description" style="margin-bottom:18px">
-These sections will be developed and connected to the database separately.
-</p>
+<h2 class="section-title">Publisher Warning History</h2>
+<p class="description">Review previously issued warnings and check whether publishers have read them.</p>
 
-<div class="module-grid">
+<div id="historyMessage" class="message"></div>
 
-<div class="module">
-<h3>⚑ Publisher Warnings</h3>
-<p>Issue warnings to publishers, record warning reasons and review warning history.</p>
-<span class="status">Coming Soon</span>
+<div class="toolbar">
+<input id="searchInput" type="search" placeholder="Search publisher, email or warning..." oninput="renderWarnings()">
+
+<select id="readFilter" onchange="renderWarnings()">
+<option value="all">All Warnings</option>
+<option value="unread">Unread</option>
+<option value="read">Read</option>
+</select>
+
+<button class="btn primary" onclick="loadWarnings()">↻ Refresh</button>
 </div>
 
-<div class="module">
-<h3>🎫 Support Tickets</h3>
-<p>Receive, review and manage publisher support requests and complaints.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>↩ Ticket Replies</h3>
-<p>Reply to publisher requests, maintain conversations and update ticket status.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>♙ Account Issues</h3>
-<p>Review account-related complaints, login problems and publisher profile issues.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>▤ Document Requests</h3>
-<p>Request documents from publishers after registration when additional verification is needed.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>✓ Document Verification</h3>
-<p>View and download submitted documents, approve or reject them with a reason, and request re-upload or updated documents when required.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>◷ Support History</h3>
-<p>Review previous warnings, support conversations and completed actions.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>⚙ Support Settings</h3>
-<p>Manage support categories, warning types and support handling rules.</p>
-<span class="status">Coming Soon</span>
-</div>
-
+<div id="warningList" class="warning-list">
+<div class="loading">Loading warning history...</div>
 </div>
 </section>
 
 <section class="card">
-<h2 class="section-title">Important Information</h2>
+<h2 class="section-title">Other Support Features</h2>
 <div class="notice">
-Publisher documents will not be required during registration.
-Administration may request documents later when verification is necessary.
-Publishers will be able to upload requested documents for admin review.
-These workflows are not active yet.
+Support tickets, publisher replies, account issue management and document verification will be developed as separate features. Publisher documents will not be required during registration. Administration may request documents later when verification is necessary.
 </div>
 </section>
 
@@ -204,37 +213,290 @@ SUPABASE_URL,
 SUPABASE_KEY
 );
 
+let adminUserId = null;
+let publishers = [];
+let warnings = [];
+
 function toggleMenu(){
 document.getElementById("sidebar").classList.toggle("open");
 document.getElementById("overlay").classList.toggle("show");
 }
 
-async function verifyAdmin(){
-try{
-const {data:{user},error} = await supabaseClient.auth.getUser();
-
-if(error || !user){
-window.location.replace("admin-dashboard.html");
-return;
+function closeMenu(){
+document.getElementById("sidebar").classList.remove("open");
+document.getElementById("overlay").classList.remove("show");
 }
 
-const {data:admin,error:adminError} = await supabaseClient
+function escapeHtml(value){
+return String(value ?? "").replace(/[&<>"']/g,function(char){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[char];
+});
+}
+
+function showMessage(elementId,message,type){
+const box=document.getElementById(elementId);
+box.textContent=message;
+box.className="message show "+type;
+}
+
+async function verifyAdmin(){
+try{
+const {data:{user},error}=await supabaseClient.auth.getUser();
+
+if(error||!user){
+window.location.replace("admin-dashboard.html");
+return false;
+}
+
+const {data:admin,error:adminError}=await supabaseClient
 .from("admins")
 .select("user_id")
 .eq("user_id",user.id)
 .maybeSingle();
 
-if(adminError || !admin){
+if(adminError||!admin){
 window.location.replace("admin-dashboard.html");
-return;
+return false;
 }
+
+adminUserId=user.id;
+return true;
+
 }catch(error){
 console.error("Admin verification failed:",error);
 window.location.replace("admin-dashboard.html");
+return false;
 }
 }
 
-verifyAdmin();
+async function loadPublishers(){
+const select=document.getElementById("publisherSelect");
+
+try{
+const {data,error}=await supabaseClient
+.from("publishers")
+.select("id,full_name,email")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+publishers=data||[];
+document.getElementById("publisherCount").textContent=publishers.length;
+
+select.innerHTML='<option value="">Choose a publisher</option>';
+
+publishers.forEach(p=>{
+const option=document.createElement("option");
+option.value=p.id;
+option.textContent=(p.full_name||"Unnamed Publisher")+" — "+(p.email||"No email");
+select.appendChild(option);
+});
+
+}catch(error){
+console.error("Publisher loading error:",error);
+select.innerHTML='<option value="">Could not load publishers</option>';
+showMessage("warningMessage","Could not load publishers: "+error.message,"error");
+}
+}
+
+async function loadWarnings(){
+const list=document.getElementById("warningList");
+list.innerHTML='<div class="loading">Loading warning history...</div>';
+
+try{
+const {data,error}=await supabaseClient
+.from("publisher_warnings")
+.select("id,publisher_id,admin_id,warning_message,created_at,is_read")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+warnings=data||[];
+updateStats();
+renderWarnings();
+
+}catch(error){
+console.error("Warning loading error:",error);
+list.innerHTML='<div class="empty">Could not load warning history. Check database permissions and refresh.</div>';
+showMessage("historyMessage","Could not load warnings: "+error.message,"error");
+}
+}
+
+function updateStats(){
+document.getElementById("totalWarnings").textContent=warnings.length;
+document.getElementById("unreadWarnings").textContent=
+warnings.filter(w=>w.is_read===false).length;
+document.getElementById("readWarnings").textContent=
+warnings.filter(w=>w.is_read===true).length;
+}
+
+function getPublisher(publisherId){
+return publishers.find(p=>p.id===publisherId)||null;
+}
+
+function renderWarnings(){
+const list=document.getElementById("warningList");
+const search=document.getElementById("searchInput").value.trim().toLowerCase();
+const readFilter=document.getElementById("readFilter").value;
+
+const filtered=warnings.filter(w=>{
+const publisher=getPublisher(w.publisher_id);
+const status=w.is_read===true?"read":"unread";
+
+const searchText=[
+publisher?.full_name,
+publisher?.email,
+w.warning_message
+].join(" ").toLowerCase();
+
+return (!search||searchText.includes(search))&&
+(readFilter==="all"||readFilter===status);
+});
+
+if(!filtered.length){
+list.innerHTML='<div class="empty">No matching warnings found.</div>';
+return;
+}
+
+list.innerHTML=filtered.map(w=>{
+const publisher=getPublisher(w.publisher_id);
+const status=w.is_read===true?"read":"unread";
+const date=w.created_at?new Date(w.created_at).toLocaleString():"Date unavailable";
+
+return `
+<div class="warning-item">
+<div class="warning-head">
+<div>
+<div class="warning-title">Publisher Warning</div>
+<div class="warning-meta">
+Publisher: ${escapeHtml(publisher?.full_name||"Unknown Publisher")}<br>
+Email: ${escapeHtml(publisher?.email||"Unavailable")}<br>
+Date: ${escapeHtml(date)}
+</div>
+</div>
+<span class="pill ${status}">${status.toUpperCase()}</span>
+</div>
+<div class="warning-message">${escapeHtml(w.warning_message||"No warning details")}</div>
+</div>`;
+}).join("");
+}
+
+document.getElementById("warningForm").addEventListener("submit",async function(event){
+event.preventDefault();
+
+const publisherId=document.getElementById("publisherSelect").value;
+const reason=document.getElementById("warningReason").value.trim();
+const button=document.getElementById("warningButton");
+
+if(!publisherId||!reason){
+showMessage("warningMessage","Please select a publisher and enter the warning details.","error");
+return;
+}
+
+const publisher=publishers.find(p=>p.id===publisherId);
+
+if(!publisher){
+showMessage("warningMessage","Selected publisher was not found. Refresh and try again.","error");
+return;
+}
+
+if(!confirm("Issue an official warning to "+(publisher.email||publisher.full_name)+"?")){
+return;
+}
+
+button.disabled=true;
+button.textContent="Processing...";
+
+let warningCreated=false;
+
+try{
+const {data:warning,error:warningError}=await supabaseClient
+.from("publisher_warnings")
+.insert({
+publisher_id:publisherId,
+admin_id:adminUserId,
+warning_message:reason
+})
+.select("id")
+.single();
+
+if(warningError)throw warningError;
+
+warningCreated=true;
+
+showMessage("warningMessage","Warning saved successfully. Creating publisher notification...","info");
+
+const {data:notification,error:notificationError}=await supabaseClient
+.from("publisher_notifications")
+.insert({
+publisher_id:publisherId,
+admin_id:adminUserId,
+notification_type:"warning",
+title:"Official Publisher Warning",
+message:reason
+})
+.select("id")
+.single();
+
+if(notificationError){
+console.error("Notification creation error:",notificationError);
+showMessage("warningMessage","Warning saved, but in-app notification creation failed: "+notificationError.message,"info");
+document.getElementById("warningForm").reset();
+await loadWarnings();
+return;
+}
+
+showMessage("warningMessage","Warning and in-app notification created. Submitting email request...","info");
+
+try{
+const {error:emailError}=await supabaseClient.functions.invoke(
+"send-publisher-email",
+{body:{notification_id:notification.id}}
+);
+
+if(emailError){
+console.error("Email request failed:",emailError);
+showMessage("warningMessage","Warning and in-app notification created. Email request failed: "+emailError.message,"info");
+}else{
+showMessage("warningMessage","Warning created, in-app notification saved and email request submitted. Actual email delivery is not yet confirmed.","success");
+}
+}catch(emailError){
+console.error("Email request error:",emailError);
+showMessage("warningMessage","Warning and notification created, but email request failed: "+emailError.message,"info");
+}
+
+document.getElementById("warningForm").reset();
+await loadWarnings();
+
+}catch(error){
+console.error("Warning creation error:",error);
+
+if(warningCreated){
+showMessage("warningMessage","Warning was saved, but another operation failed. Check the warning history before retrying. "+error.message,"error");
+}else{
+showMessage("warningMessage","Could not create warning: "+error.message,"error");
+}
+
+}finally{
+button.disabled=false;
+button.textContent="Issue Warning & Send Notification";
+}
+});
+
+(async function start(){
+const authorized=await verifyAdmin();
+
+if(authorized){
+await loadPublishers();
+await loadWarnings();
+}
+})();
 </script>
 
 </body>
