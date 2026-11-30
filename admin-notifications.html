@@ -21,43 +21,71 @@ body{font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
 .menu-btn{display:none;border:0;background:#172235;color:white;padding:10px 14px;border-radius:7px;font-size:18px}
 .admin-label{font-size:13px;color:#64748b}
 h1{font-size:25px;margin-bottom:7px}
-.subtitle{color:#718096;font-size:14px}
-.card{background:white;border-radius:12px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:20px}
+.subtitle{color:#718096;font-size:14px;line-height:1.5}
+.card{background:white;border-radius:12px;padding:22px;box-shadow:0 2px 10px #00000008;margin-bottom:20px}
 .section-title{font-size:18px;margin-bottom:8px}
 .description{font-size:13px;color:#718096;line-height:1.6}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:22px 0}
-.stat{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.stat{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #00000008}
 .stat-name{font-size:13px;color:#718096;margin-bottom:12px}
 .stat-value{font-size:25px;font-weight:bold;color:#172235}
 .stat-note{font-size:12px;color:#9aa5b5;margin-top:7px}
-.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.module{border:1px solid #e8edf3;border-radius:10px;padding:18px}
-.module h3{font-size:15px;margin-bottom:8px}
-.module p{font-size:13px;color:#718096;line-height:1.5}
-.status{display:inline-block;background:#fff3d6;color:#946200;padding:5px 9px;border-radius:20px;font-size:11px;margin-top:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:bold;color:#475569}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce3ec;border-radius:8px;font-size:14px;background:white;color:#202938;font-family:Arial}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-size:13px;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#172235;color:white}
+.delete-btn{background:#fee2e2;color:#991b1b}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{width:auto;min-width:140px}
+.notification-list{display:flex;flex-direction:column;gap:12px}
+.notification{border:1px solid #e5eaf1;border-radius:10px;padding:16px}
+.notification.unread{border-left:4px solid #3978d6}
+.notification-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.notification-title{font-size:15px;font-weight:bold;overflow-wrap:anywhere}
+.notification-meta{font-size:12px;color:#718096;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+.notification-message{font-size:13px;line-height:1.6;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:#eef2f7;color:#475569;white-space:nowrap}
+.pill.unread{background:#dbeafe;color:#1d4ed8}
+.pill.read{background:#dcfce7;color:#166534}
+.message{display:none;padding:12px;border-radius:8px;margin:14px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.message.show{display:block}
+.message.success{background:#dcfce7;color:#166534}
+.message.error{background:#fee2e2;color:#991b1b}
+.message.info{background:#eef5ff;color:#1e40af}
+.loading,.empty{text-align:center;padding:30px 15px;color:#718096;font-size:14px}
 .notice{background:#eef5ff;border-left:4px solid #3978d6;padding:15px;border-radius:7px;font-size:13px;line-height:1.6}
 .footer{text-align:center;color:#9aa5b5;font-size:12px;padding:20px}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:90}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){
 .sidebar{transform:translateX(-100%);transition:.25s}
 .sidebar.open{transform:translateX(0)}
 .overlay.show{display:block}
 .main{margin-left:0;width:100%;padding:18px}
 .menu-btn{display:block}
-.stats{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:520px){
-.module-grid{grid-template-columns:1fr}
 .stats{gap:10px}
 .stat{padding:15px}
 .stat-value{font-size:21px}
 h1{font-size:22px}
+.card{padding:16px}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.notification-head{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
-<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
 <aside class="sidebar" id="sidebar">
 <div class="brand">BZ<span>likely</span></div>
@@ -81,6 +109,7 @@ h1{font-size:22px}
 </aside>
 
 <main class="main">
+
 <div class="topbar">
 <button class="menu-btn" onclick="toggleMenu()">☰</button>
 <div class="admin-label">BZlikely Administration</div>
@@ -88,106 +117,113 @@ h1{font-size:22px}
 
 <header>
 <h1>Notifications & Emails</h1>
-<p class="subtitle">Manage publisher notifications, system messages and email communication.</p>
+<p class="subtitle">Manage publisher notifications and individual email communication.</p>
 </header>
 
 <section class="stats">
 <div class="stat">
 <div class="stat-name">Total Notifications</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
-</div>
-<div class="stat">
-<div class="stat-name">Emails Sent</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
-</div>
-<div class="stat">
-<div class="stat-name">Failed Emails</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-value" id="totalCount">—</div>
+<div class="stat-note">All notification records</div>
 </div>
 <div class="stat">
 <div class="stat-name">Unread Notifications</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-value" id="unreadCount">—</div>
+<div class="stat-note">Not yet read by publishers</div>
+</div>
+<div class="stat">
+<div class="stat-name">Read Notifications</div>
+<div class="stat-value" id="readCount">—</div>
+<div class="stat-note">Marked as read</div>
+</div>
+<div class="stat">
+<div class="stat-name">Registered Publishers</div>
+<div class="stat-value" id="publisherCount">—</div>
+<div class="stat-note">Publisher records loaded</div>
 </div>
 </section>
 
 <section class="card">
-<h2 class="section-title">Communication Control Center</h2>
-<p class="description">
-Central area for managing communication between BZlikely administration
-and publishers. Existing publisher-specific notification and email features
-will be integrated into this module.
-</p>
+<h2 class="section-title">Send Publisher Notification</h2>
+<p class="description">Select one publisher and send a notification. The system will also request an email through the existing email function.</p>
+
+<div id="sendMessage" class="message"></div>
+
+<form id="notificationForm">
+<div class="form-grid">
+
+<div class="field full">
+<label for="publisherSelect">Select Publisher</label>
+<select id="publisherSelect" required>
+<option value="">Loading publishers...</option>
+</select>
+</div>
+
+<div class="field">
+<label for="notificationType">Notification Type</label>
+<select id="notificationType" required>
+<option value="general">General</option>
+<option value="account">Account</option>
+<option value="payment">Payment</option>
+<option value="warning">Warning</option>
+<option value="system">System</option>
+</select>
+</div>
+
+<div class="field">
+<label for="notificationTitle">Notification Title</label>
+<input id="notificationTitle" type="text" maxlength="150" placeholder="Enter notification title" required>
+</div>
+
+<div class="field full">
+<label for="notificationBody">Message</label>
+<textarea id="notificationBody" maxlength="5000" placeholder="Write your message here..." required></textarea>
+</div>
+
+<div class="field full">
+<button type="submit" class="btn primary" id="sendButton">Send Notification & Email</button>
+</div>
+
+</div>
+</form>
 </section>
 
 <section class="card">
-<h2 class="section-title">Notification & Email Modules</h2>
-<p class="description" style="margin-bottom:18px">
-The following functions will be developed and connected separately.
-</p>
+<h2 class="section-title">Publisher Notification History</h2>
+<p class="description">View previous notifications, search records and remove unwanted notification entries.</p>
 
-<div class="module-grid">
+<div id="historyMessage" class="message"></div>
 
-<div class="module">
-<h3>✉ Publisher Notifications</h3>
-<p>View and manage notifications sent to individual publishers, including notification history.</p>
-<span class="status">Coming Soon</span>
+<div class="toolbar">
+<input id="searchInput" type="search" placeholder="Search publisher, email or title..." oninput="renderNotifications()">
+
+<select id="readFilter" onchange="renderNotifications()">
+<option value="all">All Notifications</option>
+<option value="unread">Unread</option>
+<option value="read">Read</option>
+</select>
+
+<select id="typeFilter" onchange="renderNotifications()">
+<option value="all">All Types</option>
+<option value="general">General</option>
+<option value="account">Account</option>
+<option value="payment">Payment</option>
+<option value="warning">Warning</option>
+<option value="system">System</option>
+</select>
+
+<button class="btn primary" onclick="loadNotifications()">↻ Refresh</button>
 </div>
 
-<div class="module">
-<h3>📧 Email Management</h3>
-<p>Manage publisher emails, email sending workflows and delivery status.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>▤ Email Templates</h3>
-<p>Create and manage reusable email templates for account, payment and system events.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>⚙ Automated Notifications</h3>
-<p>Configure automatic notifications for registration, approval, rejection and account changes.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>◷ Email Delivery Logs</h3>
-<p>Review sent, delivered and failed email records with available error details.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>📢 System Announcements</h3>
-<p>Prepare announcements and send important updates to publishers.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>📨 Bulk Notifications</h3>
-<p>Send controlled announcements to selected publishers or eligible publisher groups.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>🔔 Notification Settings</h3>
-<p>Manage notification categories, email preferences and communication settings.</p>
-<span class="status">Coming Soon</span>
-</div>
-
+<div id="notificationList" class="notification-list">
+<div class="loading">Loading notifications...</div>
 </div>
 </section>
 
 <section class="card">
-<h2 class="section-title">Important Information</h2>
+<h2 class="section-title">Email System Information</h2>
 <div class="notice">
-This page is currently a module layout only. It does not send bulk emails,
-create announcements or change publisher notification settings yet.
-Existing email functions will be preserved and connected carefully.
+Emails are submitted through the existing send-publisher-email function. A successful request does not guarantee delivery to the recipient's inbox. Actual delivery tracking, failed email logs and reusable email templates require a separate email logging system.
 </div>
 </section>
 
@@ -203,37 +239,294 @@ SUPABASE_URL,
 SUPABASE_KEY
 );
 
+let adminUserId = null;
+let publishers = [];
+let notifications = [];
+
 function toggleMenu(){
 document.getElementById("sidebar").classList.toggle("open");
 document.getElementById("overlay").classList.toggle("show");
 }
 
-async function verifyAdmin(){
-try{
-const {data:{user},error} = await supabaseClient.auth.getUser();
-
-if(error || !user){
-window.location.replace("admin-dashboard.html");
-return;
+function closeMenu(){
+document.getElementById("sidebar").classList.remove("open");
+document.getElementById("overlay").classList.remove("show");
 }
 
-const {data:admin,error:adminError} = await supabaseClient
+function escapeHtml(value){
+return String(value ?? "").replace(/[&<>"']/g,function(char){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[char];
+});
+}
+
+function showMessage(elementId,message,type){
+const box=document.getElementById(elementId);
+box.textContent=message;
+box.className="message show "+type;
+}
+
+async function verifyAdmin(){
+try{
+const {data:{user},error}=await supabaseClient.auth.getUser();
+
+if(error||!user){
+window.location.replace("admin-dashboard.html");
+return false;
+}
+
+const {data:admin,error:adminError}=await supabaseClient
 .from("admins")
 .select("user_id")
 .eq("user_id",user.id)
 .maybeSingle();
 
-if(adminError || !admin){
+if(adminError||!admin){
 window.location.replace("admin-dashboard.html");
-return;
+return false;
 }
+
+adminUserId=user.id;
+return true;
+
 }catch(error){
 console.error("Admin verification failed:",error);
 window.location.replace("admin-dashboard.html");
+return false;
 }
 }
 
-verifyAdmin();
+async function loadPublishers(){
+const select=document.getElementById("publisherSelect");
+
+try{
+const {data,error}=await supabaseClient
+.from("publishers")
+.select("id,full_name,email")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+publishers=data||[];
+
+document.getElementById("publisherCount").textContent=publishers.length;
+
+select.innerHTML='<option value="">Choose a publisher</option>';
+
+publishers.forEach(p=>{
+const option=document.createElement("option");
+option.value=p.id;
+option.textContent=(p.full_name||"Unnamed Publisher")+" — "+(p.email||"No email");
+select.appendChild(option);
+});
+
+}catch(error){
+console.error("Publisher loading error:",error);
+select.innerHTML='<option value="">Could not load publishers</option>';
+showMessage("sendMessage","Could not load publishers: "+error.message,"error");
+}
+}
+
+async function loadNotifications(){
+const list=document.getElementById("notificationList");
+list.innerHTML='<div class="loading">Loading notifications...</div>';
+
+try{
+const {data,error}=await supabaseClient
+.from("publisher_notifications")
+.select("id,publisher_id,admin_id,notification_type,title,message,created_at,is_read")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+notifications=data||[];
+updateStats();
+renderNotifications();
+
+}catch(error){
+console.error("Notification loading error:",error);
+list.innerHTML='<div class="empty">Could not load notification history. Check database permissions and refresh.</div>';
+showMessage("historyMessage","Could not load notifications: "+error.message,"error");
+}
+}
+
+function updateStats(){
+document.getElementById("totalCount").textContent=notifications.length;
+document.getElementById("unreadCount").textContent=
+notifications.filter(n=>n.is_read===false).length;
+document.getElementById("readCount").textContent=
+notifications.filter(n=>n.is_read===true).length;
+}
+
+function getPublisher(publisherId){
+return publishers.find(p=>p.id===publisherId)||null;
+}
+
+function renderNotifications(){
+const list=document.getElementById("notificationList");
+const search=document.getElementById("searchInput").value.trim().toLowerCase();
+const readFilter=document.getElementById("readFilter").value;
+const typeFilter=document.getElementById("typeFilter").value;
+
+const filtered=notifications.filter(n=>{
+const publisher=getPublisher(n.publisher_id);
+const readStatus=n.is_read===true?"read":"unread";
+
+const searchText=[
+publisher?.full_name,
+publisher?.email,
+n.title,
+n.message,
+n.notification_type
+].join(" ").toLowerCase();
+
+return (!search||searchText.includes(search))&&
+(readFilter==="all"||readFilter===readStatus)&&
+(typeFilter==="all"||n.notification_type===typeFilter);
+});
+
+if(!filtered.length){
+list.innerHTML='<div class="empty">No matching notifications found.</div>';
+return;
+}
+
+list.innerHTML=filtered.map(n=>{
+const publisher=getPublisher(n.publisher_id);
+const status=n.is_read===true?"read":"unread";
+const date=n.created_at?new Date(n.created_at).toLocaleString():"Date unavailable";
+
+return `
+<div class="notification ${status}">
+<div class="notification-head">
+<div>
+<div class="notification-title">${escapeHtml(n.title||"Untitled Notification")}</div>
+<div class="notification-meta">
+Publisher: ${escapeHtml(publisher?.full_name||"Unknown Publisher")}<br>
+Email: ${escapeHtml(publisher?.email||"Unavailable")}<br>
+Type: ${escapeHtml(n.notification_type||"General")}<br>
+Date: ${escapeHtml(date)}
+</div>
+</div>
+<span class="pill ${status}">${status.toUpperCase()}</span>
+</div>
+<div class="notification-message">${escapeHtml(n.message||"No message")}</div>
+<div class="toolbar">
+<button class="btn delete-btn" onclick="deleteNotification('${escapeHtml(n.id)}')">Delete Notification</button>
+</div>
+</div>`;
+}).join("");
+}
+
+document.getElementById("notificationForm").addEventListener("submit",async function(event){
+event.preventDefault();
+
+const publisherId=document.getElementById("publisherSelect").value;
+const type=document.getElementById("notificationType").value;
+const title=document.getElementById("notificationTitle").value.trim();
+const message=document.getElementById("notificationBody").value.trim();
+const button=document.getElementById("sendButton");
+
+if(!publisherId||!title||!message){
+showMessage("sendMessage","Please complete all required fields.","error");
+return;
+}
+
+const publisher=publishers.find(p=>p.id===publisherId);
+
+if(!publisher){
+showMessage("sendMessage","Selected publisher was not found. Refresh and try again.","error");
+return;
+}
+
+if(!confirm("Send this notification and email request to "+(publisher.email||publisher.full_name)+"?")){
+return;
+}
+
+button.disabled=true;
+button.textContent="Sending...";
+
+try{
+const {data:notification,error:insertError}=await supabaseClient
+.from("publisher_notifications")
+.insert({
+publisher_id:publisherId,
+admin_id:adminUserId,
+notification_type:type,
+title:title,
+message:message
+})
+.select("id")
+.single();
+
+if(insertError)throw insertError;
+
+showMessage("sendMessage","In-app notification created. Submitting email request...","info");
+
+try{
+const {error:emailError}=await supabaseClient.functions.invoke(
+"send-publisher-email",
+{body:{notification_id:notification.id}}
+);
+
+if(emailError){
+console.error("Email request failed:",emailError);
+showMessage("sendMessage","In-app notification created successfully, but the email request failed: "+emailError.message,"info");
+}else{
+showMessage("sendMessage","Notification created and email request submitted. Actual email delivery is not yet confirmed.","success");
+}
+}catch(emailError){
+console.error("Email request error:",emailError);
+showMessage("sendMessage","Notification created, but email request failed: "+emailError.message,"info");
+}
+
+document.getElementById("notificationForm").reset();
+await loadNotifications();
+
+}catch(error){
+console.error("Notification creation error:",error);
+showMessage("sendMessage","Could not create notification: "+error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Send Notification & Email";
+}
+});
+
+async function deleteNotification(notificationId){
+if(!confirm("Are you sure you want to delete this notification? This action cannot be undone.")){
+return;
+}
+
+try{
+const {error}=await supabaseClient
+.from("publisher_notifications")
+.delete()
+.eq("id",notificationId);
+
+if(error)throw error;
+
+showMessage("historyMessage","Notification deleted successfully.","success");
+await loadNotifications();
+
+}catch(error){
+console.error("Notification delete error:",error);
+showMessage("historyMessage","Could not delete notification: "+error.message,"error");
+}
+}
+
+(async function start(){
+const authorized=await verifyAdmin();
+
+if(authorized){
+await loadPublishers();
+await loadNotifications();
+}
+})();
 </script>
+
 </body>
 </html>
