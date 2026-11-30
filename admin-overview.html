@@ -60,18 +60,15 @@ button,input,select { font:inherit; }
     margin:4px 0;
     border-radius:9px;
     font-size:14px;
+    transition:background .2s,color .2s;
 }
-.nav-link:hover:not(.disabled) {
+.nav-link:hover {
     background:#243657;
     color:white;
 }
 .nav-link.active {
     background:#294a9d;
     color:white;
-}
-.nav-link.disabled {
-    opacity:.42;
-    cursor:not-allowed;
 }
 .sidebar-note {
     color:#8996b2;
@@ -315,24 +312,66 @@ th {
        ♙ &nbsp; Publisher Management
     </a>
 
-    <span class="nav-link disabled">▣ &nbsp; Payment Management</span>
-    <span class="nav-link disabled">✉ &nbsp; Notifications & Emails</span>
-    <span class="nav-link disabled">⚑ &nbsp; Warnings & Support</span>
+    <a class="nav-link"
+       href="admin-payments.html"
+       onclick="closeMenu()">
+       ▣ &nbsp; Payment Management
+    </a>
+
+    <a class="nav-link"
+       href="admin-notifications.html"
+       onclick="closeMenu()">
+       ✉ &nbsp; Notifications & Emails
+    </a>
+
+    <a class="nav-link"
+       href="admin-support.html"
+       onclick="closeMenu()">
+       ⚑ &nbsp; Warnings & Support
+    </a>
 
     <div class="nav-title">Business</div>
 
-    <span class="nav-link disabled">↗ &nbsp; Affiliate Networks</span>
-    <span class="nav-link disabled">⌁ &nbsp; Tracking & Conversions</span>
-    <span class="nav-link disabled">＄ &nbsp; Commission & Earnings</span>
-    <span class="nav-link disabled">▤ &nbsp; Reports & Analytics</span>
+    <a class="nav-link"
+       href="admin-networks.html"
+       onclick="closeMenu()">
+       ↗ &nbsp; Affiliate Networks
+    </a>
+
+    <a class="nav-link"
+       href="admin-tracking.html"
+       onclick="closeMenu()">
+       ⌁ &nbsp; Tracking & Conversions
+    </a>
+
+    <a class="nav-link"
+       href="admin-commissions.html"
+       onclick="closeMenu()">
+       ＄ &nbsp; Commission & Earnings
+    </a>
+
+    <a class="nav-link"
+       href="admin-reports.html"
+       onclick="closeMenu()">
+       ▤ &nbsp; Reports & Analytics
+    </a>
 
     <div class="nav-title">System</div>
 
-    <span class="nav-link disabled">♧ &nbsp; Security & Admin Logs</span>
-    <span class="nav-link disabled">⚙ &nbsp; Website Settings</span>
+    <a class="nav-link"
+       href="admin-security.html"
+       onclick="closeMenu()">
+       ♧ &nbsp; Security & Admin Logs
+    </a>
+
+    <a class="nav-link"
+       href="admin-settings.html"
+       onclick="closeMenu()">
+       ⚙ &nbsp; Website Settings
+    </a>
 
     <div class="sidebar-note">
-        Other sections will become active as their modules are developed.
+        BZlikely Administration Panel
     </div>
 
 </aside>
@@ -550,7 +589,7 @@ const SUPABASE_URL =
     "https://acnpjyluvhvckrncqkyz.supabase.co";
 
 const SUPABASE_KEY =
-    "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+    "sb_publishable_dXscx_nVGSXi8lm6qgra_Q_VqAGIXaZ";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
