@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,7 +44,7 @@ th{background:#f8fafc;color:#475569}
 .submitted{background:#dbeafe;color:#1d4ed8}
 .approved{background:#dcfce7;color:#166534}
 .rejected{background:#fee2e2;color:#991b1b}
-#message{padding:12px;border-radius:8px;margin-bottom:15px;display:none;font-size:14px}
+#message{padding:12px;border-radius:8px;margin-bottom:15px;display:none;font-size:14px;white-space:pre-wrap}
 #message.ok{display:block;background:#dcfce7;color:#166534}
 #message.err{display:block;background:#fee2e2;color:#991b1b}
 .hidden{display:none!important}
@@ -228,14 +229,15 @@ function showMessage(text,type="ok"){
  const box=document.getElementById("message");
  box.textContent=text;
  box.className=type;
+ box.style.display="block";
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function clearMessage(){
  const box=document.getElementById("message");
  box.textContent="";
- box.style.display="none";
  box.className="";
+ box.style.display="none";
 }
 
 function safe(value){
@@ -633,11 +635,15 @@ async function requestUpdatedDocument(requestId){
 }
 
 async function init(){
- const ok=await verifyAdmin();
- if(!ok) return;
+ try{
+  const ok=await verifyAdmin();
+  if(!ok) return;
 
- await loadPublishers();
- await refreshAll();
+  await loadPublishers();
+  await refreshAll();
+ }catch(error){
+  showMessage("Page initialization failed: "+error.message,"err");
+ }
 }
 
 init();
@@ -645,4 +651,3 @@ init();
 
 </body>
 </html>
-
