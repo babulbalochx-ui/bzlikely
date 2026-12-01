@@ -30,12 +30,49 @@ h1{font-size:25px;margin-bottom:7px}
 .stat-name{font-size:13px;color:#718096;margin-bottom:12px}
 .stat-value{font-size:25px;font-weight:bold;color:#172235}
 .stat-note{font-size:12px;color:#9aa5b5;margin-top:7px}
-.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.module{border:1px solid #e8edf3;border-radius:10px;padding:18px}
-.module h3{font-size:15px;margin-bottom:8px}
-.module p{font-size:13px;color:#718096;line-height:1.5}
-.status{display:inline-block;background:#fff3d6;color:#946200;padding:5px 9px;border-radius:20px;font-size:11px;margin-top:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #dce3ec;border-radius:7px;font-size:14px;background:white;color:#202938}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8d8ff;border-color:#3978d6}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{width:auto;min-width:155px}
+.btn{border:0;border-radius:7px;padding:11px 15px;font-size:13px;font-weight:bold;cursor:pointer}
+.btn-primary{background:#1769d2;color:white}
+.btn-primary:hover{background:#1256b0}
+.btn-secondary{background:#e9eef5;color:#344256}
+.btn-danger{background:#fee2e2;color:#b42318}
+.btn-small{padding:7px 10px;font-size:12px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #edf0f4;font-size:13px;vertical-align:middle}
+th{background:#f8fafc;color:#64748b;font-size:12px}
+td strong{color:#172235}
+.muted{color:#8290a3;font-size:12px;margin-top:4px}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;white-space:nowrap}
+.pill-green{background:#dcfce7;color:#166534}
+.pill-yellow{background:#fef3c7;color:#92400e}
+.pill-red{background:#fee2e2;color:#991b1b}
+.pill-blue{background:#dbeafe;color:#1e40af}
+.pill-gray{background:#edf0f4;color:#526174}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;padding:35px 15px;color:#8290a3;font-size:14px}
 .notice{background:#eef5ff;border-left:4px solid #3978d6;padding:15px;border-radius:7px;font-size:13px;line-height:1.6}
+.message{display:none;padding:12px 14px;border-radius:7px;font-size:13px;margin-bottom:15px;line-height:1.5}
+.message.success{display:block;background:#dcfce7;color:#166534}
+.message.error{display:block;background:#fee2e2;color:#991b1b}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:200;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:white;width:100%;max-width:700px;max-height:92vh;overflow-y:auto;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px}
+.modal-head h2{font-size:20px}
+.close-btn{border:0;background:#edf0f4;border-radius:7px;padding:8px 11px;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{display:block;font-size:12px;font-weight:bold;color:#526174;margin-bottom:7px}
+.field textarea{min-height:85px;resize:vertical}
+.full{grid-column:1/-1}
+.checkbox-row{display:flex;align-items:center;gap:9px;font-size:13px}
+.checkbox-row input{width:auto}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.loading{text-align:center;padding:30px;color:#718096;font-size:14px}
 .footer{text-align:center;color:#9aa5b5;font-size:12px;padding:20px}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:90}
 @media(max-width:900px){
@@ -47,11 +84,14 @@ h1{font-size:25px;margin-bottom:7px}
 .stats{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:520px){
-.module-grid{grid-template-columns:1fr}
 .stats{gap:10px}
 .stat{padding:15px}
 .stat-value{font-size:21px}
 h1{font-size:22px}
+.form-grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.card{padding:16px}
+.toolbar select{width:100%}
 }
 </style>
 </head>
@@ -93,108 +133,216 @@ h1{font-size:22px}
 <p class="subtitle">Manage affiliate network partnerships, accounts and integrations.</p>
 </header>
 
+<div id="message" class="message"></div>
+
 <section class="stats">
 <div class="stat">
 <div class="stat-name">Total Networks</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-value" id="totalNetworks">—</div>
+<div class="stat-note">All registered networks</div>
 </div>
 <div class="stat">
 <div class="stat-name">Active Networks</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-value" id="activeNetworks">—</div>
+<div class="stat-note">Currently enabled networks</div>
 </div>
 <div class="stat">
 <div class="stat-name">Pending Applications</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-value" id="pendingApplications">—</div>
+<div class="stat-note">Awaiting network decision</div>
 </div>
 <div class="stat">
-<div class="stat-name">API Integrations</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
+<div class="stat-name">Connected Integrations</div>
+<div class="stat-value" id="connectedIntegrations">—</div>
+<div class="stat-note">Integration status connected</div>
 </div>
 </section>
 
 <section class="card">
-<h2 class="section-title">Affiliate Network Control Center</h2>
-<p class="description">
-Manage the affiliate networks and merchant partnerships through which
-BZlikely may receive approved tracking links, conversion data and commissions.
-</p>
-</section>
+<h2 class="section-title">Network Directory</h2>
+<p class="description">Add and manage BZlikely's affiliate network records. Network approval and API access must be obtained separately.</p>
 
-<section class="card">
-<h2 class="section-title">Network Management Modules</h2>
-<p class="description" style="margin-bottom:18px">
-These modules will be developed and connected to approved network accounts separately.
-</p>
-
-<div class="module-grid">
-
-<div class="module">
-<h3>🌐 Network Directory</h3>
-<p>Maintain a list of supported affiliate networks, merchants and their program details.</p>
-<span class="status">Coming Soon</span>
+<div class="toolbar">
+<input id="searchInput" type="search" placeholder="Search network name or website..." oninput="renderNetworks()">
+<select id="applicationFilter" onchange="renderNetworks()">
+<option value="">All Applications</option>
+<option value="not_applied">Not Applied</option>
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+</select>
+<select id="partnershipFilter" onchange="renderNetworks()">
+<option value="">All Partnerships</option>
+<option value="active">Active</option>
+<option value="inactive">Inactive</option>
+<option value="suspended">Suspended</option>
+</select>
+<select id="integrationFilter" onchange="renderNetworks()">
+<option value="">All Integrations</option>
+<option value="not_connected">Not Connected</option>
+<option value="pending">Pending</option>
+<option value="connected">Connected</option>
+<option value="error">Error</option>
+</select>
+<button class="btn btn-primary" onclick="openAddModal()">+ Add Network</button>
 </div>
 
-<div class="module">
-<h3>♙ Network Accounts</h3>
-<p>Manage BZlikely's own affiliate network accounts and partnership information.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>▤ Network Applications</h3>
-<p>Track applications submitted to affiliate networks and their review status.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>✓ Network Approvals</h3>
-<p>Record approved, rejected, suspended and pending network partnerships.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>🔌 API Integrations</h3>
-<p>Configure secure API connections to supported affiliate networks.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>🔗 Tracking Link Integration</h3>
-<p>Connect approved network tracking systems with the BZlikely publisher link generator.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>◷ Network Status Monitoring</h3>
-<p>Monitor network availability, integration status and connection errors.</p>
-<span class="status">Coming Soon</span>
-</div>
-
-<div class="module">
-<h3>▣ Network Terms & Rules</h3>
-<p>Store network requirements, promotional restrictions and compliance information.</p>
-<span class="status">Coming Soon</span>
-</div>
-
+<div id="tableContainer">
+<div class="loading">Loading networks...</div>
 </div>
 </section>
 
 <section class="card">
 <h2 class="section-title">Important Information</h2>
 <div class="notice">
-BZlikely must obtain approval from each affiliate network before using its
-affiliate program or API. Network access, tracking and commission reporting
-will only be enabled after the required authorization and integration are completed.
+Adding a network record does not create an affiliate partnership. BZlikely must receive approval from each affiliate network before using its affiliate program, tracking links or API. Never store network passwords, private API keys or secret tokens in this directory.
 </div>
 </section>
 
 <div class="footer">© 2026 BZlikely. All rights reserved.</div>
-
 </main>
+
+<div class="modal" id="networkModal">
+<div class="modal-box">
+<div class="modal-head">
+<h2 id="modalTitle">Add Affiliate Network</h2>
+<button class="close-btn" onclick="closeModal()">✕</button>
+</div>
+
+<form id="networkForm" onsubmit="saveNetwork(event)">
+<input type="hidden" id="networkId">
+
+<div class="form-grid">
+
+<div class="field">
+<label for="networkName">Network Name *</label>
+<input id="networkName" type="text" maxlength="150" required placeholder="e.g. Awin">
+</div>
+
+<div class="field">
+<label for="websiteUrl">Official Website URL</label>
+<input id="websiteUrl" type="url" maxlength="500" placeholder="https://example.com">
+</div>
+
+<div class="field">
+<label for="platformType">Platform Type</label>
+<select id="platformType">
+<option value="">Select platform type</option>
+<option value="Affiliate Network">Affiliate Network</option>
+<option value="Merchant Program">Merchant Program</option>
+<option value="Creator Platform">Creator Platform</option>
+<option value="Subnetwork">Subnetwork</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<div class="field">
+<label for="accountIdentifier">Account Identifier</label>
+<input id="accountIdentifier" type="text" maxlength="200" placeholder="Account ID or publisher ID">
+</div>
+
+<div class="field">
+<label for="applicationStatus">Application Status</label>
+<select id="applicationStatus">
+<option value="not_applied">Not Applied</option>
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+</select>
+</div>
+
+<div class="field">
+<label for="partnershipStatus">Partnership Status</label>
+<select id="partnershipStatus">
+<option value="inactive">Inactive</option>
+<option value="active">Active</option>
+<option value="suspended">Suspended</option>
+</select>
+</div>
+
+<div class="field">
+<label for="integrationStatus">Integration Status</label>
+<select id="integrationStatus">
+<option value="not_connected">Not Connected</option>
+<option value="pending">Pending</option>
+<option value="connected">Connected</option>
+<option value="error">Error</option>
+</select>
+</div>
+
+<div class="field">
+<label for="trackingMethod">Tracking Method</label>
+<select id="trackingMethod">
+<option value="">Select tracking method</option>
+<option value="API">API</option>
+<option value="Sub-ID">Sub-ID</option>
+<option value="Tracking Link">Tracking Link</option>
+<option value="Postback">Postback</option>
+<option value="Manual">Manual</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<div class="field">
+<label for="commissionModel">Commission Model</label>
+<input id="commissionModel" type="text" maxlength="150" placeholder="e.g. CPA, CPS, Percentage">
+</div>
+
+<div class="field">
+<label for="paymentTerms">Payment Terms</label>
+<input id="paymentTerms" type="text" maxlength="200" placeholder="e.g. Net 30">
+</div>
+
+<div class="field">
+<label for="paymentCurrency">Payment Currency</label>
+<select id="paymentCurrency">
+<option value="">Select currency</option>
+<option value="USD">USD</option>
+<option value="EUR">EUR</option>
+<option value="GBP">GBP</option>
+<option value="PKR">PKR</option>
+<option value="CAD">CAD</option>
+<option value="AUD">AUD</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<div class="field">
+<label for="appliedAt">Application Date</label>
+<input id="appliedAt" type="date">
+</div>
+
+<div class="field">
+<label for="approvedAt">Approval Date</label>
+<input id="approvedAt" type="date">
+</div>
+
+<div class="field full">
+<label for="termsNotes">Network Terms & Rules</label>
+<textarea id="termsNotes" maxlength="5000" placeholder="Promotional rules, restrictions and requirements..."></textarea>
+</div>
+
+<div class="field full">
+<label for="adminNotes">Admin Notes</label>
+<textarea id="adminNotes" maxlength="5000" placeholder="Private internal notes for administrators..."></textarea>
+</div>
+
+<div class="field full">
+<label class="checkbox-row">
+<input id="isActive" type="checkbox">
+Enable this network in BZlikely
+</label>
+</div>
+
+</div>
+
+<div class="form-actions">
+<button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+<button type="submit" class="btn btn-primary" id="saveButton">Save Network</button>
+</div>
+</form>
+</div>
+</div>
 
 <script>
 const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
@@ -205,37 +353,399 @@ SUPABASE_URL,
 SUPABASE_KEY
 );
 
+let currentUser = null;
+let networks = [];
+let saving = false;
+
 function toggleMenu(){
 document.getElementById("sidebar").classList.toggle("open");
 document.getElementById("overlay").classList.toggle("show");
 }
 
+function showMessage(text,type){
+const box=document.getElementById("message");
+box.textContent=text;
+box.className="message "+type;
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage(){
+const box=document.getElementById("message");
+box.textContent="";
+box.className="message";
+}
+
+function escapeHTML(value){
+return String(value ?? "").replace(/[&<>"']/g,function(char){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[char];
+});
+}
+
+function formatStatus(value){
+const labels={
+not_applied:"Not Applied",
+pending:"Pending",
+approved:"Approved",
+rejected:"Rejected",
+active:"Active",
+inactive:"Inactive",
+suspended:"Suspended",
+not_connected:"Not Connected",
+connected:"Connected",
+error:"Error"
+};
+return labels[value] || value || "Not Set";
+}
+
+function statusClass(value){
+if(value==="approved" || value==="active" || value==="connected") return "pill-green";
+if(value==="pending") return "pill-yellow";
+if(value==="rejected" || value==="suspended" || value==="error") return "pill-red";
+if(value==="not_applied") return "pill-blue";
+return "pill-gray";
+}
+
+function statusBadge(value){
+return '<span class="pill '+statusClass(value)+'">'+escapeHTML(formatStatus(value))+'</span>';
+}
+
+function dateValue(value){
+if(!value) return "";
+return String(value).slice(0,10);
+}
+
 async function verifyAdmin(){
 try{
-const {data:{user},error} = await supabaseClient.auth.getUser();
+const {data:{user},error}=await supabaseClient.auth.getUser();
 
 if(error || !user){
 window.location.replace("admin-dashboard.html");
-return;
+return false;
 }
 
-const {data:admin,error:adminError} = await supabaseClient
+const {data:admin,error:adminError}=await supabaseClient
 .from("admins")
 .select("user_id")
 .eq("user_id",user.id)
 .maybeSingle();
 
 if(adminError || !admin){
+await supabaseClient.auth.signOut();
 window.location.replace("admin-dashboard.html");
-return;
+return false;
 }
+
+currentUser=user;
+return true;
+
 }catch(error){
 console.error("Admin verification failed:",error);
 window.location.replace("admin-dashboard.html");
+return false;
 }
 }
 
-verifyAdmin();
+async function loadNetworks(){
+const container=document.getElementById("tableContainer");
+container.innerHTML='<div class="loading">Loading networks...</div>';
+
+const {data,error}=await supabaseClient
+.from("affiliate_networks")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+console.error(error);
+container.innerHTML='<div class="empty">Unable to load network records.</div>';
+showMessage("Network loading failed: "+error.message,"error");
+return;
+}
+
+networks=data || [];
+updateStatistics();
+renderNetworks();
+}
+
+function updateStatistics(){
+document.getElementById("totalNetworks").textContent=networks.length;
+document.getElementById("activeNetworks").textContent=
+networks.filter(n=>n.is_active===true).length;
+document.getElementById("pendingApplications").textContent=
+networks.filter(n=>n.application_status==="pending").length;
+document.getElementById("connectedIntegrations").textContent=
+networks.filter(n=>n.integration_status==="connected").length;
+}
+
+function renderNetworks(){
+const container=document.getElementById("tableContainer");
+const search=document.getElementById("searchInput").value.trim().toLowerCase();
+const appFilter=document.getElementById("applicationFilter").value;
+const partnershipFilter=document.getElementById("partnershipFilter").value;
+const integrationFilter=document.getElementById("integrationFilter").value;
+
+const filtered=networks.filter(n=>{
+const matchesSearch=
+(n.network_name || "").toLowerCase().includes(search) ||
+(n.website_url || "").toLowerCase().includes(search) ||
+(n.account_identifier || "").toLowerCase().includes(search);
+
+return matchesSearch &&
+(!appFilter || n.application_status===appFilter) &&
+(!partnershipFilter || n.partnership_status===partnershipFilter) &&
+(!integrationFilter || n.integration_status===integrationFilter);
+});
+
+if(filtered.length===0){
+container.innerHTML='<div class="empty">'+
+(networks.length===0
+?'No affiliate networks added yet. Use Add Network to create your first record.'
+:'No networks match your search or selected filters.')+
+'</div>';
+return;
+}
+
+let rows="";
+
+filtered.forEach(n=>{
+const website=n.website_url
+?'<a href="'+escapeHTML(n.website_url)+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(n.website_url)+'</a>'
+:'—';
+
+rows+=`
+<tr>
+<td>
+<strong>${escapeHTML(n.network_name)}</strong>
+<div class="muted">${escapeHTML(n.platform_type || "Platform not specified")}</div>
+</td>
+<td>${website}</td>
+<td>${statusBadge(n.application_status)}</td>
+<td>${statusBadge(n.partnership_status)}</td>
+<td>${statusBadge(n.integration_status)}</td>
+<td>${n.is_active ? '<span class="pill pill-green">Enabled</span>' : '<span class="pill pill-gray">Disabled</span>'}</td>
+<td>
+<div class="actions">
+<button class="btn btn-secondary btn-small" onclick="editNetwork('${n.id}')">Edit</button>
+<button class="btn btn-danger btn-small" onclick="deleteNetwork('${n.id}')">Delete</button>
+</div>
+</td>
+</tr>`;
+});
+
+container.innerHTML=`
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Network</th>
+<th>Website</th>
+<th>Application</th>
+<th>Partnership</th>
+<th>Integration</th>
+<th>Availability</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>${rows}</tbody>
+</table>
+</div>
+`;
+}
+
+function openAddModal(){
+clearMessage();
+document.getElementById("networkForm").reset();
+document.getElementById("networkId").value="";
+document.getElementById("modalTitle").textContent="Add Affiliate Network";
+document.getElementById("saveButton").textContent="Save Network";
+document.getElementById("networkModal").classList.add("show");
+}
+
+function closeModal(){
+if(saving) return;
+document.getElementById("networkModal").classList.remove("show");
+}
+
+function editNetwork(id){
+clearMessage();
+const n=networks.find(item=>item.id===id);
+if(!n) return;
+
+document.getElementById("networkId").value=n.id;
+document.getElementById("networkName").value=n.network_name || "";
+document.getElementById("websiteUrl").value=n.website_url || "";
+document.getElementById("platformType").value=n.platform_type || "";
+document.getElementById("accountIdentifier").value=n.account_identifier || "";
+document.getElementById("applicationStatus").value=n.application_status || "not_applied";
+document.getElementById("partnershipStatus").value=n.partnership_status || "inactive";
+document.getElementById("integrationStatus").value=n.integration_status || "not_connected";
+document.getElementById("trackingMethod").value=n.tracking_method || "";
+document.getElementById("commissionModel").value=n.commission_model || "";
+document.getElementById("paymentTerms").value=n.payment_terms || "";
+document.getElementById("paymentCurrency").value=n.payment_currency || "";
+document.getElementById("termsNotes").value=n.terms_notes || "";
+document.getElementById("adminNotes").value=n.admin_notes || "";
+document.getElementById("appliedAt").value=dateValue(n.applied_at);
+document.getElementById("approvedAt").value=dateValue(n.approved_at);
+document.getElementById("isActive").checked=n.is_active===true;
+
+document.getElementById("modalTitle").textContent="Edit Affiliate Network";
+document.getElementById("saveButton").textContent="Update Network";
+document.getElementById("networkModal").classList.add("show");
+}
+
+async function saveNetwork(event){
+event.preventDefault();
+if(saving) return;
+
+clearMessage();
+
+const name=document.getElementById("networkName").value.trim();
+if(!name){
+showMessage("Network name is required.","error");
+return;
+}
+
+const website=document.getElementById("websiteUrl").value.trim();
+if(website){
+try{
+const parsed=new URL(website);
+if(parsed.protocol!=="https:" && parsed.protocol!=="http:"){
+throw new Error("Invalid protocol");
+}
+}catch(error){
+showMessage("Please enter a valid website URL starting with http:// or https://","error");
+return;
+}
+}
+
+const applicationStatus=document.getElementById("applicationStatus").value;
+const partnershipStatus=document.getElementById("partnershipStatus").value;
+const integrationStatus=document.getElementById("integrationStatus").value;
+
+const appliedInput=document.getElementById("appliedAt").value;
+const approvedInput=document.getElementById("approvedAt").value;
+
+const record={
+network_name:name,
+website_url:website || null,
+platform_type:document.getElementById("platformType").value || null,
+account_identifier:document.getElementById("accountIdentifier").value.trim() || null,
+application_status:applicationStatus,
+partnership_status:partnershipStatus,
+integration_status:integrationStatus,
+tracking_method:document.getElementById("trackingMethod").value || null,
+commission_model:document.getElementById("commissionModel").value.trim() || null,
+payment_terms:document.getElementById("paymentTerms").value.trim() || null,
+payment_currency:document.getElementById("paymentCurrency").value || null,
+terms_notes:document.getElementById("termsNotes").value.trim() || null,
+admin_notes:document.getElementById("adminNotes").value.trim() || null,
+applied_at:appliedInput ? new Date(appliedInput+"T12:00:00").toISOString() : null,
+approved_at:approvedInput ? new Date(approvedInput+"T12:00:00").toISOString() : null,
+is_active:document.getElementById("isActive").checked,
+updated_at:new Date().toISOString()
+};
+
+if(record.is_active && partnershipStatus!=="active"){
+showMessage("A network can only be enabled when its partnership status is Active.","error");
+return;
+}
+
+if(applicationStatus==="approved" && !approvedInput){
+showMessage("Please enter the approval date for an approved application.","error");
+return;
+}
+
+if(applicationStatus==="pending" && !appliedInput){
+showMessage("Please enter the application date for a pending application.","error");
+return;
+}
+
+const id=document.getElementById("networkId").value;
+const button=document.getElementById("saveButton");
+
+saving=true;
+button.disabled=true;
+button.textContent="Saving...";
+
+try{
+let result;
+
+if(id){
+result=await supabaseClient
+.from("affiliate_networks")
+.update(record)
+.eq("id",id)
+.select("id")
+.single();
+}else{
+record.created_by=currentUser.id;
+result=await supabaseClient
+.from("affiliate_networks")
+.insert(record)
+.select("id")
+.single();
+}
+
+if(result.error) throw result.error;
+
+document.getElementById("networkModal").classList.remove("show");
+document.getElementById("networkForm").reset();
+
+await loadNetworks();
+showMessage(id ? "Network updated successfully." : "Network added successfully.","success");
+
+}catch(error){
+console.error("Save network error:",error);
+showMessage("Unable to save network: "+error.message,"error");
+}finally{
+saving=false;
+button.disabled=false;
+button.textContent=id ? "Update Network" : "Save Network";
+}
+}
+
+async function deleteNetwork(id){
+const n=networks.find(item=>item.id===id);
+if(!n) return;
+
+const confirmed=confirm(
+"Are you sure you want to permanently delete "+n.network_name+"?\n\nThis action cannot be undone."
+);
+
+if(!confirmed) return;
+
+clearMessage();
+
+try{
+const {error}=await supabaseClient
+.from("affiliate_networks")
+.delete()
+.eq("id",id);
+
+if(error) throw error;
+
+await loadNetworks();
+showMessage("Network record deleted successfully.","success");
+
+}catch(error){
+console.error("Delete network error:",error);
+showMessage("Unable to delete network: "+error.message,"error");
+}
+}
+
+async function startPage(){
+const verified=await verifyAdmin();
+if(!verified) return;
+await loadNetworks();
+}
+
+startPage();
 </script>
 
 </body>
