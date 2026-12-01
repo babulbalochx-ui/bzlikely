@@ -20,6 +20,7 @@ main{padding:18px;max-width:650px;margin:auto}
 h3{margin-top:0}
 .small{font-size:13px;color:#687386;line-height:1.6}
 input{width:100%;padding:13px;border:1px solid #ccd3df;border-radius:9px;margin:7px 0 13px;font-size:15px}
+input[type=file]{background:#f8faff}
 button{border:0;border-radius:9px;padding:12px 16px;background:#1769df;color:white;font-size:14px;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 .link-item,.history-item{border:1px solid #e2e6ed;border-radius:10px;padding:13px;margin-top:12px;overflow-wrap:anywhere}
@@ -59,6 +60,62 @@ nav span{display:block;font-size:20px;margin-bottom:3px}
 .generated-box{display:none;background:#eef8f1;border:1px solid #b9dfc5;border-radius:10px;padding:13px;margin-top:15px}
 .generated-box strong{color:#21733a}
 footer{text-align:center;color:#98a2b3;font-size:12px;padding:20px}
+
+/* Document request and upload cards */
+.document-request{
+ border:1px solid #d8e1ef;
+ border-radius:12px;
+ padding:15px;
+ margin-top:13px;
+ background:#fff;
+ overflow-wrap:anywhere
+}
+.document-request.requested{border-left:4px solid #1769df}
+.document-request.rejected{border-left:4px solid #d93636}
+.document-request.submitted{border-left:4px solid #d69a24}
+.document-request.approved{border-left:4px solid #16834a}
+.document-status{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:11px;
+ font-weight:bold;
+ background:#e8efff;
+ color:#2455a0;
+ margin-bottom:9px
+}
+.document-status.rejected{background:#ffe8e8;color:#a82020}
+.document-status.submitted{background:#fff2d8;color:#855500}
+.document-status.approved{background:#e4f5e9;color:#21733a}
+.document-status.requested{background:#e8efff;color:#2455a0}
+.document-instructions{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.5;
+ font-size:14px;
+ margin:10px 0
+}
+.document-history{
+ background:#f5f7fb;
+ border-radius:9px;
+ padding:11px;
+ margin-top:12px;
+ font-size:13px;
+ line-height:1.6;
+ overflow-wrap:anywhere
+}
+.document-history-item{
+ border-bottom:1px solid #e0e5ed;
+ padding:8px 0
+}
+.document-history-item:last-child{border-bottom:0}
+.document-upload-button{width:100%;margin-top:8px}
+.document-file-label{font-size:13px;font-weight:bold;display:block;margin-top:13px}
+.document-help{font-size:12px;color:#687386;line-height:1.5;margin:5px 0 10px}
+.document-error{color:#c62828;font-size:13px;line-height:1.5;margin-top:9px;overflow-wrap:anywhere}
+.document-success{color:#16834a;font-size:13px;line-height:1.5;margin-top:9px}
+.document-empty{font-size:13px;color:#687386;margin-top:12px}
+
 @media(max-width:380px){
  nav button{font-size:10px}
  nav span{font-size:18px}
@@ -138,7 +195,19 @@ footer{text-align:center;color:#98a2b3;font-size:12px;padding:20px}
 <section id="notifications" class="section">
  <div class="card">
   <h3>Notifications</h3>
-  <p class="small">Official messages and warnings from BZlikely administration.</p>
+  <p class="small">Official messages, warnings and document requests from BZlikely administration.</p>
+
+  <div style="margin-top:18px">
+   <h3>Document Requests</h3>
+   <p class="small">If BZlikely administration requests a document, you can upload it here. Documents are private and are only available to authorized users.</p>
+   <p id="documentRequestSummary" class="small">Loading document requests...</p>
+   <div id="documentRequestList"></div>
+   <p id="documentRequestError" class="warning-error"></p>
+  </div>
+
+  <hr style="border:0;border-top:1px solid #e2e6ed;margin:22px 0">
+
+  <h3>Official Notifications</h3>
   <p id="notificationSummary" class="small">Loading notifications...</p>
   <div id="notificationList"></div>
   <p id="notificationError" class="warning-error"></p>
@@ -191,8 +260,16 @@ const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-/* Always generate tracking links on the Cloudflare Pages domain */
 const TRACKING_BASE_URL = "https://bzlikely.pages.dev/go.html";
+
+/* Private document storage bucket */
+const DOCUMENT_BUCKET = "publisher-documents";
+const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
+const ALLOWED_DOCUMENT_TYPES = [
+ "application/pdf",
+ "image/jpeg",
+ "image/png"
+];
 
 let currentUser = null;
 let selectedPeriod = "today";
@@ -315,14 +392,12 @@ async function start(){
  }
 }
 
-/* Create tracking URL on the official Cloudflare Pages address */
 function makeTrackingUrl(linkId){
  const url=new URL(TRACKING_BASE_URL);
  url.searchParams.set("id",linkId);
  return url.href;
 }
 
-/* Extract a readable product title from common product URLs */
 function extractProductTitle(rawUrl){
  try{
   const parsed=new URL(rawUrl);
@@ -399,7 +474,6 @@ async function addLink(){
  try{
   parsed=new URL(url);
 
-  /* SECURITY: Allow HTTPS only. Reject HTTP and all other protocols. */
   if(parsed.protocol!=="https:" || !parsed.hostname){
    throw new Error("Invalid HTTPS URL");
   }
@@ -664,8 +738,7 @@ async function deleteLink(id){
  await loadLinks();
 }
 
-/* Notifications: legacy warnings + new admin notifications */
-
+/* Notification type labels */
 function getNotificationTypeName(type){
  const names={
   warning:"Warning",
@@ -676,12 +749,17 @@ function getNotificationTypeName(type){
  return names[type]||"Notification";
 }
 
+/* Unread notifications + actionable document requests */
 async function updateNotificationBadge(){
  if(!accountVerified||!currentUser)return;
 
  const badge=document.getElementById("notificationBadge");
 
- const [warningsResult,notificationsResult]=await Promise.all([
+ const [
+  warningsResult,
+  notificationsResult,
+  requestsResult
+ ]=await Promise.all([
   db.from("publisher_warnings")
    .select("id",{count:"exact",head:true})
    .eq("publisher_id",currentUser.id)
@@ -690,17 +768,26 @@ async function updateNotificationBadge(){
   db.from("publisher_notifications")
    .select("id",{count:"exact",head:true})
    .eq("publisher_id",currentUser.id)
-   .eq("is_read",false)
+   .eq("is_read",false),
+
+  db.from("publisher_document_requests")
+   .select("id",{count:"exact",head:true})
+   .eq("publisher_id",currentUser.id)
+   .in("status",["requested","rejected"])
  ]);
 
- if(warningsResult.error||notificationsResult.error){
+ if(warningsResult.error||notificationsResult.error||requestsResult.error){
   badge.style.display="none";
   console.error("Notification badge error:",
-   warningsResult.error?.message||notificationsResult.error?.message);
+   warningsResult.error?.message||
+   notificationsResult.error?.message||
+   requestsResult.error?.message);
   return;
  }
 
- const count=(warningsResult.count||0)+(notificationsResult.count||0);
+ const count=(warningsResult.count||0)+
+  (notificationsResult.count||0)+
+  (requestsResult.count||0);
 
  if(count>0){
   badge.textContent=count>99?"99+":String(count);
@@ -710,6 +797,338 @@ async function updateNotificationBadge(){
  }
 }
 
+/* Display document status in readable form */
+function documentStatusLabel(status){
+ const labels={
+  requested:"ACTION REQUIRED",
+  submitted:"SUBMITTED — UNDER REVIEW",
+  approved:"APPROVED",
+  rejected:"REJECTED — REUPLOAD REQUIRED"
+ };
+ return labels[status]||String(status||"UNKNOWN").toUpperCase();
+}
+
+/* Safe filename for private storage */
+function safeDocumentFilename(filename){
+ return filename
+  .replace(/[^\w.-]+/g,"_")
+  .replace(/_+/g,"_")
+  .slice(-100)||"document";
+}
+
+/* Create document request card */
+function createDocumentRequestCard(request,documents){
+ const card=document.createElement("div");
+ card.className="document-request "+request.status;
+
+ const status=document.createElement("span");
+ status.className="document-status "+request.status;
+ status.textContent=documentStatusLabel(request.status);
+
+ const title=document.createElement("h4");
+ title.style.margin="7px 0";
+ title.textContent=request.document_type||"Requested Document";
+
+ const date=document.createElement("p");
+ date.className="small";
+ date.textContent="Request received: "+
+  new Date(request.created_at).toLocaleString();
+
+ const due=document.createElement("p");
+ due.className="small";
+ due.textContent=request.due_date
+  ?"Due date: "+new Date(request.due_date+"T00:00:00").toLocaleDateString()
+  :"No due date specified";
+
+ const instructions=document.createElement("p");
+ instructions.className="document-instructions";
+ instructions.textContent=request.request_message||"Please upload the requested document.";
+
+ card.append(status,title,date,due,instructions);
+
+ const historyTitle=document.createElement("p");
+ historyTitle.className="small";
+ historyTitle.style.fontWeight="bold";
+ historyTitle.style.marginTop="14px";
+ historyTitle.textContent="Document submission history";
+
+ card.appendChild(historyTitle);
+
+ if(documents.length===0){
+  const empty=document.createElement("p");
+  empty.className="small";
+  empty.textContent="No document uploaded yet.";
+  card.appendChild(empty);
+ }else{
+  const history=document.createElement("div");
+  history.className="document-history";
+
+  documents.forEach(doc=>{
+   const item=document.createElement("div");
+   item.className="document-history-item";
+
+   const fileName=document.createElement("strong");
+   fileName.textContent=doc.original_filename;
+
+   const fileStatus=document.createElement("div");
+   fileStatus.textContent="Status: "+
+    documentStatusLabel(doc.status);
+
+   const uploaded=document.createElement("div");
+   uploaded.textContent="Uploaded: "+
+    new Date(doc.uploaded_at).toLocaleString();
+
+   item.append(fileName,fileStatus,uploaded);
+
+   if(doc.review_note){
+    const note=document.createElement("div");
+    note.textContent="Admin note: "+doc.review_note;
+    item.appendChild(note);
+   }
+
+   history.appendChild(item);
+  });
+
+  card.appendChild(history);
+ }
+
+ if(request.status==="requested"||request.status==="rejected"){
+  const label=document.createElement("label");
+  label.className="document-file-label";
+  label.textContent="Choose document (PDF, JPG or PNG)";
+
+  const fileInput=document.createElement("input");
+  fileInput.type="file";
+  fileInput.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
+  fileInput.id="document-file-"+request.id;
+
+  const help=document.createElement("p");
+  help.className="document-help";
+  help.textContent="Maximum file size: 10 MB. Only PDF, JPG and PNG files are accepted.";
+
+  const uploadButton=document.createElement("button");
+  uploadButton.className="document-upload-button";
+  uploadButton.textContent=request.status==="rejected"
+   ?"Upload Corrected Document"
+   :"Upload Requested Document";
+
+  const result=document.createElement("p");
+  result.className="document-error";
+  result.setAttribute("aria-live","polite");
+
+  uploadButton.onclick=()=>uploadPublisherDocument(
+   request.id,
+   fileInput,
+   uploadButton,
+   result
+  );
+
+  card.append(label,fileInput,help,uploadButton,result);
+ }
+
+ if(request.status==="submitted"){
+  const note=document.createElement("p");
+  note.className="document-help";
+  note.textContent="Your document has been submitted. BZlikely administration will review it.";
+  card.appendChild(note);
+ }
+
+ if(request.status==="approved"){
+  const note=document.createElement("p");
+  note.className="document-success";
+  note.textContent="Your document has been approved.";
+  card.appendChild(note);
+ }
+
+ return card;
+}
+
+/* Load requests and uploaded document history */
+async function loadDocumentRequests(){
+ if(!accountVerified||!currentUser)return;
+
+ const summary=document.getElementById("documentRequestSummary");
+ const list=document.getElementById("documentRequestList");
+ const errorBox=document.getElementById("documentRequestError");
+
+ summary.textContent="Loading document requests...";
+ list.replaceChildren();
+ errorBox.textContent="";
+
+ const [requestsResult,documentsResult]=await Promise.all([
+  db.from("publisher_document_requests")
+   .select("id,publisher_id,document_type,request_message,status,due_date,created_at,updated_at")
+   .eq("publisher_id",currentUser.id)
+   .order("created_at",{ascending:false}),
+
+  db.from("publisher_documents")
+   .select("id,request_id,publisher_id,original_filename,mime_type,file_size,status,review_note,uploaded_at")
+   .eq("publisher_id",currentUser.id)
+   .order("uploaded_at",{ascending:false})
+ ]);
+
+ if(requestsResult.error){
+  summary.textContent="Could not load document requests.";
+  errorBox.textContent="Request error: "+requestsResult.error.message;
+  console.error("Document request error:",requestsResult.error);
+  return;
+ }
+
+ if(documentsResult.error){
+  summary.textContent="Document requests loaded, but document history could not be loaded.";
+  errorBox.textContent="Document history error: "+documentsResult.error.message;
+  console.error("Publisher documents error:",documentsResult.error);
+ }
+
+ const requests=requestsResult.data||[];
+ const documents=documentsResult.data||[];
+
+ if(requests.length===0){
+  summary.textContent="No document requests at this time.";
+  const empty=document.createElement("p");
+  empty.className="document-empty";
+  empty.textContent="When BZlikely administration requests a document, it will appear here.";
+  list.appendChild(empty);
+  return;
+ }
+
+ summary.textContent=requests.length+" document request(s)";
+
+ requests.forEach(request=>{
+  const requestDocuments=documents
+   .filter(doc=>doc.request_id===request.id);
+
+  list.appendChild(
+   createDocumentRequestCard(request,requestDocuments)
+  );
+ });
+}
+
+/* Upload document to private Supabase Storage */
+async function uploadPublisherDocument(requestId,fileInput,button,resultBox){
+ if(!accountVerified||!currentUser)return;
+
+ resultBox.className="document-error";
+ resultBox.textContent="";
+
+ const file=fileInput.files&&fileInput.files[0];
+
+ if(!file){
+  resultBox.textContent="Please choose a document first.";
+  return;
+ }
+
+ if(!ALLOWED_DOCUMENT_TYPES.includes(file.type)){
+  resultBox.textContent="Invalid file type. Only PDF, JPG and PNG are allowed.";
+  fileInput.value="";
+  return;
+ }
+
+ if(file.size<=0){
+  resultBox.textContent="The selected file is empty.";
+  fileInput.value="";
+  return;
+ }
+
+ if(file.size>MAX_DOCUMENT_SIZE){
+  resultBox.textContent="File is larger than 10 MB. Please choose a smaller file.";
+  fileInput.value="";
+  return;
+ }
+
+ const extension=(file.name.split(".").pop()||"").toLowerCase();
+
+ const allowedExtensions=["pdf","jpg","jpeg","png"];
+
+ if(!allowedExtensions.includes(extension)){
+  resultBox.textContent="File extension is not allowed.";
+  fileInput.value="";
+  return;
+ }
+
+ const uniquePart=(window.crypto&&crypto.randomUUID)
+  ?crypto.randomUUID()
+  :Date.now().toString();
+
+ const safeName=safeDocumentFilename(file.name);
+ const storagePath=
+  currentUser.id+"/"+requestId+"/"+uniquePart+"-"+safeName;
+
+ button.disabled=true;
+ button.textContent="Uploading...";
+ resultBox.textContent="Uploading your document securely. Please wait.";
+
+ let uploadedPath=null;
+
+ try{
+  /* Upload file to private bucket */
+  const {data:storageData,error:storageError}=await db.storage
+   .from(DOCUMENT_BUCKET)
+   .upload(storagePath,file,{
+    contentType:file.type,
+    cacheControl:"3600",
+    upsert:false
+   });
+
+  if(storageError)throw storageError;
+
+  uploadedPath=storageData.path;
+
+  /* Save document record. Database trigger updates request status. */
+  const {data:documentData,error:insertError}=await db
+   .from("publisher_documents")
+   .insert({
+    request_id:requestId,
+    publisher_id:currentUser.id,
+    storage_path:uploadedPath,
+    original_filename:file.name,
+    mime_type:file.type,
+    file_size:file.size,
+    status:"submitted"
+   })
+   .select("id")
+   .single();
+
+  if(insertError){
+   throw new Error(
+    "File reached private storage, but its database record could not be saved: "+
+    insertError.message+
+    ". Please contact BZlikely administration before trying again."
+   );
+  }
+
+  resultBox.className="document-success";
+  resultBox.textContent=
+   "Document uploaded successfully. Your request is now submitted for admin review.";
+
+  fileInput.value="";
+  button.textContent="Uploaded";
+
+  await loadDocumentRequests();
+  await updateNotificationBadge();
+
+ }catch(error){
+  console.error("Document upload error:",error);
+
+  resultBox.className="document-error";
+  resultBox.textContent=
+   error.message||"Upload failed. Please try again.";
+
+  button.disabled=false;
+  button.textContent="Try Upload Again";
+
+  /*
+   If storage upload succeeded but database insert failed,
+   the private storage file may remain without a database record.
+   Do not silently claim the upload was completed.
+  */
+  if(uploadedPath){
+   console.error("Unregistered private storage file:",uploadedPath);
+  }
+ }
+}
+
+/* Load publisher warnings and admin notifications */
 async function loadNotifications(){
  if(!accountVerified||!currentUser)return;
 
@@ -720,6 +1139,8 @@ async function loadNotifications(){
  list.replaceChildren();
  errorBox.textContent="";
  summary.textContent="Loading notifications...";
+
+ await loadDocumentRequests();
 
  const [warningsResult,notificationsResult]=await Promise.all([
   db.from("publisher_warnings")
@@ -776,7 +1197,7 @@ async function loadNotifications(){
  );
 
  if(allNotifications.length===0){
-  summary.textContent="0 notifications";
+  summary.textContent="0 official notifications";
   const empty=document.createElement("p");
   empty.className="small";
   empty.textContent="You have no official warnings or notifications.";
