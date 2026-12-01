@@ -220,6 +220,7 @@ let currentAdmin = null;
 let publishers = [];
 let requests = [];
 let documents = [];
+let reviewInProgress = false;
 
 function toggleMenu(){
  document.getElementById("sidebar").classList.toggle("open");
@@ -448,10 +449,10 @@ async function sendNotification(publisherId,title,message){
  });
 
  if(emailError){
-  return "Notification saved, but email request failed: "+emailError.message;
+  return "In-app notification saved, but email request failed: "+emailError.message;
  }
 
- return "Notification saved and email request submitted. Actual email delivery is not yet confirmed.";
+ return "In-app notification saved and email request submitted. Actual email delivery is not yet confirmed.";
 }
 
 async function createRequest(){
@@ -471,7 +472,7 @@ async function createRequest(){
  btn.disabled=true;
 
  try{
-  const {data,error}=await db
+  const {error}=await db
    .from("publisher_document_requests")
    .insert({
     publisher_id:publisherId,
@@ -480,21 +481,19 @@ async function createRequest(){
     request_message:message,
     status:"requested",
     due_date:dueDate || null
-   })
-   .select()
-   .single();
+   });
 
   if(error) throw new Error("Request creation failed: "+error.message);
 
-  let emailResult="";
+  let notificationResult="";
   try{
-   emailResult=await sendNotification(
+   notificationResult=await sendNotification(
     publisherId,
     "Document Request from BZlikely",
     `BZlikely administration has requested a document: ${type}.\n\nInstructions: ${message}${dueDate ? "\n\nDue date: "+dueDate : ""}`
    );
   }catch(e){
-   emailResult=e.message;
+   notificationResult=e.message;
   }
 
   document.getElementById("documentType").value="";
@@ -502,7 +501,7 @@ async function createRequest(){
   document.getElementById("dueDate").value="";
 
   await refreshAll();
-  showMessage("Document request created. "+emailResult,"ok");
+  showMessage("Document request created. "+notificationResult,"ok");
 
  }catch(e){
   showMessage(e.message,"err");
@@ -528,67 +527,94 @@ async function downloadDocument(id){
 }
 
 async function reviewDocument(id,newStatus){
+ if(reviewInProgress) return;
+
  const doc=documents.find(d=>d.id===id);
  if(!doc) return;
+
+ if(doc.status!=="submitted"){
+  showMessage("This document is no longer awaiting review.","err");
+  return;
+ }
 
  let reason=null;
 
  if(newStatus==="rejected"){
   reason=prompt("Enter the rejection reason. This will be shared with the publisher:");
   if(reason===null) return;
+
   reason=reason.trim();
+
   if(!reason){
    alert("A rejection reason is required.");
    return;
   }
- }else{
+ }else if(newStatus==="approved"){
   if(!confirm("Approve this document?")) return;
+ }else{
+  showMessage("Invalid review action.","err");
+  return;
  }
 
+ reviewInProgress=true;
+ clearMessage();
+
  try{
-  const {error}=await db
-   .from("publisher_documents")
-   .update({
-    status:newStatus,
-    review_note:reason,
-    reviewed_by:currentAdmin.id,
-    reviewed_at:new Date().toISOString()
-   })
-   .eq("id",id);
+  // One database function updates both document and request atomically.
+  const {data,error}=await db.rpc(
+   "admin_review_publisher_document",
+   {
+    p_document_id:id,
+    p_new_status:newStatus,
+    p_review_note:reason
+   }
+  );
 
-  if(error) throw new Error("Document review failed: "+error.message);
+  if(error){
+   throw new Error("Review failed. Neither status should be partially updated. "+error.message);
+  }
 
-  const {error:requestError}=await db
-   .from("publisher_document_requests")
-   .update({
-    status:newStatus,
-    updated_at:new Date().toISOString()
-   })
-   .eq("id",doc.request_id);
-
-  if(requestError){
-   showMessage("Document reviewed, but request status could not be updated: "+requestError.message,"err");
-   await refreshAll();
-   return;
+  if(!data || !data.length){
+   throw new Error("The database did not confirm the review result. Refresh and verify both statuses.");
   }
 
   const title=newStatus==="approved" ? "Document Approved" : "Document Rejected";
+
   const message=newStatus==="approved"
    ? `Your ${doc.original_filename} document has been approved by BZlikely administration.`
    : `Your ${doc.original_filename} document was rejected. Reason: ${reason}`;
 
   let notificationResult="";
+
   try{
-   notificationResult=await sendNotification(doc.publisher_id,title,message);
+   notificationResult=await sendNotification(
+    doc.publisher_id,
+    title,
+    message
+   );
   }catch(e){
-   notificationResult=e.message;
+   notificationResult="Review saved successfully, but notification failed: "+e.message;
   }
 
   await refreshAll();
-  showMessage("Document "+newStatus+". "+notificationResult,"ok");
+
+  if(notificationResult.startsWith("Review saved")){
+   showMessage(
+    "Document and request statuses updated to "+newStatus+". "+notificationResult,
+    "err"
+   );
+  }else{
+   showMessage(
+    "Document and request statuses successfully updated to "+newStatus+". "+notificationResult,
+    "ok"
+   );
+  }
 
  }catch(e){
+  await refreshAll();
   showMessage(e.message,"err");
+ }finally{
+  reviewInProgress=false;
  }
 }
 
