@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BZlikely - Commission Records</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#1f2937}
+.sidebar{position:fixed;left:0;top:0;width:250px;height:100vh;background:#111827;color:white;padding:22px 15px;overflow-y:auto;z-index:100}
+.brand{font-size:23px;font-weight:bold;margin:5px 10px 28px}
+.brand span{color:#38bdf8}
+.nav-title{font-size:11px;color:#9ca3af;margin:20px 10px 8px;text-transform:uppercase}
+.nav a{display:block;color:#d1d5db;text-decoration:none;padding:12px 13px;border-radius:8px;margin:4px 0;font-size:14px}
+.nav a:hover,.nav a.active{background:#263449;color:white}
+.main{margin-left:250px;padding:25px;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:15px;margin-bottom:25px}
+.menu-btn{display:none;border:0;background:#111827;color:white;padding:10px 13px;border-radius:7px;font-size:19px}
+h1{font-size:25px}
+.subtitle{color:#6b7280;font-size:13px;margin-top:6px}
+.panel{background:white;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px #00000008}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat{background:white;padding:18px;border-radius:11px;box-shadow:0 2px 10px #00000008}
+.stat small{color:#6b7280;font-size:12px}
+.stat strong{display:block;font-size:25px;margin-top:9px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:17px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:7px;font-size:14px;background:white;color:#111827}
+.search{flex:1;min-width:190px}
+.filter{width:180px}
+.btn{border:0;padding:11px 16px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:bold}
+.primary{background:#2563eb;color:white}
+.secondary{background:#e5e7eb;color:#111827}
+.danger{background:#fee2e2;color:#991b1b}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #e5e7eb;font-size:13px;vertical-align:middle}
+th{background:#f9fafb;color:#4b5563;font-size:12px}
+.muted{color:#6b7280;font-size:12px;margin-top:4px}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:bold;text-transform:capitalize}
+.pending{background:#fef3c7;color:#92400e}
+.approved,.verified{background:#dcfce7;color:#166534}
+.reversed,.rejected{background:#fee2e2;color:#991b1b}
+.unverified{background:#e5e7eb;color:#374151}
+.actions{display:flex;gap:6px}
+.actions button{padding:7px 9px;font-size:11px}
+.notice{background:#eff6ff;border-left:4px solid #3b82f6;padding:13px;border-radius:6px;font-size:13px;line-height:1.5;color:#1e40af;margin-bottom:18px}
+.message{padding:12px;border-radius:7px;margin-bottom:15px;font-size:13px;display:none;line-height:1.5}
+.message.error{display:block;background:#fee2e2;color:#991b1b}
+.message.success{display:block;background:#dcfce7;color:#166534}
+.empty{text-align:center;padding:35px;color:#6b7280}
+.modal-bg{display:none;position:fixed;inset:0;background:#0009;z-index:300;align-items:center;justify-content:center;padding:15px}
+.modal-bg.show{display:flex}
+.modal{background:white;width:100%;max-width:700px;max-height:92vh;overflow-y:auto;border-radius:12px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close{border:0;background:#e5e7eb;border-radius:7px;padding:8px 12px;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px;color:#374151}
+.field.full{grid-column:1/-1}
+.field textarea{min-height:85px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.overlay{display:none}
+.loading{text-align:center;padding:30px;color:#6b7280}
+@media(max-width:900px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.overlay.show{display:block;position:fixed;inset:0;background:#0008;z-index:90}
+.main{margin-left:0;padding:17px}
+.menu-btn{display:block}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+h1{font-size:21px}
+.panel{padding:14px}
+.stats{gap:9px}
+.stat{padding:13px}
+.stat strong{font-size:21px}
+.filter{width:100%}
+.search{min-width:100%}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.modal{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">BZ<span>likely</span></div>
+  <div class="nav">
+    <div class="nav-title">Main</div>
+    <a href="admin-overview.html">Overview</a>
+    <a href="admin-dashboard.html">Admin Dashboard</a>
+
+    <div class="nav-title">Management</div>
+    <a href="admin-publishers.html">Publishers</a>
+    <a href="admin-payments.html">Payments</a>
+    <a href="admin-notifications.html">Notifications</a>
+    <a href="admin-support.html">Support</a>
+    <a href="admin-networks.html">Affiliate Networks</a>
+    <a href="admin-tracking.html">Tracking</a>
+    <a href="admin-commissions.html" class="active">Commission & Earnings</a>
+    <a href="admin-reports.html">Reports</a>
+    <a href="admin-security.html">Security</a>
+    <a href="admin-settings.html">Settings</a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <div>
+      <h1>Commission Records</h1>
+      <div class="subtitle">Manage and review publisher commission records</div>
+    </div>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div class="notice">
+    <strong>Important:</strong> A manually entered commission is not automatically verified or payable. Verify commission information against the relevant affiliate network and its terms before approving it.
+  </div>
+
+  <section class="stats">
+    <div class="stat"><small>Total Records</small><strong id="totalCount">—</strong></div>
+    <div class="stat"><small>Pending Records</small><strong id="pendingCount">—</strong></div>
+    <div class="stat"><small>Approved Records</small><strong id="approvedCount">—</strong></div>
+    <div class="stat"><small>Reversed Records</small><strong id="reversedCount">—</strong></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <input class="search" id="searchInput" placeholder="Search publisher, email or reference...">
+      <select class="filter" id="statusFilter">
+        <option value="all">All Commission Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="reversed">Reversed</option>
+      </select>
+      <button class="btn primary" onclick="openAddModal()">+ Add Commission</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Publisher</th>
+            <th>Network</th>
+            <th>References</th>
+            <th>Commission</th>
+            <th>Status</th>
+            <th>Verification</th>
+            <th>Order Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody">
+          <tr><td colspan="8" class="loading">Checking admin access...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="muted" id="recordSummary" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel">
+    <strong>Commission record rules</strong>
+    <p class="muted" style="line-height:1.7;margin-top:9px">
+      Pending means awaiting confirmation. Approved means the commission has been approved in BZlikely records; it does not itself trigger a payout. Reversed means the commission was cancelled or reversed. Verification status is tracked separately.
+    </p>
+  </section>
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add Commission Record</h2>
+      <button class="close" type="button" onclick="closeModal()">✕</button>
+    </div>
+
+    <form id="recordForm">
+      <input type="hidden" id="recordId">
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="publisherId">Publisher *</label>
+          <select id="publisherId" required>
+            <option value="">Loading publishers...</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="networkId">Affiliate Network (optional)</label>
+          <select id="networkId">
+            <option value="">No network selected</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="conversionReference">Conversion Reference</label>
+          <input id="conversionReference" maxlength="200">
+        </div>
+
+        <div class="field">
+          <label for="orderReference">Order Reference</label>
+          <input id="orderReference" maxlength="200">
+        </div>
+
+        <div class="field">
+          <label for="orderDate">Order Date</label>
+          <input type="datetime-local" id="orderDate">
+        </div>
+
+        <div class="field">
+          <label for="saleAmount">Sale Amount</label>
+          <input type="number" id="saleAmount" min="0" step="0.01" placeholder="Optional">
+        </div>
+
+        <div class="field">
+          <label for="commissionAmount">Commission Amount *</label>
+          <input type="number" id="commissionAmount" min="0" step="0.01" required>
+        </div>
+
+        <div class="field">
+          <label for="currency">Currency *</label>
+          <input id="currency" value="USD" maxlength="3" pattern="[A-Za-z]{3}" required>
+        </div>
+
+        <div class="field">
+          <label for="commissionStatus">Commission Status *</label>
+          <select id="commissionStatus" required>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="reversed">Reversed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="verificationStatus">Verification Status *</label>
+          <select id="verificationStatus" required>
+            <option value="unverified">Unverified</option>
+            <option value="verified">Verified</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sourceType">Source Type *</label>
+          <select id="sourceType" required>
+            <option value="manual">Manual</option>
+            <option value="network_import">Network Import</option>
+            <option value="api">API</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="adminNotes">Admin Notes</label>
+          <textarea id="adminNotes" maxlength="5000" placeholder="Add internal notes..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn primary" id="saveButton">Save Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let records = [];
+let publishers = [];
+let networks = [];
+let busy = false;
+
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+
+function showMessage(message,type="error"){
+  const box=document.getElementById("message");
+  box.textContent=message;
+  box.className="message "+type;
+  box.style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage(){
+  const box=document.getElementById("message");
+  box.textContent="";
+  box.className="message";
+  box.style.display="none";
+}
+
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g,function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
+  });
+}
+
+function formatDate(value){
+  if(!value) return "—";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString();
+}
+
+function formatMoney(amount,currency){
+  const number=Number(amount);
+  if(!Number.isFinite(number)) return "—";
+  return escapeHtml(currency || "USD")+" "+number.toFixed(2);
+}
+
+function statusBadge(value){
+  const safe=escapeHtml(value || "unknown");
+  return '<span class="status '+safe+'">'+safe.replaceAll("_"," ")+'</span>';
+}
+
+async function verifyAdmin(){
+  const {data:{user},error}=await supabaseClient.auth.getUser();
+
+  if(error || !user){
+    window.location.href="admin-dashboard.html";
+    return false;
+  }
+
+  const {data:admin,error:adminError}=await supabaseClient
+    .from("admins")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    await supabaseClient.auth.signOut();
+    window.location.href="admin-dashboard.html";
+    return false;
+  }
+
+  currentUser=user;
+  return true;
+}
+
+async function loadDropdowns(){
+  const [publisherResult,networkResult]=await Promise.all([
+    supabaseClient
+      .from("publishers")
+      .select("id,full_name,email,is_active,is_deleted")
+      .order("full_name"),
+    supabaseClient
+      .from("affiliate_networks")
+      .select("id,network_name")
+      .order("network_name")
+  ]);
+
+  if(publisherResult.error) throw new Error("Publishers could not load: "+publisherResult.error.message);
+  if(networkResult.error) throw new Error("Affiliate networks could not load: "+networkResult.error.message);
+
+  publishers=(publisherResult.data || []).filter(p=>p.is_deleted!==true);
+  networks=networkResult.data || [];
+
+  const publisherSelect=document.getElementById("publisherId");
+  publisherSelect.innerHTML='<option value="">Select publisher</option>';
+
+  publishers.forEach(p=>{
+    const option=document.createElement("option");
+    option.value=p.id;
+    option.textContent=(p.full_name || "Unnamed Publisher")+" — "+(p.email || "No email");
+    publisherSelect.appendChild(option);
+  });
+
+  const networkSelect=document.getElementById("networkId");
+  networkSelect.innerHTML='<option value="">No network selected</option>';
+
+  networks.forEach(n=>{
+    const option=document.createElement("option");
+    option.value=n.id;
+    option.textContent=n.network_name || "Unnamed Network";
+    networkSelect.appendChild(option);
+  });
+}
+
+async function loadRecords(){
+  clearMessage();
+  document.getElementById("recordsBody").innerHTML=
+    '<tr><td colspan="8" class="loading">Loading commission records...</td></tr>';
+
+  const {data,error}=await supabaseClient
+    .from("commission_records")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error(error);
+    document.getElementById("recordsBody").innerHTML=
+      '<tr><td colspan="8" class="empty">Could not load commission records.</td></tr>';
+    showMessage("Commission records load nahi huay: "+error.message);
+    return;
+  }
+
+  records=data || [];
+
+  const publisherIds=[...new Set(records.map(r=>r.publisher_id).filter(Boolean))];
+  const networkIds=[...new Set(records.map(r=>r.network_id).filter(Boolean))];
+
+  let publisherMap={};
+  let networkMap={};
+
+  if(publisherIds.length){
+    const {data:publisherData,error:publisherError}=await supabaseClient
+      .from("publishers")
+      .select("id,full_name,email")
+      .in("id",publisherIds);
+
+    if(publisherError){
+      console.error(publisherError);
+      showMessage("Publisher names load nahi huay: "+publisherError.message);
+    }else{
+      (publisherData || []).forEach(p=>publisherMap[p.id]=p);
+    }
+  }
+
+  if(networkIds.length){
+    const {data:networkData,error:networkError}=await supabaseClient
+      .from("affiliate_networks")
+      .select("id,network_name")
+      .in("id",networkIds);
+
+    if(networkError){
+      console.error(networkError);
+      showMessage("Network names load nahi huay: "+networkError.message);
+    }else{
+      (networkData || []).forEach(n=>networkMap[n.id]=n);
+    }
+  }
+
+  records=records.map(r=>({
+    ...r,
+    publisher:publisherMap[r.publisher_id] || null,
+    network:networkMap[r.network_id] || null
+  }));
+
+  renderRecords();
+}
+
+function renderRecords(){
+  const search=document.getElementById("searchInput").value.trim().toLowerCase();
+  const status=document.getElementById("statusFilter").value;
+
+  const filtered=records.filter(r=>{
+    const publisher=r.publisher || {};
+    const network=r.network || {};
+    const searchable=[
+      publisher.full_name,
+      publisher.email,
+      network.network_name,
+      r.conversion_reference,
+      r.order_reference,
+      r.currency
+    ].join(" ").toLowerCase();
+
+    return (status==="all" || r.commission_status===status)
+      && searchable.includes(search);
+  });
+
+  document.getElementById("totalCount").textContent=records.length;
+  document.getElementById("pendingCount").textContent=records.filter(r=>r.commission_status==="pending").length;
+  document.getElementById("approvedCount").textContent=records.filter(r=>r.commission_status==="approved").length;
+  document.getElementById("reversedCount").textContent=records.filter(r=>r.commission_status==="reversed").length;
+  document.getElementById("recordSummary").textContent=
+    "Showing "+filtered.length+" of "+records.length+" records.";
+
+  const body=document.getElementById("recordsBody");
+
+  if(!filtered.length){
+    body.innerHTML='<tr><td colspan="8" class="empty">No commission records found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML=filtered.map(r=>{
+    const publisher=r.publisher || {};
+    const network=r.network || {};
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHtml(publisher.full_name || "Unknown Publisher")}</strong>
+          <div class="muted">${escapeHtml(publisher.email || "")}</div>
+        </td>
+        <td>${escapeHtml(network.network_name || "—")}</td>
+        <td>
+          <div>${escapeHtml(r.conversion_reference || "—")}</div>
+          <div class="muted">${escapeHtml(r.order_reference || "")}</div>
+        </td>
+        <td>
+          <strong>${formatMoney(r.commission_amount,r.currency)}</strong>
+          <div class="muted">Sale: ${r.sale_amount===null ? "—" : formatMoney(r.sale_amount,r.currency)}</div>
+        </td>
+        <td>${statusBadge(r.commission_status)}</td>
+        <td>${statusBadge(r.verification_status)}</td>
+        <td>${escapeHtml(formatDate(r.order_date))}</td>
+        <td>
+          <div class="actions">
+            <button class="btn secondary" onclick="editRecord('${r.id}')">Edit</button>
+            <button class="btn danger" onclick="deleteRecord('${r.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function openAddModal(){
+  clearMessage();
+  document.getElementById("recordForm").reset();
+  document.getElementById("recordId").value="";
+  document.getElementById("currency").value="USD";
+  document.getElementById("modalTitle").textContent="Add Commission Record";
+  document.getElementById("saveButton").textContent="Save Record";
+  document.getElementById("modalBg").classList.add("show");
+}
+
+function closeModal(){
+  document.getElementById("modalBg").classList.remove("show");
+}
+
+function editRecord(id){
+  clearMessage();
+  const r=records.find(item=>item.id===id);
+  if(!r) return;
+
+  document.getElementById("recordId").value=r.id;
+  document.getElementById("publisherId").value=r.publisher_id || "";
+  document.getElementById("networkId").value=r.network_id || "";
+  document.getElementById("conversionReference").value=r.conversion_reference || "";
+  document.getElementById("orderReference").value=r.order_reference || "";
+  document.getElementById("orderDate").value=r.order_date
+    ? new Date(r.order_date).toISOString().slice(0,16)
+    : "";
+  document.getElementById("saleAmount").value=r.sale_amount ?? "";
+  document.getElementById("commissionAmount").value=r.commission_amount;
+  document.getElementById("currency").value=r.currency || "USD";
+  document.getElementById("commissionStatus").value=r.commission_status;
+  document.getElementById("verificationStatus").value=r.verification_status;
+  document.getElementById("sourceType").value=r.source_type;
+  document.getElementById("adminNotes").value=r.admin_notes || "";
+
+  document.getElementById("modalTitle").textContent="Edit Commission Record";
+  document.getElementById("saveButton").textContent="Update Record";
+  document.getElementById("modalBg").classList.add("show");
+}
+
+document.getElementById("recordForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(busy) return;
+
+  clearMessage();
+
+  const publisherId=document.getElementById("publisherId").value;
+  const commissionAmount=document.getElementById("commissionAmount").value;
+  const saleAmount=document.getElementById("saleAmount").value;
+  const currency=document.getElementById("currency").value.trim().toUpperCase();
+
+  if(!publisherId){
+    showMessage("Publisher select karna zaroori hai.");
+    return;
+  }
+
+  if(commissionAmount==="" || !Number.isFinite(Number(commissionAmount)) || Number(commissionAmount)<0){
+    showMessage("Commission amount sahi enter karein.");
+    return;
+  }
+
+  if(saleAmount!=="" && (!Number.isFinite(Number(saleAmount)) || Number(saleAmount)<0)){
+    showMessage("Sale amount zero ya positive number hona chahiye.");
+    return;
+  }
+
+  if(!/^[A-Z]{3}$/.test(currency)){
+    showMessage("Currency 3-letter code honi chahiye, misal ke taur par USD.");
+    return;
+  }
+
+  const recordId=document.getElementById("recordId").value;
+  const orderDate=document.getElementById("orderDate").value;
+
+  const payload={
+    publisher_id:publisherId,
+    network_id:document.getElementById("networkId").value || null,
+    conversion_reference:document.getElementById("conversionReference").value.trim() || null,
+    order_reference:document.getElementById("orderReference").value.trim() || null,
+    order_date:orderDate ? new Date(orderDate).toISOString() : null,
+    sale_amount:saleAmount==="" ? null : Number(saleAmount),
+    commission_amount:Number(commissionAmount),
+    currency:currency,
+    commission_status:document.getElementById("commissionStatus").value,
+    verification_status:document.getElementById("verificationStatus").value,
+    source_type:document.getElementById("sourceType").value,
+    admin_notes:document.getElementById("adminNotes").value.trim() || null
+  };
+
+  busy=true;
+  const saveButton=document.getElementById("saveButton");
+  saveButton.disabled=true;
+  saveButton.textContent="Saving...";
+
+  try{
+    let result;
+
+    if(recordId){
+      payload.updated_by=currentUser.id;
+      payload.updated_at=new Date().toISOString();
+
+      result=await supabaseClient
+        .from("commission_records")
+        .update(payload)
+        .eq("id",recordId)
+        .select("id")
+        .maybeSingle();
+    }else{
+      payload.created_by=currentUser.id;
+
+      result=await supabaseClient
+        .from("commission_records")
+        .insert(payload)
+        .select("id")
+        .single();
+    }
+
+    if(result.error) throw result.error;
+    if(!result.data) throw new Error("Record save nahi hua. Admin permission ya record status check karein.");
+
+    closeModal();
+    showMessage(recordId ? "Commission record updated successfully." : "Commission record added successfully.","success");
+    await loadRecords();
+
+  }catch(error){
+    console.error(error);
+    showMessage("Save failed: "+(error.message || "Unknown error"));
+  }finally{
+    busy=false;
+    saveButton.disabled=false;
+    saveButton.textContent=recordId ? "Update Record" : "Save Record";
+  }
+});
+
+async function deleteRecord(id){
+  const record=records.find(r=>r.id===id);
+  if(!record) return;
+
+  const confirmed=confirm(
+    "Kya aap is commission record ko permanently delete karna chahte hain?\n\nYeh action undo nahi ho sakta."
+  );
+  if(!confirmed || busy) return;
+
+  clearMessage();
+  busy=true;
+
+  try{
+    const {data,error}=await supabaseClient
+      .from("commission_records")
+      .delete()
+      .eq("id",id)
+      .select("id")
+      .maybeSingle();
+
+    if(error) throw error;
+    if(!data) throw new Error("Record delete nahi hua. Permission ya record status check karein.");
+
+    showMessage("Commission record deleted successfully.","success");
+    await loadRecords();
+
+  }catch(error){
+    console.error(error);
+    showMessage("Delete failed: "+(error.message || "Unknown error"));
+  }finally{
+    busy=false;
+  }
+}
+
+document.getElementById("searchInput").addEventListener("input",renderRecords);
+document.getElementById("statusFilter").addEventListener("change",renderRecords);
+
+async function startPage(){
+  try{
+    const allowed=await verifyAdmin();
+    if(!allowed) return;
+
+    await loadDropdowns();
+    await loadRecords();
+
+  }catch(error){
+    console.error(error);
+    showMessage("Page initialize nahi ho saka: "+(error.message || "Unknown error"));
+    document.getElementById("recordsBody").innerHTML=
+      '<tr><td colspan="8" class="empty">Page could not initialize.</td></tr>';
+  }
+}
+
+startPage();
+</script>
+</body>
+</html>
