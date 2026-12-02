@@ -256,8 +256,11 @@ let latestGeneratedUrl = "";
 function showTab(id,btn){
  if(!accountVerified)return;
 
+ const section=document.getElementById(id);
+ if(!section||!btn)return;
+
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
+ section.classList.add("active");
  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
  btn.classList.add("active");
 
@@ -271,6 +274,19 @@ function showTab(id,btn){
 function openPublisherDashboard(){
  if(!accountVerified||!currentUser)return;
  location.href="publisher-dashboard.html";
+}
+
+/* Automatically open the requested Home tab */
+function openRequestedHomeTab(){
+ const requestedTab=new URLSearchParams(window.location.search).get("tab");
+
+ if(requestedTab!=="notifications")return;
+
+ const notificationButton=document.querySelectorAll("nav button")[3];
+
+ if(notificationButton){
+  showTab("notifications",notificationButton);
+ }
 }
 
 function showMessage(text){
@@ -367,6 +383,9 @@ async function start(){
    loadLinks(),
    updateNotificationBadge()
   ]);
+
+  // Deep-link: open Notifications when coming from another page
+  openRequestedHomeTab();
 
  }catch(error){
   showVerificationError("Unexpected verification error",
@@ -484,11 +503,7 @@ async function addLink(){
    .insert({
     publisher_id:currentUser.id,
     title:title,
-
-    /* Original product URL is saved for Dashboard Product Cards */
     original_product_url:url,
-
-    /* Current workflow uses the submitted URL as destination */
     affiliate_url:url
    })
    .select("id,tracking_code")
