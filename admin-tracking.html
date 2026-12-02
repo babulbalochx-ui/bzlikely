@@ -17,41 +17,59 @@ body{font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
 .nav-link{display:block;padding:12px;border-radius:8px;color:#cbd5e1;text-decoration:none;font-size:14px;margin:4px 0}
 .nav-link:hover,.nav-link.active{background:#293c57;color:white}
 .main{margin-left:255px;width:calc(100% - 255px);padding:25px}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;gap:12px}
 .menu-btn{display:none;border:0;background:#172235;color:white;padding:10px 14px;border-radius:7px;font-size:18px}
 .admin-label{font-size:13px;color:#64748b}
 h1{font-size:25px;margin-bottom:7px}
-.subtitle{color:#718096;font-size:14px}
+.subtitle{color:#718096;font-size:14px;line-height:1.5}
 .card{background:white;border-radius:12px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:20px}
 .section-title{font-size:18px;margin-bottom:8px}
 .description{font-size:13px;color:#718096;line-height:1.6}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:22px 0}
 .stat{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .stat-name{font-size:13px;color:#718096;margin-bottom:12px}
-.stat-value{font-size:25px;font-weight:bold;color:#172235}
+.stat-value{font-size:25px;font-weight:bold;color:#172235;overflow-wrap:anywhere}
 .stat-note{font-size:12px;color:#9aa5b5;margin-top:7px}
-.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.module{border:1px solid #e8edf3;border-radius:10px;padding:18px}
-.module h3{font-size:15px;margin-bottom:8px}
-.module p{font-size:13px;color:#718096;line-height:1.5}
-.status{display:inline-block;background:#fff3d6;color:#946200;padding:5px 9px;border-radius:20px;font-size:11px;margin-top:12px}
-.notice{background:#eef5ff;border-left:4px solid #3978d6;padding:15px;border-radius:7px;font-size:13px;line-height:1.6}
+.notice{background:#eef5ff;border-left:4px solid #3978d6;padding:15px;border-radius:7px;font-size:13px;line-height:1.6;margin-bottom:18px}
+.error{background:#fff0f0;border-left:4px solid #d93636;padding:14px;border-radius:7px;color:#a82020;font-size:13px;line-height:1.6;margin:15px 0;overflow-wrap:anywhere}
+.success{color:#16834a;font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:8px;padding:11px 15px;background:#1769df;color:white;font-size:13px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#e9eef6;color:#34445e}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{background:#edf1f7;color:#526078}
+.tab.active{background:#1769df;color:white}
+.search{width:100%;max-width:400px;padding:12px;border:1px solid #d5dce7;border-radius:8px;font-size:14px}
+.table-wrap{width:100%;overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #e9edf3;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f7f9fc;color:#526078;font-size:12px;white-space:nowrap}
+td{line-height:1.5}
+td a{color:#1769df;word-break:break-all}
+.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#edf1f7;color:#526078}
+.pill.active,.pill.approved,.pill.paid,.pill.completed,.pill.confirmed,.pill.verified{background:#e4f5e9;color:#21733a}
+.pill.pending,.pill.unverified{background:#fff2d8;color:#855500}
+.pill.inactive,.pill.rejected,.pill.failed,.pill.cancelled,.pill.canceled,.pill.void{background:#ffe8e8;color:#a82020}
+.empty{text-align:center;color:#8792a4;padding:25px;font-size:13px}
+.small{font-size:12px;color:#8490a2;line-height:1.5}
 .footer{text-align:center;color:#9aa5b5;font-size:12px;padding:20px}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:90}
+#loading{font-size:13px;color:#718096;margin:12px 0}
 @media(max-width:900px){
-.sidebar{transform:translateX(-100%);transition:.25s}
-.sidebar.open{transform:translateX(0)}
-.overlay.show{display:block}
-.main{margin-left:0;width:100%;padding:18px}
-.menu-btn{display:block}
-.stats{grid-template-columns:repeat(2,1fr)}
+ .sidebar{transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block}
+ .main{margin-left:0;width:100%;padding:18px}
+ .menu-btn{display:block}
+ .stats{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:520px){
-.module-grid{grid-template-columns:1fr}
-.stats{gap:10px}
-.stat{padding:15px}
-.stat-value{font-size:21px}
-h1{font-size:22px}
+ .stats{gap:10px}
+ .stat{padding:15px}
+ .stat-value{font-size:21px}
+ h1{font-size:22px}
+ .card{padding:16px}
 }
 </style>
 </head>
@@ -60,141 +78,117 @@ h1{font-size:22px}
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
 <aside class="sidebar" id="sidebar">
-<div class="brand">BZ<span>likely</span></div>
+ <div class="brand">BZ<span>likely</span></div>
 
-<div class="nav-title">Main Menu</div>
-<a class="nav-link" href="admin-overview.html">▦ &nbsp; Overview</a>
-<a class="nav-link" href="admin-dashboard.html">♙ &nbsp; Publisher Management</a>
-<a class="nav-link" href="admin-payments.html">＄ &nbsp; Payment Management</a>
-<a class="nav-link" href="admin-notifications.html">✉ &nbsp; Notifications & Emails</a>
-<a class="nav-link" href="admin-support.html">⚑ &nbsp; Warnings & Support</a>
+ <div class="nav-title">Main Menu</div>
+ <a class="nav-link" href="admin-overview.html">▦ &nbsp; Overview</a>
+ <a class="nav-link" href="admin-dashboard.html">♙ &nbsp; Publisher Management</a>
+ <a class="nav-link" href="admin-payments.html">＄ &nbsp; Payment Management</a>
+ <a class="nav-link" href="admin-notifications.html">✉ &nbsp; Notifications & Emails</a>
+ <a class="nav-link" href="admin-support.html">⚑ &nbsp; Warnings & Support</a>
 
-<div class="nav-title">Business</div>
-<a class="nav-link" href="admin-networks.html">↗ &nbsp; Affiliate Networks</a>
-<a class="nav-link active" href="admin-tracking.html">⌁ &nbsp; Tracking & Conversions</a>
-<a class="nav-link" href="admin-commissions.html">＄ &nbsp; Commission & Earnings</a>
-<a class="nav-link" href="admin-reports.html">▤ &nbsp; Reports & Analytics</a>
+ <div class="nav-title">Business</div>
+ <a class="nav-link" href="admin-networks.html">↗ &nbsp; Affiliate Networks</a>
+ <a class="nav-link active" href="admin-tracking.html">⌁ &nbsp; Tracking & Conversions</a>
+ <a class="nav-link" href="admin-commissions.html">＄ &nbsp; Commission & Earnings</a>
+ <a class="nav-link" href="admin-reports.html">▤ &nbsp; Reports & Analytics</a>
 
-<div class="nav-title">System</div>
-<a class="nav-link" href="admin-security.html">♧ &nbsp; Security & Admin Logs</a>
-<a class="nav-link" href="admin-settings.html">⚙ &nbsp; Website Settings</a>
+ <div class="nav-title">System</div>
+ <a class="nav-link" href="admin-security.html">♧ &nbsp; Security & Admin Logs</a>
+ <a class="nav-link" href="admin-settings.html">⚙ &nbsp; Website Settings</a>
 </aside>
 
 <main class="main">
 
-<div class="topbar">
-<button class="menu-btn" onclick="toggleMenu()">☰</button>
-<div class="admin-label">BZlikely Administration</div>
-</div>
+ <div class="topbar">
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <div class="admin-label">BZlikely Administration</div>
+ </div>
 
-<header>
-<h1>Tracking & Conversions</h1>
-<p class="subtitle">Monitor publisher links, clicks, conversions and tracking activity.</p>
-</header>
+ <header>
+  <h1>Tracking & Conversions</h1>
+  <p class="subtitle">Monitor publisher tracking links, recorded clicks and conversion records.</p>
+ </header>
 
-<section class="stats">
-<div class="stat">
-<div class="stat-name">Total Tracking Links</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
-</div>
-<div class="stat">
-<div class="stat-name">Total Clicks</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
-</div>
-<div class="stat">
-<div class="stat-name">Total Conversions</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
-</div>
-<div class="stat">
-<div class="stat-name">Conversion Rate</div>
-<div class="stat-value">—</div>
-<div class="stat-note">Not connected yet</div>
-</div>
-</section>
+ <div id="loading">Verifying administrator access...</div>
+ <div id="errorBox" class="error" hidden></div>
 
-<section class="card">
-<h2 class="section-title">Tracking Control Center</h2>
-<p class="description">
-Monitor tracking links created by publishers, record click activity and
-receive conversion information from approved affiliate network integrations.
-</p>
-</section>
+ <div id="trackingApp" hidden>
 
-<section class="card">
-<h2 class="section-title">Tracking & Conversion Modules</h2>
-<p class="description" style="margin-bottom:18px">
-These modules will be developed and connected to the database and approved
-affiliate networks separately.
-</p>
+  <section class="stats">
+   <div class="stat">
+    <div class="stat-name">Total Tracking Links</div>
+    <div class="stat-value" id="totalLinks">—</div>
+    <div class="stat-note">All recorded publisher links</div>
+   </div>
 
-<div class="module-grid">
+   <div class="stat">
+    <div class="stat-name">Total Clicks</div>
+    <div class="stat-value" id="totalClicks">—</div>
+    <div class="stat-note">Recorded click events</div>
+   </div>
 
-<div class="module">
-<h3>🔗 Tracking Link Management</h3>
-<p>View publisher tracking links, destination URLs, creation dates and link status.</p>
-<span class="status">Coming Soon</span>
-</div>
+   <div class="stat">
+    <div class="stat-name">Conversion Records</div>
+    <div class="stat-value" id="totalConversions">—</div>
+    <div class="stat-note">Records in commission table</div>
+   </div>
 
-<div class="module">
-<h3>👆 Click Tracking</h3>
-<p>Monitor recorded clicks, publisher activity and click timestamps.</p>
-<span class="status">Coming Soon</span>
-</div>
+   <div class="stat">
+    <div class="stat-name">Recorded Conversion Rate</div>
+    <div class="stat-value" id="conversionRate">—</div>
+    <div class="stat-note">Records divided by clicks</div>
+   </div>
+  </section>
 
-<div class="module">
-<h3>🛒 Conversion Management</h3>
-<p>Receive and review conversion events reported by connected affiliate networks.</p>
-<span class="status">Coming Soon</span>
-</div>
+  <section class="card">
+   <h2 class="section-title">Tracking Control Center</h2>
+   <p class="description">
+    This page reads tracking links, click records and commission records from the BZlikely database.
+    It does not edit or delete records.
+   </p>
 
-<div class="module">
-<h3>📊 Conversion Rate Analysis</h3>
-<p>Calculate conversion rates using valid clicks and confirmed conversions.</p>
-<span class="status">Coming Soon</span>
-</div>
+   <div class="toolbar">
+    <button onclick="loadAllData()">↻ Refresh Data</button>
+   </div>
 
-<div class="module">
-<h3>🔍 Tracking Verification</h3>
-<p>Check tracking identifiers, click records and incoming conversion data for consistency.</p>
-<span class="status">Coming Soon</span>
-</div>
+   <div id="lastUpdated" class="small">Data not loaded yet.</div>
+  </section>
 
-<div class="module">
-<h3>↔ Attribution Management</h3>
-<p>Connect conversion records to the correct publisher and tracking link.</p>
-<span class="status">Coming Soon</span>
-</div>
+  <section class="card">
+   <h2 class="section-title">Tracking Records</h2>
+   <p class="description">Choose a record type to inspect the latest database entries.</p>
 
-<div class="module">
-<h3>⚠ Tracking Errors</h3>
-<p>Review missing events, duplicate conversions, invalid callbacks and integration errors.</p>
-<span class="status">Coming Soon</span>
-</div>
+   <div class="tabs">
+    <button class="tab active" id="linksTab" onclick="switchTab('links')">Tracking Links</button>
+    <button class="tab" id="clicksTab" onclick="switchTab('clicks')">Click Records</button>
+    <button class="tab" id="conversionsTab" onclick="switchTab('conversions')">Conversion Records</button>
+   </div>
 
-<div class="module">
-<h3>◷ Tracking History</h3>
-<p>Review historical clicks, conversions, status changes and tracking events.</p>
-<span class="status">Coming Soon</span>
-</div>
+   <input class="search" id="searchInput" type="search"
+    placeholder="Search visible records..."
+    oninput="renderCurrentTable()">
 
-</div>
-</section>
+   <div id="tableMessage" class="small" style="margin-top:12px"></div>
+   <div class="table-wrap" id="tableContainer"></div>
+  </section>
 
-<section class="card">
-<h2 class="section-title">Important Information</h2>
-<div class="notice">
-A click on a BZlikely link is not automatically a confirmed sale.
-Conversion and commission information must come from an authorized merchant
-or affiliate network integration. This page does not currently record new
-tracking events or confirm sales.
-</div>
-</section>
+  <section class="card">
+   <h2 class="section-title">Important Information</h2>
+   <div class="notice">
+    A click is not automatically a sale. Conversion records are not automatically confirmed.
+    A conversion should only be treated as verified when the authorized affiliate network or
+    merchant has supplied reliable confirmation and the record has been reviewed.
+   </div>
+   <p class="small">
+    Current data is limited to records available through the connected database permissions.
+    This page does not yet receive conversion callbacks from external affiliate networks.
+   </p>
+  </section>
 
-<div class="footer">© 2026 BZlikely. All rights reserved.</div>
+ </div>
 
+ <div class="footer">© 2026 BZlikely. All rights reserved.</div>
 </main>
 
 <script>
@@ -202,42 +196,357 @@ const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
 
 const supabaseClient = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
+let currentAdmin = null;
+let currentTab = "links";
+
+let trackingLinks = [];
+let clickRecords = [];
+let conversionRecords = [];
+
+let dataReady = false;
+
 function toggleMenu(){
-document.getElementById("sidebar").classList.toggle("open");
-document.getElementById("overlay").classList.toggle("show");
+ document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+
+function showError(message){
+ const box=document.getElementById("errorBox");
+ box.hidden=false;
+ box.textContent=message;
+ document.getElementById("loading").textContent="Unable to load Tracking & Conversions.";
+}
+
+function escapeText(value){
+ if(value===null||value===undefined||value==="")return "—";
+ return String(value);
+}
+
+function shortId(value){
+ if(!value)return "—";
+ return String(value).slice(0,8)+"...";
+}
+
+function formatDate(value){
+ if(!value)return "—";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "—";
+ return date.toLocaleString();
+}
+
+function statusPill(value){
+ const status=String(value||"unknown").toLowerCase();
+ const span=document.createElement("span");
+ span.className="pill "+status.replace(/[^a-z]/g,"");
+ span.textContent=status.toUpperCase();
+ return span;
+}
+
+function makeCell(row,value){
+ const cell=document.createElement("td");
+ cell.textContent=escapeText(value);
+ row.appendChild(cell);
+ return cell;
+}
+
+function makeLinkCell(row,url,label){
+ const cell=document.createElement("td");
+
+ if(!url){
+  cell.textContent="—";
+ }else{
+  try{
+   const parsed=new URL(url);
+   if(parsed.protocol!=="https:"&&parsed.protocol!=="http:"){
+    cell.textContent="Invalid URL";
+   }else{
+    const a=document.createElement("a");
+    a.href=parsed.href;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.textContent=label||parsed.hostname;
+    cell.appendChild(a);
+   }
+  }catch(e){
+   cell.textContent="Invalid URL";
+  }
+ }
+
+ row.appendChild(cell);
+ return cell;
+}
+
+function createTable(headers,rows){
+ const table=document.createElement("table");
+ const thead=document.createElement("thead");
+ const headerRow=document.createElement("tr");
+
+ headers.forEach(label=>{
+  const th=document.createElement("th");
+  th.textContent=label;
+  headerRow.appendChild(th);
+ });
+
+ thead.appendChild(headerRow);
+ table.appendChild(thead);
+
+ const tbody=document.createElement("tbody");
+
+ if(rows.length===0){
+  const tr=document.createElement("tr");
+  const td=document.createElement("td");
+  td.colSpan=headers.length;
+  td.className="empty";
+  td.textContent="No records found.";
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+ }else{
+  rows.forEach(row=>tbody.appendChild(row));
+ }
+
+ table.appendChild(tbody);
+ return table;
+}
+
+function switchTab(tab){
+ currentTab=tab;
+
+ document.querySelectorAll(".tab").forEach(button=>{
+  button.classList.remove("active");
+ });
+
+ const activeButton=document.getElementById(tab+"Tab");
+ if(activeButton)activeButton.classList.add("active");
+
+ document.getElementById("searchInput").value="";
+ renderCurrentTable();
+}
+
+function getCurrentRows(){
+ if(currentTab==="links")return trackingLinks;
+ if(currentTab==="clicks")return clickRecords;
+ return conversionRecords;
+}
+
+function renderCurrentTable(){
+ const container=document.getElementById("tableContainer");
+ const message=document.getElementById("tableMessage");
+ const query=document.getElementById("searchInput").value.trim().toLowerCase();
+
+ container.replaceChildren();
+
+ if(!dataReady){
+  message.textContent="Waiting for database data...";
+  return;
+ }
+
+ let rows=getCurrentRows();
+
+ if(query){
+  rows=rows.filter(item=>
+   Object.values(item).some(value=>
+    String(value??"").toLowerCase().includes(query)
+   )
+  );
+ }
+
+ message.textContent="Showing "+rows.length+" visible record(s). Latest 100 records are loaded for each section.";
+
+ if(currentTab==="links"){
+  const tableRows=rows.map(item=>{
+   const tr=document.createElement("tr");
+
+   makeCell(tr,item.title);
+   makeCell(tr,shortId(item.publisher_id));
+   makeLinkCell(tr,item.original_product_url,"Original URL");
+   makeLinkCell(tr,item.affiliate_url,"Destination URL");
+   makeCell(tr,item.tracking_code);
+   const statusCell=document.createElement("td");
+   statusCell.appendChild(statusPill(item.link_status));
+   tr.appendChild(statusCell);
+   makeCell(tr,formatDate(item.created_at));
+
+   return tr;
+  });
+
+  container.appendChild(createTable([
+   "Product / Title","Publisher ID","Original Product","Affiliate Destination",
+   "Tracking Code","Status","Created"
+  ],tableRows));
+ }
+
+ if(currentTab==="clicks"){
+  const tableRows=rows.map(item=>{
+   const tr=document.createElement("tr");
+
+   makeCell(tr,formatDate(item.clicked_at));
+   makeCell(tr,shortId(item.publisher_id));
+   makeCell(tr,shortId(item.publisher_link_id));
+   makeCell(tr,item.tracking_code);
+   makeCell(tr,item.referrer);
+   makeCell(tr,item.user_agent);
+
+   return tr;
+  });
+
+  container.appendChild(createTable([
+   "Click Time","Publisher ID","Link ID","Tracking Code","Referrer","User Agent"
+  ],tableRows));
+ }
+
+ if(currentTab==="conversions"){
+  const tableRows=rows.map(item=>{
+   const tr=document.createElement("tr");
+
+   makeCell(tr,item.conversion_reference);
+   makeCell(tr,item.order_reference);
+   makeCell(tr,shortId(item.publisher_id));
+   makeCell(tr,shortId(item.publisher_link_id));
+   makeCell(tr,item.sale_amount===null?"—":item.sale_amount+" "+(item.currency||""));
+   makeCell(tr,item.commission_amount===null?"—":item.commission_amount+" "+(item.currency||""));
+
+   const commissionStatus=document.createElement("td");
+   commissionStatus.appendChild(statusPill(item.commission_status));
+   tr.appendChild(commissionStatus);
+
+   const verificationStatus=document.createElement("td");
+   verificationStatus.appendChild(statusPill(item.verification_status));
+   tr.appendChild(verificationStatus);
+
+   makeCell(tr,item.source_type);
+   makeCell(tr,formatDate(item.order_date||item.created_at));
+
+   return tr;
+  });
+
+  container.appendChild(createTable([
+   "Conversion Ref","Order Ref","Publisher ID","Link ID",
+   "Sale Amount","Commission","Commission Status","Verification","Source","Order Date"
+  ],tableRows));
+ }
+}
+
+async function fetchCount(tableName){
+ const {count,error}=await supabaseClient
+  .from(tableName)
+  .select("id",{count:"exact",head:true});
+
+ if(error)throw new Error(tableName+": "+error.message);
+ return count||0;
+}
+
+async function loadAllData(){
+ const refreshButtons=document.querySelectorAll(".toolbar button");
+ refreshButtons.forEach(button=>button.disabled=true);
+
+ document.getElementById("loading").textContent="Loading tracking data...";
+ document.getElementById("tableMessage").textContent="Loading database records...";
+
+ try{
+  const results=await Promise.all([
+   supabaseClient.from("publisher_links")
+    .select("id,publisher_id,title,original_product_url,affiliate_url,tracking_code,link_status,created_at")
+    .order("created_at",{ascending:false})
+    .limit(100),
+
+   supabaseClient.from("publisher_clicks")
+    .select("id,publisher_link_id,publisher_id,tracking_code,clicked_at,referrer,user_agent")
+    .order("clicked_at",{ascending:false})
+    .limit(100),
+
+   supabaseClient.from("commission_records")
+    .select("id,publisher_id,publisher_link_id,conversion_reference,order_reference,order_date,sale_amount,commission_amount,currency,commission_status,verification_status,source_type,created_at")
+    .order("created_at",{ascending:false})
+    .limit(100),
+
+   fetchCount("publisher_links"),
+   fetchCount("publisher_clicks"),
+   fetchCount("commission_records")
+  ]);
+
+  const linkResult=results[0];
+  const clickResult=results[1];
+  const conversionResult=results[2];
+
+  if(linkResult.error)throw new Error("Tracking links: "+linkResult.error.message);
+  if(clickResult.error)throw new Error("Click records: "+clickResult.error.message);
+  if(conversionResult.error)throw new Error("Conversion records: "+conversionResult.error.message);
+
+  trackingLinks=linkResult.data||[];
+  clickRecords=clickResult.data||[];
+  conversionRecords=conversionResult.data||[];
+
+  const totalLinkCount=results[3];
+  const totalClickCount=results[4];
+  const totalConversionCount=results[5];
+
+  document.getElementById("totalLinks").textContent=totalLinkCount.toLocaleString();
+  document.getElementById("totalClicks").textContent=totalClickCount.toLocaleString();
+  document.getElementById("totalConversions").textContent=totalConversionCount.toLocaleString();
+
+  const rate=totalClickCount>0
+   ?(totalConversionCount/totalClickCount*100)
+   :0;
+
+  document.getElementById("conversionRate").textContent=
+   totalClickCount>0?rate.toFixed(2)+"%":"0.00%";
+
+  dataReady=true;
+  document.getElementById("loading").textContent="Database connected. Tracking data loaded.";
+  document.getElementById("lastUpdated").textContent=
+   "Last updated: "+new Date().toLocaleString();
+
+  document.getElementById("errorBox").hidden=true;
+
+  renderCurrentTable();
+
+ }catch(error){
+  console.error("Tracking data error:",error);
+  showError("Database loading failed: "+error.message+
+   "\n\nNo records have been changed. This may be caused by a database permission or column issue.");
+
+ }finally{
+  refreshButtons.forEach(button=>button.disabled=false);
+ }
 }
 
 async function verifyAdmin(){
-try{
-const {data:{user},error} = await supabaseClient.auth.getUser();
+ try{
+  const {data:{user},error}=await supabaseClient.auth.getUser();
 
-if(error || !user){
-window.location.replace("admin-dashboard.html");
-return;
-}
+  if(error||!user){
+   window.location.replace("admin-dashboard.html");
+   return;
+  }
 
-const {data:admin,error:adminError} = await supabaseClient
-.from("admins")
-.select("user_id")
-.eq("user_id",user.id)
-.maybeSingle();
+  const {data:admin,error:adminError}=await supabaseClient
+   .from("admins")
+   .select("user_id")
+   .eq("user_id",user.id)
+   .maybeSingle();
 
-if(adminError || !admin){
-window.location.replace("admin-dashboard.html");
-return;
-}
-}catch(error){
-console.error("Admin verification failed:",error);
-window.location.replace("admin-dashboard.html");
-}
+  if(adminError||!admin){
+   window.location.replace("admin-dashboard.html");
+   return;
+  }
+
+  currentAdmin=user;
+  document.getElementById("trackingApp").hidden=false;
+  document.getElementById("loading").textContent="Administrator verified. Connecting to database...";
+
+  await loadAllData();
+
+ }catch(error){
+  console.error("Admin verification failed:",error);
+  window.location.replace("admin-dashboard.html");
+ }
 }
 
 verifyAdmin();
 </script>
-
 </body>
 </html>
