@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BZlikely - Manual Commission Entry</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;padding:18px}
+.container{max-width:850px;margin:25px auto}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 14px #0000000d;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 18px}
+.sub{color:#64748b;font-size:14px;line-height:1.5}
+label{display:block;font-weight:600;font-size:14px;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:white}
+textarea{min-height:90px;resize:vertical}
+button,.linkbtn{border:0;border-radius:8px;padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:#2563eb;color:white;width:100%;margin-top:20px}
+.secondary{background:#e2e8f0;color:#172033}
+button:disabled{opacity:.55;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.notice{padding:13px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.5;margin-top:15px}
+.success{background:#dcfce7;color:#166534;padding:12px;border-radius:8px;margin-top:14px}
+.error{background:#fee2e2;color:#991b1b;padding:12px;border-radius:8px;margin-top:14px}
+.hidden{display:none!important}
+.status{background:#f1f5f9;padding:12px;border-radius:8px;font-size:14px}
+.toplinks{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}body{padding:10px}.card{padding:16px}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="toplinks">
+<a class="linkbtn secondary" href="admin-dashboard.html">← Admin Dashboard</a>
+<a class="linkbtn secondary" href="admin-commissions.html">Commission Records</a>
+</div>
+
+<div class="card">
+<h1>Manual Commission Entry</h1>
+<p class="sub">Manually add a publisher's sale and commission record.</p>
+<div id="pageMessage"></div>
+</div>
+
+<div id="loginCard" class="card hidden">
+<h2>Admin Login Required</h2>
+<p class="sub">Please log in through the Admin Dashboard first.</p>
+<a class="linkbtn secondary" href="admin-dashboard.html">Open Admin Dashboard</a>
+</div>
+
+<div id="mainCard" class="card hidden">
+<h2>New Commission Record</h2>
+
+<form id="commissionForm">
+
+<label for="publisher">Select Publisher *</label>
+<select id="publisher" required>
+<option value="">Loading publishers...</option>
+</select>
+
+<label for="publisherLink">Product / Tracking Link (Optional)</label>
+<select id="publisherLink">
+<option value="">No specific link selected</option>
+</select>
+
+<div class="grid">
+<div>
+<label for="conversionReference">Conversion Reference</label>
+<input id="conversionReference" maxlength="150" placeholder="Example: CONV-1001">
+</div>
+<div>
+<label for="orderReference">Order Reference</label>
+<input id="orderReference" maxlength="150" placeholder="Example: ORDER-1001">
+</div>
+</div>
+
+<label for="orderDate">Order Date</label>
+<input id="orderDate" type="datetime-local">
+
+<div class="grid">
+<div>
+<label for="saleAmount">Sale Amount</label>
+<input id="saleAmount" type="number" min="0" step="0.01" placeholder="Example: 100.00">
+</div>
+<div>
+<label for="commissionAmount">Commission Amount *</label>
+<input id="commissionAmount" type="number" min="0.01" step="0.01" required placeholder="Example: 10.00">
+</div>
+</div>
+
+<label for="currency">Currency *</label>
+<select id="currency" required>
+<option value="USD">USD - US Dollar</option>
+<option value="PKR">PKR - Pakistani Rupee</option>
+<option value="EUR">EUR - Euro</option>
+<option value="GBP">GBP - British Pound</option>
+</select>
+
+<label>Commission Status</label>
+<div class="status">Pending</div>
+
+<label>Verification Status</label>
+<div class="status">Unverified</div>
+
+<label for="adminNotes">Admin Notes</label>
+<textarea id="adminNotes" maxlength="2000" placeholder="Add source details, evidence reference or internal notes. Do not enter passwords or private payment credentials."></textarea>
+
+<div class="notice">
+<strong>Important:</strong> Every new manual record is saved as Pending and Unverified. This page does not mark commissions as confirmed and does not send publisher payments.
+</div>
+
+<button type="submit" class="primary" id="saveButton">Save Commission Record</button>
+</form>
+
+<div id="formMessage"></div>
+</div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginCard = document.getElementById("loginCard");
+const mainCard = document.getElementById("mainCard");
+const pageMessage = document.getElementById("pageMessage");
+const formMessage = document.getElementById("formMessage");
+const publisherSelect = document.getElementById("publisher");
+const linkSelect = document.getElementById("publisherLink");
+const saveButton = document.getElementById("saveButton");
+
+let currentAdmin = null;
+
+function showPageError(message){
+ pageMessage.innerHTML = "";
+ const box = document.createElement("div");
+ box.className = "error";
+ box.textContent = message;
+ pageMessage.appendChild(box);
+}
+
+function showFormMessage(message,type){
+ formMessage.innerHTML = "";
+ const box = document.createElement("div");
+ box.className = type;
+ box.textContent = message;
+ formMessage.appendChild(box);
+}
+
+async function checkAdmin(){
+ try{
+  const {data:{user},error:authError} = await db.auth.getUser();
+
+  if(authError || !user){
+   loginCard.classList.remove("hidden");
+   return;
+  }
+
+  const {data:admin,error:adminError} = await db
+   .from("admins")
+   .select("user_id")
+   .eq("user_id",user.id)
+   .maybeSingle();
+
+  if(adminError || !admin){
+   showPageError("Access denied. This account is not registered as an administrator.");
+   return;
+  }
+
+  currentAdmin = user;
+  mainCard.classList.remove("hidden");
+  await loadPublishers();
+
+ }catch(error){
+  showPageError("Could not verify administrator access: " + error.message);
+ }
+}
+
+async function loadPublishers(){
+ publisherSelect.innerHTML = '<option value="">Loading...</option>';
+
+ const {data,error} = await db
+  .from("publishers")
+  .select("id,full_name,email,status,is_active")
+  .eq("status","approved")
+  .eq("is_active",true)
+  .order("full_name",{ascending:true});
+
+ if(error){
+  publisherSelect.innerHTML = '<option value="">Could not load publishers</option>';
+  showFormMessage("Publisher list error: " + error.message,"error");
+  return;
+ }
+
+ publisherSelect.innerHTML = '<option value="">Select a publisher</option>';
+
+ (data || []).forEach(p=>{
+  const option = document.createElement("option");
+  option.value = p.id;
+  option.textContent = (p.full_name || "Unnamed Publisher") + " — " + (p.email || p.id);
+  publisherSelect.appendChild(option);
+ });
+
+ if(!data || data.length === 0){
+  publisherSelect.innerHTML = '<option value="">No approved active publishers found</option>';
+ }
+}
+
+async function loadPublisherLinks(publisherId){
+ linkSelect.innerHTML = '<option value="">No specific link selected</option>';
+
+ if(!publisherId) return;
+
+ const {data,error} = await db
+  .from("publisher_links")
+  .select("id,title,tracking_code")
+  .eq("publisher_id",publisherId)
+  .order("created_at",{ascending:false})
+  .limit(200);
+
+ if(error){
+  showFormMessage("Could not load publisher links: " + error.message,"error");
+  return;
+ }
+
+ (data || []).forEach(link=>{
+  const option = document.createElement("option");
+  option.value = link.id;
+  option.textContent = (link.title || "Untitled Link") + " — " + (link.tracking_code || "No tracking code");
+  linkSelect.appendChild(option);
+ });
+}
+
+publisherSelect.addEventListener("change",async ()=>{
+ formMessage.innerHTML = "";
+ await loadPublisherLinks(publisherSelect.value);
+});
+
+document.getElementById("commissionForm").addEventListener("submit",async (event)=>{
+ event.preventDefault();
+ formMessage.innerHTML = "";
+
+ if(!currentAdmin){
+  showFormMessage("Administrator session not found. Please log in again.","error");
+  return;
+ }
+
+ const publisherId = publisherSelect.value;
+ const commissionAmount = Number(document.getElementById("commissionAmount").value);
+ const saleInput = document.getElementById("saleAmount").value.trim();
+ const saleAmount = saleInput === "" ? null : Number(saleInput);
+ const orderDateInput = document.getElementById("orderDate").value;
+
+ if(!publisherId){
+  showFormMessage("Please select a publisher.","error");
+  return;
+ }
+
+ if(!Number.isFinite(commissionAmount) || commissionAmount <= 0){
+  showFormMessage("Enter a valid commission amount greater than zero.","error");
+  return;
+ }
+
+ if(saleAmount !== null && (!Number.isFinite(saleAmount) || saleAmount < 0)){
+  showFormMessage("Enter a valid sale amount or leave it empty.","error");
+  return;
+ }
+
+ saveButton.disabled = true;
+ saveButton.textContent = "Saving...";
+
+ try{
+  const record = {
+   publisher_id: publisherId,
+   publisher_link_id: linkSelect.value || null,
+   conversion_reference: document.getElementById("conversionReference").value.trim() || null,
+   order_reference: document.getElementById("orderReference").value.trim() || null,
+   order_date: orderDateInput ? new Date(orderDateInput).toISOString() : null,
+   sale_amount: saleAmount,
+   commission_amount: commissionAmount,
+   currency: document.getElementById("currency").value,
+   commission_status: "pending",
+   verification_status: "unverified",
+   source_type: "manual",
+   admin_notes: document.getElementById("adminNotes").value.trim() || null,
+   created_by: currentAdmin.id,
+   updated_by: currentAdmin.id
+  };
+
+  const {error} = await db
+   .from("commission_records")
+   .insert(record);
+
+  if(error) throw error;
+
+  showFormMessage("Commission record saved successfully as Pending and Unverified.","success");
+  document.getElementById("commissionForm").reset();
+  linkSelect.innerHTML = '<option value="">No specific link selected</option>';
+  await loadPublishers();
+
+ }catch(error){
+  showFormMessage("Could not save commission record: " + error.message,"error");
+ }finally{
+  saveButton.disabled = false;
+  saveButton.textContent = "Save Commission Record";
+ }
+});
+
+checkAdmin();
+</script>
+</body>
+</html>
