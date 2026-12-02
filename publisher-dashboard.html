@@ -9,7 +9,7 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;visibility:hidden}
+body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;visibility:hidden;padding-bottom:85px}
 header{background:#142b52;color:white;padding:22px}
 header h2{margin:0 0 8px}
 header p{margin:0;color:#d5e0f2}
@@ -61,12 +61,45 @@ canvas{width:100%;height:210px;display:block}
 #warningCount{color:#1769df;font-size:14px;font-weight:bold}
 #accessError{display:none;max-width:600px;margin:30px auto;padding:22px;background:white;border-radius:14px;color:#a00000;line-height:1.6;overflow-wrap:anywhere}
 .empty-state{padding:20px;text-align:center;color:#687386;font-size:13px}
+
+/* Bottom Navigation */
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ display:none;
+ grid-template-columns:repeat(5,1fr);
+ background:white;
+ border-top:1px solid #dfe5ef;
+ box-shadow:0 -3px 12px #0000000b;
+ padding:7px 3px calc(7px + env(safe-area-inset-bottom));
+ z-index:999;
+}
+.nav-item{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ text-decoration:none;
+ color:#687386;
+ font-size:11px;
+ font-weight:600;
+ padding:5px 1px;
+ min-width:0;
+}
+.nav-icon{font-size:21px;line-height:1.2}
+.nav-item.active{color:#1769df}
+.nav-item.active .nav-icon{transform:translateY(-1px)}
 @media(max-width:380px){
  main{padding:12px}
  .card{padding:14px}
  .tab{font-size:11px;padding:9px 2px}
  .tab-icon{font-size:11px;margin-right:1px}
  .tab-value{font-size:12px}
+ .nav-item{font-size:10px}
+ .nav-icon{font-size:19px}
 }
 </style>
 </head>
@@ -182,6 +215,36 @@ canvas{width:100%;height:210px;display:block}
 
 </main>
 
+<!-- Publisher Bottom Navigation -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Publisher navigation">
+
+ <a class="nav-item" href="publisher-home.html">
+  <span class="nav-icon">🔗</span>
+  <span>Links</span>
+ </a>
+
+ <a class="nav-item active" href="publisher-dashboard.html" aria-current="page">
+  <span class="nav-icon">📊</span>
+  <span>Dashboard</span>
+ </a>
+
+ <a class="nav-item" href="publisher-payments.html">
+  <span class="nav-icon">💳</span>
+  <span>Payments</span>
+ </a>
+
+ <a class="nav-item" href="publisher-home.html">
+  <span class="nav-icon">🔔</span>
+  <span>Notifications</span>
+ </a>
+
+ <a class="nav-item" href="publisher-profile.html">
+  <span class="nav-icon">👤</span>
+  <span>Profile</span>
+ </a>
+
+</nav>
+
 <script>
 const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
@@ -199,6 +262,7 @@ let rangeEnd = "";
 
 function showRestricted(message){
  document.getElementById("dashboardContent").style.display="none";
+ document.getElementById("bottomNav").style.display="none";
  document.getElementById("accessMessage").textContent=message;
  document.getElementById("accessError").style.display="block";
  document.getElementById("welcome").textContent="Account access restricted";
@@ -1013,6 +1077,9 @@ async function start(){
    loadDashboardData(user.id),
    loadWarnings(user.id)
   ]);
+
+  /* Show navigation only after publisher access is verified */
+  document.getElementById("bottomNav").style.display="grid";
 
   document.body.style.visibility="visible";
 
