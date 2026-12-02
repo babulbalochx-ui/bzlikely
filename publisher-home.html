@@ -30,17 +30,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .copy{background:#16834a;margin-top:8px}
 #message{font-size:14px;margin:12px 0;color:#1769df;line-height:1.5}
 #accountError{color:#a00000;white-space:pre-wrap;overflow-wrap:anywhere}
-.stat{font-size:32px;font-weight:bold;color:#1769df;margin:12px 0}
-.product-clicks{background:#eef4ff;padding:10px;border-radius:8px;margin-top:12px;font-weight:bold;color:#1769df;font-size:14px}
-.history-item strong{display:block;margin-bottom:7px}
-.history-item p{margin:5px 0;font-size:13px;color:#687386}
-.report-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.report-buttons button{flex:1;min-width:90px;background:#e9eef7;color:#263b5b}
-.report-buttons button.active{background:#1769df;color:white}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #00000012;z-index:10}
-nav button{background:white;color:#536078;padding:8px 2px;font-size:11px;flex:1;position:relative}
-nav button.active{color:#1769df;font-weight:bold}
-nav span{display:block;font-size:20px;margin-bottom:3px}
 .nav-badge{
  position:absolute;top:0;right:12%;
  min-width:17px;height:17px;padding:0 4px;
@@ -116,6 +105,11 @@ footer{text-align:center;color:#98a2b3;font-size:12px;padding:20px}
 .document-success{color:#16834a;font-size:13px;line-height:1.5;margin-top:9px}
 .document-empty{font-size:13px;color:#687386;margin-top:12px}
 
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #00000012;z-index:10}
+nav button{background:white;color:#536078;padding:8px 2px;font-size:11px;flex:1;position:relative}
+nav button.active{color:#1769df;font-weight:bold}
+nav span{display:block;font-size:20px;margin-bottom:3px}
+
 @media(max-width:380px){
  nav button{font-size:10px}
  nav span{font-size:18px}
@@ -158,28 +152,6 @@ footer{text-align:center;color:#98a2b3;font-size:12px;padding:20px}
   <h3>My Affiliate Links</h3>
   <p class="small">Each saved product has its own tracking link and click count.</p>
   <div id="linkList">Loading links...</div>
- </div>
-</section>
-
-<section id="dashboard" class="section">
- <div class="card">
-  <h3>Publisher Dashboard</h3>
-  <p>Welcome to your BZlikely publisher account.</p>
-  <p class="small">Select report period</p>
-  <div class="report-buttons">
-   <button class="active" onclick="changePeriod('today',this)">Today</button>
-   <button onclick="changePeriod('7days',this)">Last 7 Days</button>
-   <button onclick="changePeriod('30days',this)">Last 30 Days</button>
-  </div>
-  <p class="small" id="periodLabel">Today's tracked clicks</p>
-  <div class="stat" id="clickCount">Loading...</div>
-  <p class="small">Clicks recorded through your BZlikely tracking links. Sales and earnings tracking are not yet connected.</p>
-  <button onclick="refreshDashboard()">Refresh Report</button>
- </div>
- <div class="card">
-  <h3>Click History</h3>
-  <p class="small">Recent clicks for the selected period, with date and time.</p>
-  <div id="clickHistory">Loading history...</div>
  </div>
 </section>
 
@@ -239,16 +211,20 @@ footer{text-align:center;color:#98a2b3;font-size:12px;padding:20px}
  <button class="active" onclick="showTab('links',this)">
   <span>🔗</span>Links
  </button>
- <button onclick="showTab('dashboard',this)">
+
+ <button onclick="openPublisherDashboard()">
   <span>📊</span>Dashboard
  </button>
+
  <button onclick="showTab('payments',this)">
   <span>💳</span>Payments
  </button>
+
  <button onclick="showTab('notifications',this)">
   <span>🔔</span>Notifications
   <b id="notificationBadge" class="nav-badge">0</b>
  </button>
+
  <button onclick="showTab('profile',this)">
   <span>👤</span>Profile
  </button>
@@ -260,7 +236,9 @@ const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const TRACKING_BASE_URL = "https://bzlikely.pages.dev/go.html";
+/* New public tracking Edge Function */
+const TRACKING_BASE_URL =
+ "https://acnpjyluvhvckrncqkyz.supabase.co/functions/v1/track-click-v2";
 
 /* Private document storage bucket */
 const DOCUMENT_BUCKET = "publisher-documents";
@@ -272,7 +250,6 @@ const ALLOWED_DOCUMENT_TYPES = [
 ];
 
 let currentUser = null;
-let selectedPeriod = "today";
 let accountVerified = false;
 let latestGeneratedUrl = "";
 
@@ -285,10 +262,15 @@ function showTab(id,btn){
  btn.classList.add("active");
 
  if(id==="links")loadLinks();
- if(id==="dashboard")refreshDashboard();
  if(id==="notifications")loadNotifications();
 
  window.scrollTo(0,0);
+}
+
+/* Open the separate publisher dashboard after account verification */
+function openPublisherDashboard(){
+ if(!accountVerified||!currentUser)return;
+ location.href="publisher-dashboard.html";
 }
 
 function showMessage(text){
@@ -392,9 +374,12 @@ async function start(){
  }
 }
 
-function makeTrackingUrl(linkId){
+/* Build tracking URL using the database tracking_code */
+function makeTrackingUrl(trackingCode){
+ if(!trackingCode)return "";
+
  const url=new URL(TRACKING_BASE_URL);
- url.searchParams.set("id",linkId);
+ url.searchParams.set("code",trackingCode);
  return url.href;
 }
 
@@ -499,14 +484,27 @@ async function addLink(){
    .insert({
     publisher_id:currentUser.id,
     title:title,
+
+    /* Original product URL is saved for Dashboard Product Cards */
+    original_product_url:url,
+
+    /* Current workflow uses the submitted URL as destination */
     affiliate_url:url
    })
-   .select("id")
+   .select("id,tracking_code")
    .single();
 
   if(error)throw error;
 
-  latestGeneratedUrl=makeTrackingUrl(data.id);
+  if(!data.tracking_code){
+   throw new Error("Tracking code was not returned by the database. Please contact BZlikely administration.");
+  }
+
+  latestGeneratedUrl=makeTrackingUrl(data.tracking_code);
+
+  if(!latestGeneratedUrl){
+   throw new Error("Could not create the tracking URL.");
+  }
 
   document.getElementById("generatedUrl").textContent=latestGeneratedUrl;
   resultBox.style.display="block";
@@ -532,7 +530,7 @@ async function loadLinks(){
  list.textContent="Loading links...";
 
  const {data,error}=await db.from("publisher_links")
-  .select("id,title,affiliate_url,created_at")
+  .select("id,title,original_product_url,affiliate_url,tracking_code,link_status,created_at")
   .eq("publisher_id",currentUser.id)
   .order("created_at",{ascending:false});
 
@@ -553,30 +551,50 @@ async function loadLinks(){
   box.className="link-item";
 
   const heading=document.createElement("strong");
-  heading.textContent=item.title;
+  heading.textContent=item.title||"Affiliate Product";
 
   const originalLabel=document.createElement("p");
   originalLabel.className="small";
-  originalLabel.textContent="Original affiliate URL:";
+  originalLabel.textContent="Original Product URL:";
 
-  const anchor=document.createElement("a");
-  anchor.href=item.affiliate_url;
-  anchor.target="_blank";
-  anchor.rel="noopener noreferrer";
-  anchor.textContent=item.affiliate_url;
+  const originalUrl=document.createElement("a");
+  originalUrl.href=item.original_product_url||item.affiliate_url||"#";
+  originalUrl.target="_blank";
+  originalUrl.rel="noopener noreferrer";
+  originalUrl.textContent=item.original_product_url||"Not available";
+
+  const destinationLabel=document.createElement("p");
+  destinationLabel.className="small";
+  destinationLabel.textContent="Affiliate Destination URL:";
+
+  const destinationUrl=document.createElement("a");
+  destinationUrl.href=item.affiliate_url||"#";
+  destinationUrl.target="_blank";
+  destinationUrl.rel="noopener noreferrer";
+  destinationUrl.textContent=item.affiliate_url||"Not available";
 
   const trackingLabel=document.createElement("p");
   trackingLabel.className="small";
-  trackingLabel.textContent="Your BZlikely tracking URL:";
+  trackingLabel.textContent="Your BZlikely Tracking URL:";
 
-  const trackingUrl=makeTrackingUrl(item.id);
+  const trackingUrl=makeTrackingUrl(item.tracking_code);
+
   const trackingText=document.createElement("div");
   trackingText.className="tracking-url";
-  trackingText.textContent=trackingUrl;
+  trackingText.textContent=trackingUrl||"Tracking code unavailable";
+
+  const trackingId=document.createElement("p");
+  trackingId.className="small";
+  trackingId.textContent="Tracking ID: "+(item.tracking_code||"Not available");
+
+  const status=document.createElement("p");
+  status.className="small";
+  status.textContent="Status: "+String(item.link_status||"unknown").toUpperCase();
 
   const copy=document.createElement("button");
   copy.className="copy";
   copy.textContent="Copy Tracking Link";
+  copy.disabled=!trackingUrl;
   copy.onclick=()=>copyTrackingLink(trackingUrl,copy);
 
   const countBox=document.createElement("div");
@@ -596,8 +614,21 @@ async function loadLinks(){
   del.textContent="Delete";
   del.onclick=()=>deleteLink(item.id);
 
-  box.append(heading,originalLabel,anchor,trackingLabel,
-   trackingText,copy,countBox,document.createElement("br"),del);
+  box.append(
+   heading,
+   originalLabel,
+   originalUrl,
+   destinationLabel,
+   destinationUrl,
+   trackingLabel,
+   trackingText,
+   trackingId,
+   status,
+   copy,
+   countBox,
+   document.createElement("br"),
+   del
+  );
 
   list.appendChild(box);
  }
@@ -611,114 +642,6 @@ async function getProductClicks(linkId){
   .eq("publisher_link_id",linkId);
 
  return {count,countError:error};
-}
-
-function getPeriodStart(){
- const now=new Date();
- const start=new Date(now);
-
- if(selectedPeriod==="today"){
-  start.setHours(0,0,0,0);
- }else if(selectedPeriod==="7days"){
-  start.setDate(start.getDate()-6);
-  start.setHours(0,0,0,0);
- }else{
-  start.setDate(start.getDate()-29);
-  start.setHours(0,0,0,0);
- }
-
- return start;
-}
-
-function changePeriod(period,button){
- if(!accountVerified)return;
-
- selectedPeriod=period;
- document.querySelectorAll(".report-buttons button")
-  .forEach(b=>b.classList.remove("active"));
-
- button.classList.add("active");
-
- const labels={
-  today:"Today's tracked clicks",
-  "7days":"Tracked clicks in the last 7 days",
-  "30days":"Tracked clicks in the last 30 days"
- };
-
- document.getElementById("periodLabel").textContent=labels[period];
- refreshDashboard();
-}
-
-async function loadClickStats(){
- if(!accountVerified||!currentUser)return;
-
- const countElement=document.getElementById("clickCount");
- countElement.textContent="Loading...";
- const start=getPeriodStart().toISOString();
-
- const {count,error}=await db
-  .from("publisher_clicks")
-  .select("id",{count:"exact",head:true})
-  .eq("publisher_id",currentUser.id)
-  .gte("clicked_at",start);
-
- if(error){
-  countElement.textContent="Unavailable";
-  console.error("Click statistics error:",error.message);
-  return;
- }
-
- countElement.textContent=count||0;
-}
-
-async function loadClickHistory(){
- if(!accountVerified||!currentUser)return;
-
- const history=document.getElementById("clickHistory");
- history.textContent="Loading history...";
- const start=getPeriodStart().toISOString();
-
- const {data,error}=await db
-  .from("publisher_clicks")
-  .select("id,clicked_at,publisher_links(title)")
-  .eq("publisher_id",currentUser.id)
-  .gte("clicked_at",start)
-  .order("clicked_at",{ascending:false})
-  .limit(100);
-
- if(error){
-  history.textContent="Could not load click history: "+error.message;
-  return;
- }
-
- if(!data||data.length===0){
-  history.textContent="No clicks recorded in this period.";
-  return;
- }
-
- history.replaceChildren();
-
- data.forEach(click=>{
-  const item=document.createElement("div");
-  item.className="history-item";
-
-  const title=document.createElement("strong");
-  title.textContent=click.publisher_links?.title||"Product link";
-
-  const date=document.createElement("p");
-  date.textContent="Date & time: "+new Date(click.clicked_at).toLocaleString();
-
-  const status=document.createElement("p");
-  status.textContent="Tracked click";
-
-  item.append(title,date,status);
-  history.appendChild(item);
- });
-}
-
-async function refreshDashboard(){
- if(!accountVerified)return;
- await Promise.all([loadClickStats(),loadClickHistory()]);
 }
 
 async function deleteLink(id){
@@ -1061,7 +984,6 @@ async function uploadPublisherDocument(requestId,fileInput,button,resultBox){
  let uploadedPath=null;
 
  try{
-  /* Upload file to private bucket */
   const {data:storageData,error:storageError}=await db.storage
    .from(DOCUMENT_BUCKET)
    .upload(storagePath,file,{
@@ -1074,7 +996,6 @@ async function uploadPublisherDocument(requestId,fileInput,button,resultBox){
 
   uploadedPath=storageData.path;
 
-  /* Save document record. Database trigger updates request status. */
   const {data:documentData,error:insertError}=await db
    .from("publisher_documents")
    .insert({
@@ -1117,11 +1038,6 @@ async function uploadPublisherDocument(requestId,fileInput,button,resultBox){
   button.disabled=false;
   button.textContent="Try Upload Again";
 
-  /*
-   If storage upload succeeded but database insert failed,
-   the private storage file may remain without a database record.
-   Do not silently claim the upload was completed.
-  */
   if(uploadedPath){
    console.error("Unregistered private storage file:",uploadedPath);
   }
