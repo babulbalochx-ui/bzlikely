@@ -6,36 +6,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BZlikely Publisher Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;visibility:hidden}
 header{background:#142b52;color:white;padding:22px}
 header h2{margin:0 0 8px}
 header p{margin:0;color:#d5e0f2}
-main{padding:20px;max-width:650px;margin:auto}
-.card{background:white;padding:20px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 10px #0000000b}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.stat{background:white;padding:18px 12px;border-radius:13px;box-shadow:0 2px 10px #0000000b}
-.stat p{margin:0 0 12px;color:#687386;font-size:14px}
-.stat h2{margin:0;color:#1769df;font-size:27px}
-.link-stat{display:block;text-decoration:none;color:inherit;border:2px solid transparent}
-.link-stat:active{border-color:#1769df}
+main{padding:18px;max-width:720px;margin:auto}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 10px #0000000b}
 .small{font-size:13px;color:#687386}
-button{border:0;background:#1769df;color:white;padding:13px 17px;border-radius:9px;font-size:15px;cursor:pointer;margin:5px 5px 5px 0}
+button{border:0;background:#1769df;color:white;padding:12px 15px;border-radius:9px;font-size:14px;cursor:pointer;margin:4px 4px 4px 0}
 button:disabled{opacity:.6}
 .secondary{background:#142b52}
-#error{color:#c62828;font-size:14px;overflow-wrap:anywhere}
-#accessError{display:none;max-width:600px;margin:30px auto;padding:22px;background:white;border-radius:14px;color:#a00000;line-height:1.6;overflow-wrap:anywhere}
+.outline{background:white;color:#1769df;border:1px solid #1769df}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:white;padding:16px 13px;border-radius:13px;box-shadow:0 2px 10px #0000000b;min-width:0}
+.stat p{margin:0 0 10px;color:#687386;font-size:13px}
+.stat h2{margin:0;color:#1769df;font-size:25px;overflow-wrap:anywhere}
+.stat .small{margin-top:8px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.date-button{background:#eef4ff;color:#1769df;font-size:20px;padding:9px 12px;margin:0}
+.date-panel{display:none;background:#f6f8fc;padding:14px;border-radius:11px;margin-top:13px}
+.date-panel.show{display:block}
+.date-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.date-presets button{font-size:12px;padding:9px 10px;margin:0}
+.date-inputs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.date-inputs label{font-size:12px;color:#687386}
+.date-inputs input{width:100%;padding:10px;border:1px solid #d7deea;border-radius:8px;margin-top:5px;background:white}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+.tab{background:#edf1f7;color:#43516a;margin:0;padding:12px 5px;font-weight:bold}
+.tab.active{background:#1769df;color:white}
+.chart-box{background:#f8faff;border:1px solid #e7edf6;border-radius:12px;padding:12px;overflow:hidden}
+.chart-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+canvas{width:100%;height:210px;display:block}
+.chart-empty{text-align:center;color:#687386;padding:35px 10px;display:none}
+.product-card{border:1px solid #e1e7f0;border-radius:12px;padding:15px;margin-top:12px;background:white}
+.product-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.product-name{font-weight:bold;overflow-wrap:anywhere}
+.status{font-size:11px;font-weight:bold;padding:5px 8px;border-radius:20px;background:#e4f5e9;color:#21733a;white-space:nowrap}
+.status.inactive{background:#fff0cf;color:#8a5700}
+.product-details{display:none;border-top:1px solid #e8edf4;margin-top:12px;padding-top:12px}
+.product-details.show{display:block}
+.detail-line{font-size:13px;line-height:1.6;overflow-wrap:anywhere;margin:8px 0}
+.detail-line a{color:#1769df;overflow-wrap:anywhere}
+.copy-button{font-size:12px;padding:8px 10px}
 .warning-item{border:1px solid #e0e6ef;border-radius:10px;padding:15px;margin-top:12px;background:white}
 .warning-item.unread{border-left:4px solid #e49a16;background:#fffaf0}
 .warning-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:12px 0}
 .warning-status{display:inline-block;font-size:11px;font-weight:bold;padding:5px 9px;border-radius:20px;background:#fff0cf;color:#8a5700}
 .warning-status.read{background:#e4f5e9;color:#21733a}
 .warning-date{color:#687386;font-size:12px}
-.warning-error{color:#c62828;font-size:13px;overflow-wrap:anywhere}
+.warning-error,#error{color:#c62828;font-size:13px;overflow-wrap:anywhere}
 #warningCount{color:#1769df;font-size:14px;font-weight:bold}
+#accessError{display:none;max-width:600px;margin:30px auto;padding:22px;background:white;border-radius:14px;color:#a00000;line-height:1.6;overflow-wrap:anywhere}
+.empty-state{padding:20px;text-align:center;color:#687386;font-size:13px}
+@media(max-width:380px){
+ main{padding:12px}
+ .stat h2{font-size:21px}
+ .card{padding:14px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -54,34 +87,101 @@ button:disabled{opacity:.6}
 <main id="dashboardContent">
 
  <div class="card">
-  <h3>Account Overview</h3>
-  <p class="small">Your publisher activity at a glance.</p>
+  <div class="section-title">
+   <div>
+    <h3 style="margin:0 0 7px">Dashboard Overview</h3>
+    <p class="small" style="margin:0">Your publisher performance.</p>
+   </div>
+   <button class="date-button" onclick="toggleDatePanel()" aria-label="Choose date range">▦</button>
+  </div>
+
+  <div id="datePanel" class="date-panel">
+   <strong>Choose Date Range</strong>
+   <div class="date-presets">
+    <button class="secondary" onclick="setPreset('thisMonth')">This Month</button>
+    <button class="secondary" onclick="setPreset('lastMonth')">Last Month</button>
+    <button class="secondary" onclick="setPreset('thisYear')">This Year</button>
+    <button class="secondary" onclick="setPreset('allTime')">All Time</button>
+   </div>
+
+   <div class="date-inputs">
+    <label>Start Date
+     <input type="date" id="startDate">
+    </label>
+    <label>End Date
+     <input type="date" id="endDate">
+    </label>
+   </div>
+   <button style="margin-top:12px" onclick="applyCustomDates()">Apply Dates</button>
+   <p class="small" id="dateError"></p>
+  </div>
+
+  <p class="small" id="selectedPeriod" style="margin:13px 0 0">Loading date range...</p>
  </div>
 
  <div class="stats">
-  <a class="stat link-stat" href="publisher-links.html">
+  <div class="stat">
    <p>Total Links</p>
    <h2 id="totalLinks">...</h2>
-   <p class="small">Tap to view your links →</p>
-  </a>
+   <a class="small" href="publisher-links.html">View your links →</a>
+  </div>
 
   <div class="stat">
    <p>Total Clicks</p>
-   <h2>Unavailable</h2>
+   <h2 id="totalClicks">...</h2>
+   <p class="small">Selected period</p>
   </div>
 
   <div class="stat">
-   <p>Total Sales</p>
-   <h2>Not connected</h2>
+   <p>Recorded Sales</p>
+   <h2 id="totalSales">...</h2>
+   <p class="small">Commission records</p>
   </div>
 
   <div class="stat">
-   <p>Total Earnings</p>
-   <h2>Not connected</h2>
+   <p>Confirmed Earnings</p>
+   <h2 id="totalEarnings">...</h2>
+   <p class="small">Verified and approved</p>
   </div>
  </div>
 
  <div class="card" style="margin-top:16px">
+  <h3 style="margin-top:0">Performance</h3>
+
+  <div class="tabs">
+   <button class="tab active" id="salesTab" onclick="changeTab('sales')">Sales</button>
+   <button class="tab" id="commissionTab" onclick="changeTab('commission')">Commission</button>
+   <button class="tab" id="clicksTab" onclick="changeTab('clicks')">Clicks</button>
+  </div>
+
+  <div class="chart-box">
+   <div class="chart-meta">
+    <strong id="chartTitle">Sales Overview</strong>
+    <span class="small" id="chartSubtitle">Selected date range</span>
+   </div>
+   <canvas id="performanceChart"></canvas>
+   <div id="chartEmpty" class="chart-empty">No records available for this period.</div>
+   <p class="small" id="chartNote"></p>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3 style="margin-top:0">Your Products</h3>
+  <p class="small">Your generated links and product performance.</p>
+  <p class="small" id="productCount">Loading products...</p>
+  <div id="productsList"></div>
+  <p id="productError" class="warning-error"></p>
+ </div>
+
+ <div class="card">
+  <h3>Commission Summary</h3>
+  <p class="small">Pending and confirmed commission are shown separately.</p>
+  <p id="pendingEarnings">Pending commission: Loading...</p>
+  <p id="confirmedEarnings">Confirmed commission: Loading...</p>
+  <p class="small" id="commissionNote"></p>
+ </div>
+
+ <div class="card">
   <h3>Official Warnings</h3>
   <p class="small">Important messages and warnings from BZlikely administration.</p>
   <p id="warningCount">Loading warnings...</p>
@@ -94,7 +194,6 @@ button:disabled{opacity:.6}
   <p id="name">Name: Loading...</p>
   <p id="email">Email: Loading...</p>
   <p id="error"></p>
-  <p class="small">Clicks, sales and earnings will be connected after tracking is implemented.</p>
   <button onclick="location.href='publisher-home.html'">Back to Publisher Home</button>
   <button class="secondary" onclick="logout()">Logout</button>
  </div>
@@ -105,7 +204,17 @@ button:disabled{opacity:.6}
 const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
 
+const TRACKING_URL = SUPABASE_URL + "/functions/v1/track-click-v2?code=";
+
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUserId = null;
+let allLinks = [];
+let allClicks = [];
+let allCommissions = [];
+let currentTab = "sales";
+let rangeStart = "";
+let rangeEnd = "";
 
 function showRestricted(message){
  document.getElementById("dashboardContent").style.display="none";
@@ -115,9 +224,125 @@ function showRestricted(message){
  document.body.style.visibility="visible";
 }
 
+function localDateString(value){
+ const d = new Date(value);
+ if(isNaN(d.getTime())) return "";
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function todayString(){
+ return localDateString(new Date());
+}
+
+function dateOnly(value){
+ if(!value) return "";
+ const s=String(value);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+ return localDateString(value);
+}
+
 function formatDate(value){
+ if(!value) return "Date unavailable";
  const date=new Date(value);
  return isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
+}
+
+function money(value,currency){
+ const amount=Number(value||0);
+ const code=(currency||"USD").toUpperCase();
+ try{
+  return new Intl.NumberFormat(undefined,{
+   style:"currency",
+   currency:code,
+   maximumFractionDigits:2
+  }).format(amount);
+ }catch(e){
+  return amount.toFixed(2)+" "+code;
+ }
+}
+
+function formatPeriod(){
+ if(!rangeStart && !rangeEnd) return "All available dates";
+ if(rangeStart===rangeEnd) return rangeStart;
+ return (rangeStart||"Beginning")+" to "+(rangeEnd||"Today");
+}
+
+function inSelectedRange(dateValue){
+ const day=dateOnly(dateValue);
+ if(!day) return false;
+ if(rangeStart && day<rangeStart) return false;
+ if(rangeEnd && day>rangeEnd) return false;
+ return true;
+}
+
+function toggleDatePanel(){
+ document.getElementById("datePanel").classList.toggle("show");
+}
+
+function setPreset(type){
+ const now=new Date();
+ const year=now.getFullYear();
+ const month=now.getMonth();
+
+ if(type==="thisMonth"){
+  rangeStart=year+"-"+String(month+1).padStart(2,"0")+"-01";
+  rangeEnd=todayString();
+ }else if(type==="lastMonth"){
+  const first=new Date(year,month-1,1);
+  const last=new Date(year,month,0);
+  rangeStart=localDateString(first);
+  rangeEnd=localDateString(last);
+ }else if(type==="thisYear"){
+  rangeStart=year+"-01-01";
+  rangeEnd=todayString();
+ }else{
+  rangeStart="";
+  rangeEnd="";
+ }
+
+ document.getElementById("startDate").value=rangeStart;
+ document.getElementById("endDate").value=rangeEnd;
+ document.getElementById("dateError").textContent="";
+ refreshDashboard();
+}
+
+function applyCustomDates(){
+ const start=document.getElementById("startDate").value;
+ const end=document.getElementById("endDate").value;
+ const error=document.getElementById("dateError");
+
+ if(start && end && start>end){
+  error.textContent="Start date cannot be after end date.";
+  return;
+ }
+
+ rangeStart=start;
+ rangeEnd=end;
+ error.textContent="";
+ refreshDashboard();
+ document.getElementById("datePanel").classList.remove("show");
+}
+
+async function fetchAllRows(queryFactory){
+ let rows=[];
+ let from=0;
+ const pageSize=1000;
+
+ while(true){
+  const result=await queryFactory().range(from,from+pageSize-1);
+
+  if(result.error){
+   return {data:null,error:result.error};
+  }
+
+  const batch=result.data||[];
+  rows=rows.concat(batch);
+
+  if(batch.length<pageSize) break;
+  from+=pageSize;
+ }
+
+ return {data:rows,error:null};
 }
 
 async function loadWarnings(userId){
@@ -212,6 +437,467 @@ async function loadWarnings(userId){
  });
 }
 
+function filteredClicks(){
+ return allClicks.filter(item=>inSelectedRange(item.clicked_at));
+}
+
+function filteredCommissions(){
+ return allCommissions.filter(item=>{
+  const date=item.order_date||item.created_at;
+  return inSelectedRange(date);
+ });
+}
+
+function isConfirmed(item){
+ const verification=String(item.verification_status||"").toLowerCase();
+ const status=String(item.commission_status||"").toLowerCase();
+
+ return verification==="verified" &&
+  ["approved","paid","completed","confirmed"].includes(status);
+}
+
+function isPending(item){
+ return !isConfirmed(item);
+}
+
+function getCurrencyGroups(records,confirmedOnly){
+ const groups={};
+
+ records.forEach(item=>{
+  if(confirmedOnly && !isConfirmed(item)) return;
+
+  const currency=(item.currency||"USD").toUpperCase();
+  if(!groups[currency]) groups[currency]=0;
+  groups[currency]+=Number(item.commission_amount||0);
+ });
+
+ return groups;
+}
+
+function formatCurrencyGroups(groups){
+ const keys=Object.keys(groups);
+ if(keys.length===0) return "0.00 USD";
+
+ return keys.map(currency=>money(groups[currency],currency)).join(" | ");
+}
+
+function getPrimaryCurrency(records){
+ const counts={};
+ records.forEach(item=>{
+  if(!isConfirmed(item)) return;
+  const currency=(item.currency||"USD").toUpperCase();
+  counts[currency]=(counts[currency]||0)+1;
+ });
+
+ const keys=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+ return keys[0]||"USD";
+}
+
+function refreshDashboard(){
+ const clicks=filteredClicks();
+ const commissions=filteredCommissions();
+
+ document.getElementById("selectedPeriod").textContent="Period: "+formatPeriod();
+
+ document.getElementById("totalLinks").textContent=allLinks.length;
+ document.getElementById("totalClicks").textContent=clicks.length;
+ document.getElementById("totalSales").textContent=commissions.length;
+
+ const confirmed=commissions.filter(isConfirmed);
+ const pending=commissions.filter(isPending);
+
+ document.getElementById("totalEarnings").textContent=
+  formatCurrencyGroups(getCurrencyGroups(commissions,true));
+
+ document.getElementById("pendingEarnings").textContent=
+  "Pending commission: "+formatCurrencyGroups(getCurrencyGroups(pending,false));
+
+ document.getElementById("confirmedEarnings").textContent=
+  "Confirmed commission: "+formatCurrencyGroups(getCurrencyGroups(confirmed,false));
+
+ document.getElementById("commissionNote").textContent=
+  "Confirmed earnings require both verified verification status and approved, paid, completed or confirmed commission status.";
+
+ renderChart();
+ renderProducts(clicks);
+}
+
+function changeTab(tab){
+ currentTab=tab;
+
+ ["sales","commission","clicks"].forEach(name=>{
+  document.getElementById(name+"Tab").classList.toggle("active",name===tab);
+ });
+
+ renderChart();
+}
+
+function chartData(){
+ const labels=[];
+ const values=[];
+ const start=rangeStart;
+ const end=rangeEnd||todayString();
+
+ let first;
+ let last;
+
+ if(start){
+  first=new Date(start+"T12:00:00");
+ }else{
+  first=new Date(end+"T12:00:00");
+  first.setDate(1);
+ }
+
+ last=new Date(end+"T12:00:00");
+
+ if(isNaN(first.getTime())||isNaN(last.getTime())||first>last){
+  return {labels:[],values:[]};
+ }
+
+ const dayCount=Math.floor((last-first)/86400000)+1;
+ const step=dayCount>90?Math.ceil(dayCount/30):1;
+
+ const buckets={};
+
+ for(let i=0;i<dayCount;i+=step){
+  const d=new Date(first);
+  d.setDate(d.getDate()+i);
+  const key=localDateString(d);
+  labels.push(key);
+  buckets[key]=0;
+ }
+
+ if(currentTab==="clicks"){
+  filteredClicks().forEach(item=>{
+   const key=dateOnly(item.clicked_at);
+   const bucket=nearestBucket(key,labels);
+   if(bucket!==null) buckets[bucket]++;
+  });
+ }else if(currentTab==="sales"){
+  filteredCommissions().forEach(item=>{
+   const key=dateOnly(item.order_date||item.created_at);
+   const bucket=nearestBucket(key,labels);
+   if(bucket!==null) buckets[bucket]++;
+  });
+ }else{
+  const currency=getPrimaryCurrency(filteredCommissions());
+  filteredCommissions().forEach(item=>{
+   if(!isConfirmed(item)) return;
+   if((item.currency||"USD").toUpperCase()!==currency) return;
+
+   const key=dateOnly(item.order_date||item.created_at);
+   const bucket=nearestBucket(key,labels);
+   if(bucket!==null) buckets[bucket]+=Number(item.commission_amount||0);
+  });
+ }
+
+ labels.forEach(key=>values.push(buckets[key]||0));
+
+ return {labels,values};
+}
+
+function nearestBucket(date,labels){
+ if(!date||labels.length===0) return null;
+
+ let chosen=null;
+ for(let i=0;i<labels.length;i++){
+  if(labels[i]<=date) chosen=labels[i];
+  else break;
+ }
+ return chosen;
+}
+
+function renderChart(){
+ const title=document.getElementById("chartTitle");
+ const subtitle=document.getElementById("chartSubtitle");
+ const note=document.getElementById("chartNote");
+ const canvas=document.getElementById("performanceChart");
+ const empty=document.getElementById("chartEmpty");
+
+ if(currentTab==="sales"){
+  title.textContent="Sales Overview";
+  subtitle.textContent="Recorded sales";
+  note.textContent="Sales count is based on commission records, including records still pending verification.";
+ }else if(currentTab==="commission"){
+  title.textContent="Commission Overview";
+  subtitle.textContent="Confirmed commission";
+  note.textContent="Only verified and approved commission is included in this graph. Currency: "+getPrimaryCurrency(filteredCommissions());
+ }else{
+  title.textContent="Clicks Overview";
+  subtitle.textContent="Recorded clicks";
+  note.textContent="Clicks recorded by BZlikely tracking links.";
+ }
+
+ const chart=chartData();
+ const hasData=chart.values.some(v=>v>0);
+
+ if(!hasData){
+  canvas.style.display="none";
+  empty.style.display="block";
+  return;
+ }
+
+ canvas.style.display="block";
+ empty.style.display="none";
+
+ drawChart(canvas,chart.labels,chart.values,currentTab==="commission");
+}
+
+function drawChart(canvas,labels,values,isMoney){
+ const rect=canvas.getBoundingClientRect();
+ const ratio=window.devicePixelRatio||1;
+ const width=Math.max(280,rect.width);
+ const height=210;
+
+ canvas.width=width*ratio;
+ canvas.height=height*ratio;
+
+ const ctx=canvas.getContext("2d");
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.clearRect(0,0,width,height);
+
+ const left=38,right=10,top=15,bottom=35;
+ const plotW=width-left-right;
+ const plotH=height-top-bottom;
+ const max=Math.max(...values,1);
+ const ceiling=max*1.15;
+
+ ctx.font="11px Arial";
+ ctx.strokeStyle="#e3e9f2";
+ ctx.fillStyle="#687386";
+ ctx.lineWidth=1;
+
+ for(let i=0;i<=4;i++){
+  const y=top+plotH-(plotH*i/4);
+  ctx.beginPath();
+  ctx.moveTo(left,y);
+  ctx.lineTo(width-right,y);
+  ctx.stroke();
+
+  const value=ceiling*i/4;
+  const label=isMoney?value.toFixed(1):Math.round(value);
+  ctx.fillText(String(label),3,y+4);
+ }
+
+ const points=[];
+ values.forEach((value,index)=>{
+  const x=labels.length===1?left+plotW/2:left+(plotW*index/(labels.length-1));
+  const y=top+plotH-(value/ceiling)*plotH;
+  points.push({x,y});
+ });
+
+ ctx.strokeStyle="#1769df";
+ ctx.lineWidth=2.5;
+ ctx.beginPath();
+
+ points.forEach((point,index)=>{
+  if(index===0) ctx.moveTo(point.x,point.y);
+  else ctx.lineTo(point.x,point.y);
+ });
+
+ ctx.stroke();
+
+ ctx.fillStyle="#1769df";
+ points.forEach(point=>{
+  ctx.beginPath();
+  ctx.arc(point.x,point.y,3.5,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ const labelIndexes=[0,Math.floor((labels.length-1)/2),labels.length-1];
+ const unique=[...new Set(labelIndexes)];
+
+ ctx.fillStyle="#687386";
+ ctx.font="10px Arial";
+ unique.forEach(index=>{
+  const d=labels[index]||"";
+  const short=d.slice(5);
+  const x=points[index].x;
+  ctx.textAlign=index===0?"left":index===labels.length-1?"right":"center";
+  ctx.fillText(short,x,height-10);
+ });
+ ctx.textAlign="left";
+}
+
+function renderProducts(periodClicks){
+ const list=document.getElementById("productsList");
+ const count=document.getElementById("productCount");
+ const error=document.getElementById("productError");
+
+ list.replaceChildren();
+ error.textContent="";
+ count.textContent=allLinks.length+" product link(s)";
+
+ if(allLinks.length===0){
+  const empty=document.createElement("div");
+  empty.className="empty-state";
+  empty.textContent="You have not generated any product links yet.";
+  list.appendChild(empty);
+  return;
+ }
+
+ const clickCounts={};
+ periodClicks.forEach(item=>{
+  clickCounts[item.publisher_link_id]=(clickCounts[item.publisher_link_id]||0)+1;
+ });
+
+ allLinks.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="product-card";
+
+  const top=document.createElement("div");
+  top.className="product-top";
+
+  const name=document.createElement("div");
+  name.className="product-name";
+  name.textContent=item.title||"Untitled Product";
+
+  const status=document.createElement("span");
+  const active=item.link_status==="active";
+  status.className="status"+(active?"":" inactive");
+  status.textContent=active?"ACTIVE":"INACTIVE";
+
+  top.append(name,status);
+
+  const date=document.createElement("p");
+  date.className="small";
+  date.textContent="Created: "+formatDate(item.created_at);
+
+  const clicks=document.createElement("p");
+  clicks.className="small";
+  clicks.textContent="Clicks in selected period: "+(clickCounts[item.id]||0);
+
+  const toggle=document.createElement("button");
+  toggle.className="outline";
+  toggle.textContent="View Product Details";
+
+  const details=document.createElement("div");
+  details.className="product-details";
+
+  const original=document.createElement("p");
+  original.className="detail-line";
+  original.textContent="Original Product URL: ";
+  addSafeLink(original,item.original_product_url);
+
+  const destination=document.createElement("p");
+  destination.className="detail-line";
+  destination.textContent="Affiliate Destination: ";
+  addSafeLink(destination,item.affiliate_url);
+
+  const tracking=document.createElement("p");
+  tracking.className="detail-line";
+  tracking.textContent="Tracking ID: "+(item.tracking_code||"Unavailable");
+
+  const trackingUrl=TRACKING_URL+encodeURIComponent(item.tracking_code||"");
+
+  const trackingLink=document.createElement("p");
+  trackingLink.className="detail-line";
+  trackingLink.textContent="BZlikely Tracking Link: ";
+
+  if(item.tracking_code){
+   addSafeLink(trackingLink,trackingUrl);
+   const copy=document.createElement("button");
+   copy.className="copy-button";
+   copy.textContent="Copy Tracking Link";
+   copy.onclick=()=>copyText(trackingUrl);
+   details.appendChild(copy);
+  }else{
+   trackingLink.append("Unavailable");
+  }
+
+  details.append(original,destination,tracking,trackingLink);
+
+  toggle.onclick=()=>{
+   details.classList.toggle("show");
+   toggle.textContent=details.classList.contains("show")?"Hide Product Details":"View Product Details";
+  };
+
+  card.append(top,date,clicks,toggle,details);
+  list.appendChild(card);
+ });
+}
+
+function addSafeLink(container,value){
+ if(!value){
+  container.append("Not available");
+  return;
+ }
+
+ try{
+  const url=new URL(value);
+  if(url.protocol!=="https:"&&url.protocol!=="http:"){
+   container.append("Invalid URL");
+   return;
+  }
+
+  const link=document.createElement("a");
+  link.href=url.toString();
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent=value;
+  container.appendChild(link);
+ }catch(e){
+  container.append("Invalid URL");
+ }
+}
+
+async function copyText(value){
+ try{
+  await navigator.clipboard.writeText(value);
+  alert("Tracking link copied.");
+ }catch(e){
+  window.prompt("Copy this tracking link:",value);
+ }
+}
+
+async function loadDashboardData(userId){
+ const linkResult=await fetchAllRows(()=>db
+  .from("publisher_links")
+  .select("id,title,original_product_url,affiliate_url,tracking_code,link_status,created_at")
+  .eq("publisher_id",userId)
+  .order("created_at",{ascending:false})
+ );
+
+ if(linkResult.error){
+  document.getElementById("totalLinks").textContent="Unavailable";
+  document.getElementById("productError").textContent="Could not load products: "+linkResult.error.message;
+ }else{
+  allLinks=linkResult.data||[];
+  document.getElementById("totalLinks").textContent=allLinks.length;
+ }
+
+ const clickResult=await fetchAllRows(()=>db
+  .from("publisher_clicks")
+  .select("publisher_link_id,clicked_at")
+  .eq("publisher_id",userId)
+  .order("clicked_at",{ascending:false})
+ );
+
+ if(clickResult.error){
+  document.getElementById("totalClicks").textContent="Unavailable";
+  document.getElementById("error").textContent="Could not load clicks: "+clickResult.error.message;
+ }else{
+  allClicks=clickResult.data||[];
+ }
+
+ const commissionResult=await fetchAllRows(()=>db
+  .from("commission_records")
+  .select("id,order_date,created_at,sale_amount,commission_amount,currency,commission_status,verification_status,source_type,conversion_reference,order_reference")
+  .eq("publisher_id",userId)
+  .order("created_at",{ascending:false})
+ );
+
+ if(commissionResult.error){
+  document.getElementById("totalSales").textContent="Unavailable";
+  document.getElementById("totalEarnings").textContent="Unavailable";
+  document.getElementById("commissionNote").textContent="Commission database error: "+commissionResult.error.message;
+ }else{
+  allCommissions=commissionResult.data||[];
+ }
+
+ refreshDashboard();
+}
+
 async function start(){
  try{
   const {data,error}=await db.auth.getSession();
@@ -227,6 +913,7 @@ async function start(){
   }
 
   const user=data.session.user;
+  currentUserId=user.id;
 
   const {data:profile,error:profileError}=await db
    .from("publishers")
@@ -235,20 +922,15 @@ async function start(){
    .maybeSingle();
 
   if(profileError){
-   showRestricted(
-    "Publisher profile database error: "+
-    profileError.message+
-    "\n\nError code: "+(profileError.code||"Not provided")
-   );
+   showRestricted("Publisher profile database error: "+profileError.message+
+    "\n\nError code: "+(profileError.code||"Not provided"));
    return;
   }
 
   if(!profile){
-   showRestricted(
-    "No publisher profile was found for this login.\n\n"+
+   showRestricted("No publisher profile was found for this login.\n\n"+
     "Your Supabase login is active, but the matching record is missing from the publishers table.\n"+
-    "Please contact BZlikely administration."
-   );
+    "Please contact BZlikely administration.");
    return;
   }
 
@@ -276,19 +958,13 @@ async function start(){
   document.getElementById("welcome").textContent="Welcome, "+name;
   document.getElementById("name").textContent="Name: "+name;
 
-  const {count,error:linkError}=await db
-   .from("publisher_links")
-   .select("id",{count:"exact",head:true})
-   .eq("publisher_id",user.id);
+  setPreset("thisMonth");
 
-  if(linkError){
-   document.getElementById("totalLinks").textContent="Unavailable";
-   document.getElementById("error").textContent="Could not load links: "+linkError.message;
-  }else{
-   document.getElementById("totalLinks").textContent=count??0;
-  }
+  await Promise.all([
+   loadDashboardData(user.id),
+   loadWarnings(user.id)
+  ]);
 
-  await loadWarnings(user.id);
   document.body.style.visibility="visible";
 
  }catch(error){
@@ -300,6 +976,10 @@ async function logout(){
  await db.auth.signOut();
  location.replace("publisher-login.html");
 }
+
+window.addEventListener("resize",()=>{
+ if(document.body.style.visibility==="visible") renderChart();
+});
 
 start();
 </script>
