@@ -30,9 +30,10 @@ button:disabled{opacity:.6}
 .date-inputs label{font-size:12px;color:#687386}
 .date-inputs input{width:100%;padding:10px;border:1px solid #d7deea;border-radius:8px;margin-top:5px;background:white}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
-.tab{background:#edf1f7;color:#43516a;margin:0;padding:10px 5px;font-size:13px;font-weight:bold;border-radius:9px}
+.tab{background:#edf1f7;color:#43516a;margin:0;padding:10px 4px;font-size:12px;font-weight:bold;border-radius:9px;min-width:0;overflow-wrap:anywhere}
 .tab.active{background:#1769df;color:white}
-.tab-icon{font-size:14px;margin-right:4px}
+.tab-icon{font-size:13px;margin-right:3px}
+.tab-value{display:block;font-size:13px;margin-top:5px;font-weight:bold}
 .chart-box{background:#f8faff;border:1px solid #e7edf6;border-radius:12px;padding:12px;overflow:hidden}
 .chart-meta{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 canvas{width:100%;height:210px;display:block}
@@ -47,6 +48,9 @@ canvas{width:100%;height:210px;display:block}
 .detail-line{font-size:13px;line-height:1.6;overflow-wrap:anywhere;margin:8px 0}
 .detail-line a{color:#1769df;overflow-wrap:anywhere}
 .copy-button{font-size:12px;padding:8px 10px}
+.product-earnings{background:#f6f8fc;border-radius:9px;padding:11px;margin-top:10px}
+.product-earnings p{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:8px 0}
+.product-earnings strong{text-align:right;overflow-wrap:anywhere}
 .warning-item{border:1px solid #e0e6ef;border-radius:10px;padding:15px;margin-top:12px;background:white}
 .warning-item.unread{border-left:4px solid #e49a16;background:#fffaf0}
 .warning-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:12px 0}
@@ -60,8 +64,9 @@ canvas{width:100%;height:210px;display:block}
 @media(max-width:380px){
  main{padding:12px}
  .card{padding:14px}
- .tab{font-size:12px;padding:10px 3px}
- .tab-icon{font-size:12px;margin-right:2px}
+ .tab{font-size:11px;padding:9px 2px}
+ .tab-icon{font-size:11px;margin-right:1px}
+ .tab-value{font-size:12px}
 }
 </style>
 </head>
@@ -120,12 +125,15 @@ canvas{width:100%;height:210px;display:block}
   <div class="tabs">
    <button class="tab active" id="salesTab" onclick="changeTab('sales')">
     <span class="tab-icon">▥</span>Sales
+    <span class="tab-value" id="salesTabValue">$0.00</span>
    </button>
    <button class="tab" id="commissionTab" onclick="changeTab('commission')">
     <span class="tab-icon">＄</span>Commission
+    <span class="tab-value" id="commissionTabValue">$0.00</span>
    </button>
    <button class="tab" id="clicksTab" onclick="changeTab('clicks')">
     <span class="tab-icon">↗</span>Clicks
+    <span class="tab-value" id="clicksTabValue">0</span>
    </button>
   </div>
 
@@ -179,7 +187,6 @@ const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
 
 const TRACKING_URL = SUPABASE_URL + "/functions/v1/track-click-v2?code=";
-
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUserId = null;
@@ -431,18 +438,26 @@ function isConfirmed(item){
 }
 
 function isPending(item){
- return !isConfirmed(item);
+ const status=String(item.commission_status||"").toLowerCase();
+ const verification=String(item.verification_status||"").toLowerCase();
+
+ if(isConfirmed(item)) return false;
+
+ const excluded=["rejected","cancelled","canceled","void","failed"];
+ if(excluded.includes(status)||excluded.includes(verification)) return false;
+
+ return true;
 }
 
-function getCurrencyGroups(records,confirmedOnly){
+function getCurrencyGroups(records,field,filterFunction){
  const groups={};
 
  records.forEach(item=>{
-  if(confirmedOnly && !isConfirmed(item)) return;
+  if(filterFunction && !filterFunction(item)) return;
 
   const currency=(item.currency||"USD").toUpperCase();
   if(!groups[currency]) groups[currency]=0;
-  groups[currency]+=Number(item.commission_amount||0);
+  groups[currency]+=Number(item[field]||0);
  });
 
  return groups;
@@ -455,10 +470,11 @@ function formatCurrencyGroups(groups){
  return keys.map(currency=>money(groups[currency],currency)).join(" | ");
 }
 
-function getPrimaryCurrency(records){
+function getPrimaryCurrency(records,field,filterFunction){
  const counts={};
+
  records.forEach(item=>{
-  if(!isConfirmed(item)) return;
+  if(filterFunction && !filterFunction(item)) return;
   const currency=(item.currency||"USD").toUpperCase();
   counts[currency]=(counts[currency]||0)+1;
  });
@@ -467,26 +483,48 @@ function getPrimaryCurrency(records){
  return keys[0]||"USD";
 }
 
+function updateTabValues(clicks,commissions){
+ const salesGroups=getCurrencyGroups(commissions,"sale_amount");
+ const confirmedGroups=getCurrencyGroups(commissions,"commission_amount",isConfirmed);
+
+ document.getElementById("salesTabValue").textContent=
+  formatCurrencyGroups(salesGroups);
+
+ document.getElementById("commissionTabValue").textContent=
+  formatCurrencyGroups(confirmedGroups);
+
+ document.getElementById("clicksTabValue").textContent=
+  String(clicks.length);
+}
+
 function refreshDashboard(){
  const clicks=filteredClicks();
  const commissions=filteredCommissions();
 
  document.getElementById("selectedPeriod").textContent="Period: "+formatPeriod();
 
+ updateTabValues(clicks,commissions);
+
  const confirmed=commissions.filter(isConfirmed);
  const pending=commissions.filter(isPending);
 
  document.getElementById("pendingEarnings").textContent=
-  "Pending commission: "+formatCurrencyGroups(getCurrencyGroups(pending,false));
+  "Pending commission: "+formatCurrencyGroups(
+   getCurrencyGroups(pending,"commission_amount")
+  );
 
  document.getElementById("confirmedEarnings").textContent=
-  "Confirmed commission: "+formatCurrencyGroups(getCurrencyGroups(confirmed,false));
+  "Confirmed commission: "+formatCurrencyGroups(
+   getCurrencyGroups(confirmed,"commission_amount")
+  );
 
+ const unassigned=commissions.filter(item=>!item.publisher_link_id);
  document.getElementById("commissionNote").textContent=
-  "Confirmed earnings require both verified verification status and approved, paid, completed or confirmed commission status.";
+  "Confirmed earnings require verified status and an approved, paid, completed or confirmed commission status. "+
+  (unassigned.length?unassigned.length+" commission record(s) are not linked to a product yet.":"");
 
  renderChart();
- renderProducts(clicks);
+ renderProducts(clicks,commissions);
 }
 
 function changeTab(tab){
@@ -533,12 +571,11 @@ function chartData(){
  }
 
  if(isNaN(first.getTime())||isNaN(last.getTime())||first>last){
-  return {labels:[],values:[]};
+  return {labels:[],values:[],currency:"USD"};
  }
 
  const dayCount=Math.floor((last-first)/86400000)+1;
  const step=dayCount>90?Math.ceil(dayCount/30):1;
-
  const buckets={};
 
  for(let i=0;i<dayCount;i+=step){
@@ -549,6 +586,8 @@ function chartData(){
   buckets[key]=0;
  }
 
+ let currency="USD";
+
  if(currentTab==="clicks"){
   filteredClicks().forEach(item=>{
    const key=dateOnly(item.clicked_at);
@@ -556,17 +595,21 @@ function chartData(){
    if(bucket!==null) buckets[bucket]++;
   });
  }else if(currentTab==="sales"){
-  filteredCommissions().forEach(item=>{
+  const records=filteredCommissions();
+  currency=getPrimaryCurrency(records,"sale_amount");
+
+  records.forEach(item=>{
+   if((item.currency||"USD").toUpperCase()!==currency) return;
    const key=dateOnly(item.order_date||item.created_at);
    const bucket=nearestBucket(key,labels);
-   if(bucket!==null) buckets[bucket]++;
+   if(bucket!==null) buckets[bucket]+=Number(item.sale_amount||0);
   });
  }else{
-  const currency=getPrimaryCurrency(filteredCommissions());
-  filteredCommissions().forEach(item=>{
-   if(!isConfirmed(item)) return;
-   if((item.currency||"USD").toUpperCase()!==currency) return;
+  const records=filteredCommissions().filter(isConfirmed);
+  currency=getPrimaryCurrency(records,"commission_amount");
 
+  records.forEach(item=>{
+   if((item.currency||"USD").toUpperCase()!==currency) return;
    const key=dateOnly(item.order_date||item.created_at);
    const bucket=nearestBucket(key,labels);
    if(bucket!==null) buckets[bucket]+=Number(item.commission_amount||0);
@@ -575,7 +618,7 @@ function chartData(){
 
  labels.forEach(key=>values.push(buckets[key]||0));
 
- return {labels,values};
+ return {labels,values,currency};
 }
 
 function nearestBucket(date,labels){
@@ -597,10 +640,10 @@ function renderChart(){
 
  if(currentTab==="sales"){
   subtitle.textContent="Sales";
-  note.textContent="Sales count is based on commission records, including records still pending verification.";
+  note.textContent="Total recorded sale amount, including pending and unverified records. Multiple currencies are shown separately in the tab.";
  }else if(currentTab==="commission"){
   subtitle.textContent="Commission";
-  note.textContent="Only verified and approved commission is included in this graph. Currency: "+getPrimaryCurrency(filteredCommissions());
+  note.textContent="Only verified and approved commission is included. Pending commission is excluded.";
  }else{
   subtitle.textContent="Clicks";
   note.textContent="Clicks recorded by BZlikely tracking links.";
@@ -618,10 +661,10 @@ function renderChart(){
  canvas.style.display="block";
  empty.style.display="none";
 
- drawChart(canvas,chart.labels,chart.values,currentTab==="commission");
+ drawChart(canvas,chart.labels,chart.values,currentTab==="commission"||currentTab==="sales",chart.currency);
 }
 
-function drawChart(canvas,labels,values,isMoney){
+function drawChart(canvas,labels,values,isMoney,currency){
  const rect=canvas.getBoundingClientRect();
  const ratio=window.devicePixelRatio||1;
  const width=Math.max(280,rect.width);
@@ -634,13 +677,13 @@ function drawChart(canvas,labels,values,isMoney){
  ctx.setTransform(ratio,0,0,ratio,0,0);
  ctx.clearRect(0,0,width,height);
 
- const left=38,right=10,top=15,bottom=35;
+ const left=48,right=10,top=15,bottom=35;
  const plotW=width-left-right;
  const plotH=height-top-bottom;
  const max=Math.max(...values,1);
  const ceiling=max*1.15;
 
- ctx.font="11px Arial";
+ ctx.font="10px Arial";
  ctx.strokeStyle="#e3e9f2";
  ctx.fillStyle="#687386";
  ctx.lineWidth=1;
@@ -653,8 +696,16 @@ function drawChart(canvas,labels,values,isMoney){
   ctx.stroke();
 
   const value=ceiling*i/4;
-  const label=isMoney?"$"+value.toFixed(1):Math.round(value);
-  ctx.fillText(String(label),3,y+4);
+  let label;
+
+  if(isMoney){
+   if(currency==="USD") label="$"+value.toFixed(1);
+   else label=value.toFixed(1)+" "+currency;
+  }else{
+   label=String(Math.round(value));
+  }
+
+  ctx.fillText(label,2,y+4);
  }
 
  const points=[];
@@ -697,7 +748,7 @@ function drawChart(canvas,labels,values,isMoney){
  ctx.textAlign="left";
 }
 
-function renderProducts(periodClicks){
+function renderProducts(periodClicks,periodCommissions){
  const list=document.getElementById("productsList");
  const count=document.getElementById("productCount");
  const error=document.getElementById("productError");
@@ -745,6 +796,31 @@ function renderProducts(periodClicks){
   clicks.className="small";
   clicks.textContent="Clicks in selected period: "+(clickCounts[item.id]||0);
 
+  const productCommissions=periodCommissions.filter(
+   commission=>commission.publisher_link_id===item.id
+  );
+
+  const salesGroups=getCurrencyGroups(productCommissions,"sale_amount");
+  const confirmedGroups=getCurrencyGroups(productCommissions,"commission_amount",isConfirmed);
+  const pendingGroups=getCurrencyGroups(productCommissions,"commission_amount",isPending);
+
+  const earnings=document.createElement("div");
+  earnings.className="product-earnings";
+
+  function addEarningLine(label,value){
+   const p=document.createElement("p");
+   const left=document.createElement("span");
+   const right=document.createElement("strong");
+   left.textContent=label;
+   right.textContent=value;
+   p.append(left,right);
+   earnings.appendChild(p);
+  }
+
+  addEarningLine("Sales:",formatCurrencyGroups(salesGroups));
+  addEarningLine("Confirmed Commission:",formatCurrencyGroups(confirmedGroups));
+  addEarningLine("Pending Commission:",formatCurrencyGroups(pendingGroups));
+
   const toggle=document.createElement("button");
   toggle.className="outline";
   toggle.textContent="View Product Details";
@@ -790,7 +866,7 @@ function renderProducts(periodClicks){
    toggle.textContent=details.classList.contains("show")?"Hide Product Details":"View Product Details";
   };
 
-  card.append(top,date,clicks,toggle,details);
+  card.append(top,date,clicks,earnings,toggle,details);
   list.appendChild(card);
  });
 }
@@ -857,7 +933,7 @@ async function loadDashboardData(userId){
 
  const commissionResult=await fetchAllRows(()=>db
   .from("commission_records")
-  .select("id,order_date,created_at,sale_amount,commission_amount,currency,commission_status,verification_status,source_type,conversion_reference,order_reference")
+  .select("id,publisher_link_id,order_date,created_at,sale_amount,commission_amount,currency,commission_status,verification_status,source_type,conversion_reference,order_reference")
   .eq("publisher_id",userId)
   .order("created_at",{ascending:false})
  );
