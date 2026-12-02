@@ -6,32 +6,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BZlikely - Commission & Earnings</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
 .hidden{display:none!important}
+
 .sidebar{width:255px;background:#172235;color:white;position:fixed;left:0;top:0;bottom:0;padding:22px 15px;overflow-y:auto;z-index:100}
 .brand{font-size:25px;font-weight:bold;padding:5px 12px 25px}
 .brand span{color:#43d3a2}
 .nav-title{font-size:11px;color:#8f9caf;margin:20px 12px 9px;text-transform:uppercase}
 .nav-link{display:block;padding:12px;border-radius:8px;color:#cbd5e1;text-decoration:none;font-size:14px;margin:4px 0}
 .nav-link:hover,.nav-link.active{background:#293c57;color:white}
+
 .main{margin-left:255px;width:calc(100% - 255px);padding:25px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .menu-btn{display:none;border:0;background:#172235;color:white;padding:10px 14px;border-radius:7px;font-size:18px}
 .admin-label{font-size:13px;color:#64748b}
+
 h1{font-size:25px;margin-bottom:7px}
 .subtitle{color:#718096;font-size:14px;line-height:1.5}
+
 .card{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:18px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}
 .stat{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.04);min-width:0}
 .stat-name{font-size:13px;color:#718096;margin-bottom:11px}
 .stat-value{font-size:23px;font-weight:bold;color:#172235;overflow-wrap:anywhere}
 .stat-note{font-size:11px;color:#9aa5b5;margin-top:7px}
+
 .section-title{font-size:18px;margin-bottom:8px}
 .description{font-size:13px;color:#718096;line-height:1.6}
 .notice{background:#eef5ff;border-left:4px solid #3978d6;padding:14px;border-radius:7px;font-size:13px;line-height:1.6}
 .warning{background:#fff8e8;border-left:4px solid #d49a22;padding:14px;border-radius:7px;font-size:13px;line-height:1.6}
+
 button{border:0;padding:10px 13px;border-radius:7px;cursor:pointer;font-weight:bold;margin:4px 4px 4px 0;font-size:12px}
 button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#1769df;color:white}
@@ -42,21 +49,48 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .reject-btn{background:#fff0d9;color:#8a5200}
 .reverse-btn{background:#ffe1e1;color:#a00000}
 .history-btn{background:#eee9ff;color:#5637a8}
+
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:15px}
 input,select,textarea{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:7px;background:white;font-family:Arial;margin-top:7px}
 textarea{min-height:85px;resize:vertical}
 label{font-size:12px;color:#64748b;font-weight:bold}
-.table-wrap{width:100%;overflow-x:auto;margin-top:15px}
-table{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}
+
+.table-wrap{width:100%;overflow-x:auto;margin-top:15px;position:relative}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1000px;font-size:13px}
 th,td{padding:12px 10px;border-bottom:1px solid #e8edf3;text-align:left;vertical-align:top;overflow-wrap:anywhere}
 th{background:#f5f7fb;color:#526174;white-space:nowrap}
-td{color:#263449}
+td{color:#263449;background:white}
 tr:hover td{background:#fafbfd}
+
+#commissionTable th:last-child,
+#commissionTable td:last-child{
+position:sticky;
+right:0;
+min-width:145px;
+width:145px;
+background:white;
+z-index:4;
+box-shadow:-4px 0 8px rgba(0,0,0,.10);
+}
+
+#commissionTable th:last-child{
+background:#f5f7fb;
+z-index:5;
+}
+
+#commissionTable td:last-child button{
+display:block;
+width:100%;
+margin:5px 0;
+white-space:normal;
+}
+
 .status{display:inline-block;padding:5px 8px;border-radius:15px;font-size:11px;font-weight:bold;white-space:nowrap}
 .confirmed{background:#e0f6e9;color:#126638}
 .pending{background:#fff3d6;color:#946200}
 .reversed{background:#ffe1e1;color:#a00000}
 .other{background:#edf0f5;color:#586579}
+
 .message{font-size:13px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .error{color:#b00020}
 .success{color:#16834b}
@@ -67,7 +101,11 @@ tr:hover td{background:#fafbfd}
 .footer{text-align:center;color:#9aa5b5;font-size:12px;padding:20px}
 .overlay{display:none;position:fixed;inset:0;background:#0008;z-index:90}
 .audit-json{max-width:320px;max-height:130px;overflow:auto;white-space:pre-wrap;font-size:11px;background:#f5f7fb;padding:8px;border-radius:5px}
-@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:1000px){
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+
 @media(max-width:900px){
 .sidebar{transform:translateX(-100%);transition:.25s}
 .sidebar.open{transform:translateX(0)}
@@ -75,19 +113,36 @@ tr:hover td{background:#fafbfd}
 .main{margin-left:0;width:100%;padding:16px}
 .menu-btn{display:block}
 }
+
 @media(max-width:550px){
-.main{padding:11px}.card{padding:14px}.stats{gap:9px}
-.stat{padding:13px}.stat-value{font-size:19px}
-h1{font-size:22px}.filters{grid-template-columns:1fr}
+.main{padding:11px}
+.card{padding:14px}
+.stats{gap:9px}
+.stat{padding:13px}
+.stat-value{font-size:19px}
+h1{font-size:22px}
+.filters{grid-template-columns:1fr}
+#commissionTable th:last-child,
+#commissionTable td:last-child{
+min-width:125px;
+width:125px;
+padding:8px 7px;
+}
+#commissionTable td:last-child button{
+font-size:11px;
+padding:9px 5px;
+}
 }
 </style>
 </head>
+
 <body>
 
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
 <aside class="sidebar" id="sidebar">
 <div class="brand">BZ<span>likely</span></div>
+
 <div class="nav-title">Main Menu</div>
 <a class="nav-link" href="admin-overview.html">▦ &nbsp; Overview</a>
 <a class="nav-link" href="admin-dashboard.html">♙ &nbsp; Publisher Management</a>
@@ -109,6 +164,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 </aside>
 
 <main class="main">
+
 <div class="topbar">
 <button class="menu-btn" onclick="toggleMenu()">☰</button>
 <div class="admin-label" id="adminLabel">BZlikely Administration</div>
@@ -121,7 +177,12 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 
 <div class="card" style="margin-top:20px">
 <div class="notice">
-<strong>Commission control:</strong> Verify a commission only after checking its supporting evidence. Approval is allowed only after verification. Rejection and reversal require a reason. Every successful action is recorded in Audit History. These actions do not send publisher payments.
+<strong>Commission control:</strong>
+Verify a commission only after checking its supporting evidence.
+Approval is allowed only after verification.
+Rejection and reversal require a reason.
+Every successful action is recorded in Audit History.
+These actions do not send publisher payments.
 </div>
 </div>
 
@@ -131,16 +192,19 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <div class="stat-value" id="totalRecords">—</div>
 <div class="stat-note">Records loaded from database</div>
 </div>
+
 <div class="stat">
 <div class="stat-name">Pending Commissions</div>
 <div class="stat-value" id="pendingRecords">—</div>
 <div class="stat-note" id="pendingAmount">Amount: —</div>
 </div>
+
 <div class="stat">
 <div class="stat-name">Confirmed Commissions</div>
 <div class="stat-value" id="confirmedRecords">—</div>
 <div class="stat-note" id="confirmedAmount">Amount: —</div>
 </div>
+
 <div class="stat">
 <div class="stat-name">Reversed / Rejected</div>
 <div class="stat-value" id="reversedRecords">—</div>
@@ -151,6 +215,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <section class="card">
 <h2 class="section-title">Commission Records</h2>
 <p class="description">Review commission details and use the available actions for eligible records.</p>
+
 <button class="primary" id="refreshButton" onclick="loadCommissions()">Refresh Records</button>
 
 <div class="filters">
@@ -158,6 +223,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <label for="searchInput">Search Records</label>
 <input id="searchInput" type="search" placeholder="Publisher ID, conversion, order, network..." oninput="renderAll()">
 </div>
+
 <div>
 <label for="statusFilter">Commission Status</label>
 <select id="statusFilter" onchange="renderAll()">
@@ -168,6 +234,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <option value="other">Other</option>
 </select>
 </div>
+
 <div>
 <label for="verificationFilter">Verification</label>
 <select id="verificationFilter" onchange="renderAll()">
@@ -182,7 +249,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <div id="recordMessage" class="message">Checking admin access...</div>
 
 <div class="table-wrap">
-<table>
+<table id="commissionTable">
 <thead>
 <tr>
 <th>Date</th>
@@ -197,18 +264,22 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <th>Actions</th>
 </tr>
 </thead>
+
 <tbody id="recordsBody">
 <tr><td colspan="10" class="empty">Loading records...</td></tr>
 </tbody>
 </table>
 </div>
+
 <p class="small" id="recordCount"></p>
 </section>
 
 <section class="card" id="auditSection">
 <h2 class="section-title">Commission Audit History</h2>
 <p class="description">Select History on a commission record to inspect its recorded actions, admin, timestamps, reasons and before/after values.</p>
+
 <div id="auditMessage" class="message">No commission selected.</div>
+
 <div class="table-wrap">
 <table style="min-width:850px">
 <thead>
@@ -221,6 +292,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <th>New Values</th>
 </tr>
 </thead>
+
 <tbody id="auditBody">
 <tr><td colspan="6" class="empty">Select a commission's History button.</td></tr>
 </tbody>
@@ -231,6 +303,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <section class="card">
 <h2 class="section-title">Publisher-wise Earnings</h2>
 <p class="description">Only verified and approved commissions are included in confirmed earnings. Pending and rejected amounts remain separate.</p>
+
 <div class="table-wrap">
 <table style="min-width:550px">
 <thead>
@@ -242,6 +315,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <th>Record Count</th>
 </tr>
 </thead>
+
 <tbody id="publisherBody">
 <tr><td colspan="5" class="empty">Loading...</td></tr>
 </tbody>
@@ -251,6 +325,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 
 <section class="card">
 <h2 class="section-title">Calculation Rules</h2>
+
 <div class="notice">
 <p><strong>Confirmed:</strong> Verification must be verified and commission status must be approved.</p>
 <br>
@@ -267,6 +342,7 @@ h1{font-size:22px}.filters{grid-template-columns:1fr}
 <div class="card">
 <button class="logout" onclick="logout()">Logout</button>
 </div>
+
 <div class="footer">© 2026 BZlikely. All rights reserved.</div>
 </main>
 
@@ -307,9 +383,7 @@ function getCategory(row){
  const verification=cleanStatus(row.verification_status);
 
  if(status==="reversed" || verification==="rejected") return "reversed";
-
  if(status==="approved" && verification==="verified") return "confirmed";
-
  if(status==="pending" && verification!=="rejected") return "pending";
 
  return "other";
@@ -317,9 +391,12 @@ function getCategory(row){
 
 function formatMoney(amount,currency){
  if(amount===null||amount===undefined||amount==="") return "—";
+
  const number=Number(amount);
  if(!Number.isFinite(number)) return "—";
+
  const code=String(currency||"USD").toUpperCase();
+
  try{
   return new Intl.NumberFormat("en-US",{style:"currency",currency:code}).format(number);
  }catch(e){
@@ -334,8 +411,10 @@ function numberValue(value){
 
 function safeDate(value){
  if(!value) return "—";
+
  const d=new Date(value);
  if(Number.isNaN(d.getTime())) return "—";
+
  return d.toLocaleString();
 }
 
@@ -356,6 +435,7 @@ async function verifyAdmin(){
  try{
   const {data,error}=await db.auth.getUser();
   if(error) throw error;
+
   if(!data.user){
    window.location.replace("admin-dashboard.html");
    return;
@@ -368,6 +448,7 @@ async function verifyAdmin(){
    .maybeSingle();
 
   if(adminError) throw adminError;
+
   if(!admin){
    await db.auth.signOut();
    window.location.replace("admin-dashboard.html");
@@ -375,10 +456,12 @@ async function verifyAdmin(){
   }
 
   adminVerified=true;
+
   document.getElementById("adminLabel").textContent=
    "Admin: "+(data.user.email||"Authorized administrator");
 
   await loadCommissions();
+
  }catch(error){
   console.error("Admin verification error:",error);
   setMessage("ADMIN VERIFICATION FAILED: "+error.message,"error");
@@ -387,11 +470,13 @@ async function verifyAdmin(){
 
 async function loadCommissions(){
  if(!adminVerified || loading) return;
+
  loading=true;
 
  const button=document.getElementById("refreshButton");
  button.disabled=true;
  button.textContent="Loading...";
+
  setMessage("Loading commission records...");
 
  try{
@@ -405,6 +490,7 @@ async function loadCommissions(){
    .range(0,999);
 
   if(error) throw error;
+
   commissionRows=data||[];
 
   document.getElementById("totalRecords").textContent=
@@ -425,13 +511,16 @@ async function loadCommissions(){
 
  }catch(error){
   console.error("Commission loading error:",error);
+
   setMessage("COMMISSION LOAD ERROR: "+error.message,"error");
+
   document.getElementById("totalRecords").textContent="—";
   document.getElementById("pendingRecords").textContent="—";
   document.getElementById("confirmedRecords").textContent="—";
   document.getElementById("reversedRecords").textContent="—";
   document.getElementById("pendingAmount").textContent="Amount: —";
   document.getElementById("confirmedAmount").textContent="Amount: —";
+
  }finally{
   loading=false;
   button.disabled=false;
@@ -441,7 +530,9 @@ async function loadCommissions(){
 
 function updateStatistics(){
  let pending=0,confirmed=0,reversed=0;
- const pendingTotals={},confirmedTotals={};
+
+ const pendingTotals={};
+ const confirmedTotals={};
 
  commissionRows.forEach(row=>{
   const category=getCategory(row);
@@ -463,14 +554,22 @@ function updateStatistics(){
  document.getElementById("pendingRecords").textContent=pending;
  document.getElementById("confirmedRecords").textContent=confirmed;
  document.getElementById("reversedRecords").textContent=reversed;
- document.getElementById("pendingAmount").textContent="Amount: "+formatTotals(pendingTotals);
- document.getElementById("confirmedAmount").textContent="Amount: "+formatTotals(confirmedTotals);
+
+ document.getElementById("pendingAmount").textContent=
+  "Amount: "+formatTotals(pendingTotals);
+
+ document.getElementById("confirmedAmount").textContent=
+  "Amount: "+formatTotals(confirmedTotals);
 }
 
 function formatTotals(totals){
  const currencies=Object.keys(totals);
+
  if(!currencies.length) return "$0.00";
- return currencies.sort().map(currency=>formatMoney(totals[currency],currency)).join(" | ");
+
+ return currencies.sort()
+  .map(currency=>formatMoney(totals[currency],currency))
+  .join(" | ");
 }
 
 function getFilteredRows(){
@@ -480,9 +579,11 @@ function getFilteredRows(){
 
  return commissionRows.filter(row=>{
   const category=getCategory(row);
+
   if(status!=="all" && category!==status) return false;
 
   const currentVerification=cleanStatus(row.verification_status);
+
   if(verification!=="all" && currentVerification!==verification) return false;
 
   if(search){
@@ -492,8 +593,10 @@ function getFilteredRows(){
     row.commission_status,row.verification_status,
     row.source_type,row.currency,row.id,row.admin_notes
    ].join(" ").toLowerCase();
+
    if(!searchable.includes(search)) return false;
   }
+
   return true;
  });
 }
@@ -505,25 +608,32 @@ function renderAll(){
 
 function addActionButton(container,label,className,callback){
  const button=document.createElement("button");
+
+ button.type="button";
  button.textContent=label;
  button.className=className;
  button.addEventListener("click",callback);
+
  container.appendChild(button);
 }
 
 function renderRecords(){
  const body=document.getElementById("recordsBody");
  body.replaceChildren();
+
  const rows=getFilteredRows();
 
  if(!rows.length){
   const tr=document.createElement("tr");
   const td=document.createElement("td");
+
   td.colSpan=10;
   td.className="empty";
   td.textContent="No matching commission records found.";
+
   tr.appendChild(td);
   body.appendChild(tr);
+
   document.getElementById("recordCount").textContent="Showing 0 records.";
   return;
  }
@@ -544,9 +654,11 @@ function renderRecords(){
   tr.appendChild(statusCell);
 
   const verifyCell=document.createElement("td");
+
   const verificationCategory=
    cleanStatus(row.verification_status)==="verified"?"confirmed":
    cleanStatus(row.verification_status)==="rejected"?"reversed":"pending";
+
   verifyCell.appendChild(makeStatus(row.verification_status,verificationCategory));
   tr.appendChild(verifyCell);
 
@@ -592,6 +704,7 @@ async function handleCommissionAction(commissionId,action){
  if(!adminVerified || actionInProgress) return;
 
  const row=commissionRows.find(item=>item.id===commissionId);
+
  if(!row){
   alert("Commission record not found in the loaded list.");
   return;
@@ -605,6 +718,7 @@ async function handleCommissionAction(commissionId,action){
  };
 
  const label=labels[action];
+
  if(!label) return;
 
  const reason=window.prompt(
@@ -641,6 +755,7 @@ async function handleCommissionAction(commissionId,action){
   );
 
   if(error) throw error;
+
   if(!data || data.success!==true){
    throw new Error("The database did not confirm the action.");
   }
@@ -659,8 +774,10 @@ async function handleCommissionAction(commissionId,action){
 
  }catch(error){
   console.error("Commission action error:",error);
+
   setMessage("ACTION FAILED: "+error.message,"error");
   alert("Commission action failed:\n"+error.message);
+
  }finally{
   actionInProgress=false;
  }
@@ -669,6 +786,7 @@ async function handleCommissionAction(commissionId,action){
 function formatAuditValues(value){
  const pre=document.createElement("pre");
  pre.className="audit-json";
+
  if(value===null || value===undefined){
   pre.textContent="—";
  }else{
@@ -678,6 +796,7 @@ function formatAuditValues(value){
    pre.textContent=String(value);
   }
  }
+
  return pre;
 }
 
@@ -685,8 +804,10 @@ async function loadAuditHistory(commissionId,reference){
  if(!adminVerified) return;
 
  selectedAuditCommission=commissionId;
+
  const body=document.getElementById("auditBody");
  body.replaceChildren();
+
  setAuditMessage("Loading audit history for "+reference+"...");
 
  try{
@@ -702,18 +823,23 @@ async function loadAuditHistory(commissionId,reference){
   if(!data || !data.length){
    const tr=document.createElement("tr");
    const td=document.createElement("td");
+
    td.colSpan=6;
    td.className="empty";
    td.textContent="No audit history found for this commission.";
+
    tr.appendChild(td);
    body.appendChild(tr);
+
    setAuditMessage("No audit entries found for "+reference+".");
+
    document.getElementById("auditSection").scrollIntoView({behavior:"smooth"});
    return;
   }
 
   data.forEach(item=>{
    const tr=document.createElement("tr");
+
    tr.appendChild(makeCell(safeDate(item.created_at)));
    tr.appendChild(makeCell(item.action));
    tr.appendChild(makeCell(item.admin_id));
@@ -746,6 +872,7 @@ async function loadAuditHistory(commissionId,reference){
 function renderPublisherEarnings(){
  const body=document.getElementById("publisherBody");
  body.replaceChildren();
+
  const groups=new Map();
 
  commissionRows.forEach(row=>{
@@ -763,16 +890,23 @@ function renderPublisherEarnings(){
   const group=groups.get(key);
   group.count++;
 
-  if(category==="pending") group.pending+=numberValue(row.commission_amount);
-  if(category==="confirmed") group.confirmed+=numberValue(row.commission_amount);
+  if(category==="pending"){
+   group.pending+=numberValue(row.commission_amount);
+  }
+
+  if(category==="confirmed"){
+   group.confirmed+=numberValue(row.commission_amount);
+  }
  });
 
  if(!groups.size){
   const tr=document.createElement("tr");
   const td=document.createElement("td");
+
   td.colSpan=5;
   td.className="empty";
   td.textContent="No publisher earnings records found.";
+
   tr.appendChild(td);
   body.appendChild(tr);
   return;
@@ -782,13 +916,16 @@ function renderPublisherEarnings(){
  .sort((a,b)=>a.publisher.localeCompare(b.publisher))
  .forEach(group=>{
   const tr=document.createElement("tr");
+
   const publisherCell=makeCell(group.publisher);
   publisherCell.className="publisher-name";
+
   tr.appendChild(publisherCell);
   tr.appendChild(makeCell(group.currency));
   tr.appendChild(makeCell(formatMoney(group.pending,group.currency)));
   tr.appendChild(makeCell(formatMoney(group.confirmed,group.currency)));
   tr.appendChild(makeCell(group.count));
+
   body.appendChild(tr);
  });
 }
