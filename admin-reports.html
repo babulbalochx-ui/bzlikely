@@ -432,288 +432,713 @@ hitLimit=true;
 break;
 }
 }
-return {rows,hitLimit};
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BZlikely - Reports & Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
+button,select{font:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#17243a;color:#fff;padding:22px 14px;flex-shrink:0}
+.brand{font-size:23px;font-weight:700;padding:4px 12px 25px}
+.nav-title{font-size:11px;color:#94a3b8;padding:14px 12px 8px;text-transform:uppercase;letter-spacing:1px}
+.nav a{display:block;text-decoration:none;color:#cbd5e1;padding:11px 12px;border-radius:7px;font-size:13px;margin:3px 0}
+.nav a:hover,.nav a.active{background:#263c5c;color:#fff}
+.main{flex:1;min-width:0;padding:25px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+h1{font-size:25px}
+.sub{color:#64748b;font-size:13px;margin-top:6px}
+.user-area{font-size:12px;color:#64748b;word-break:break-all}
+.panel{background:#fff;border:1px solid #e5eaf1;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 2px 8px rgba(20,35,60,.03)}
+.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:#64748b;font-weight:600}
+select,input{border:1px solid #d7deea;border-radius:7px;padding:10px;background:#fff;color:#263449;min-width:145px}
+.btn{border:0;border-radius:7px;background:#2459a6;color:#fff;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid #e5eaf1;border-radius:11px;padding:17px;min-width:0}
+.stat-label{font-size:12px;color:#64748b;margin-bottom:10px}
+.stat-value{font-size:25px;font-weight:700;overflow-wrap:anywhere}
+.stat-note{font-size:11px;color:#94a3b8;margin-top:7px}
+.section-title{font-size:17px;font-weight:700;margin-bottom:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chart-wrap{height:260px;position:relative}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #edf0f5;vertical-align:top}
+th{background:#f8fafc;color:#526176;font-weight:700;white-space:nowrap}
+td{color:#344256}
+.empty{text-align:center;color:#94a3b8;padding:22px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef2f7;color:#475569;font-size:11px;white-space:nowrap}
+.warning{background:#fff7e6;border:1px solid #f2d69a;color:#805b12;padding:12px;border-radius:8px;font-size:12px;margin-bottom:15px;display:none}
+.error{background:#fff0f0;border:1px solid #f1caca;color:#a12d2d;padding:12px;border-radius:8px;font-size:13px;margin-bottom:15px;display:none}
+.info{font-size:12px;color:#64748b;line-height:1.6;margin-top:10px}
+.loading{color:#64748b;font-size:13px;padding:15px 0}
+.footer-note{font-size:11px;color:#94a3b8;margin-top:12px}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+.layout{display:block}
+.sidebar{width:100%;padding:12px}
+.brand{padding:5px 8px 12px}
+.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:5px}
+.nav-title{display:none}
+.nav a{white-space:nowrap;margin:0;padding:9px 11px}
+.main{padding:15px}
+h1{font-size:21px}
+.grid2{grid-template-columns:1fr}
+.panel{padding:14px}
+.filters{align-items:stretch}
+.field{flex:1;min-width:130px}
+select,input{width:100%;min-width:0}
+}
+@media(max-width:420px){.cards{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:12px}.stat-value{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">BZlikely</div>
+  <nav class="nav">
+    <div class="nav-title">Main Menu</div>
+    <a href="admin-overview.html">Overview</a>
+    <a href="admin-dashboard.html">Publisher Management</a>
+    <a href="admin-payments.html">Payment Management</a>
+    <a href="admin-notifications.html">Notifications</a>
+    <a href="admin-support.html">Warnings & Support</a>
+    <a href="admin-documents.html">Documents</a>
+    <div class="nav-title">Network & Tracking</div>
+    <a href="admin-networks.html">Affiliate Networks</a>
+    <a href="admin-tracking.html">Tracking</a>
+    <a href="admin-commissions.html">Commissions</a>
+    <a class="active" href="admin-reports.html">Reports & Analytics</a>
+    <div class="nav-title">System</div>
+    <a href="admin-security.html">Security & Admin Logs</a>
+    <a href="admin-settings.html">Website Settings</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Reports & Analytics</h1>
+      <div class="sub">BZlikely platform performance and recorded activity</div>
+    </div>
+    <div class="user-area" id="adminEmail">Checking admin access...</div>
+  </div>
+
+  <div id="errorBox" class="error"></div>
+  <div id="warningBox" class="warning"></div>
+
+  <section class="panel">
+    <div class="section-title">Report Date Range</div>
+    <div class="filters">
+      <div class="field">
+        <label for="rangeSelect">Date range</label>
+        <select id="rangeSelect">
+          <option value="today">Today</option>
+          <option value="7">Last 7 Days</option>
+          <option value="30" selected>Last 30 Days</option>
+          <option value="year">This Year</option>
+          <option value="all">All Time</option>
+          <option value="custom">Custom Date</option>
+        </select>
+      </div>
+      <div class="field" id="startField" style="display:none">
+        <label for="startDate">Start date</label>
+        <input type="date" id="startDate">
+      </div>
+      <div class="field" id="endField" style="display:none">
+        <label for="endDate">End date</label>
+        <input type="date" id="endDate">
+      </div>
+      <button class="btn" id="applyBtn">Apply Filters</button>
+      <button class="btn" id="refreshBtn" style="background:#475569">Refresh</button>
+    </div>
+    <div class="info" id="periodLabel">Showing the last 30 days.</div>
+  </section>
+
+  <div id="loadingMessage" class="loading">Loading reports...</div>
+
+  <section class="cards">
+    <div class="stat">
+      <div class="stat-label">Current Publishers</div>
+      <div class="stat-value" id="totalPublishers">—</div>
+      <div class="stat-note">All-time, excluding deleted accounts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Clicks in Selected Period</div>
+      <div class="stat-value" id="totalClicks">—</div>
+      <div class="stat-note">Recorded tracking clicks</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Links Created</div>
+      <div class="stat-value" id="totalLinks">—</div>
+      <div class="stat-note">Selected period</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Commission Records</div>
+      <div class="stat-value" id="totalRecords">—</div>
+      <div class="stat-note">Selected period, based on order/record date</div>
+    </div>
+  </section>
+
+  <section class="cards">
+    <div class="stat">
+      <div class="stat-label">Approved & Verified</div>
+      <div class="stat-value" id="confirmedCount">—</div>
+      <div class="stat-note">Commission status approved + verification verified</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Pending Commissions</div>
+      <div class="stat-value" id="pendingCount">—</div>
+      <div class="stat-note">Pending and not rejected</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Reversed / Rejected</div>
+      <div class="stat-value" id="reversedCount">—</div>
+      <div class="stat-note">Reversed commission or rejected verification</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Active Publishers</div>
+      <div class="stat-value" id="activePublishers">—</div>
+      <div class="stat-note">Current account status</div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <div class="section-title">Publisher Registrations</div>
+      <div class="chart-wrap"><canvas id="publisherChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="section-title">Tracking Clicks</div>
+      <div class="chart-wrap"><canvas id="clickChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <div class="section-title">Commission Records</div>
+      <div class="chart-wrap"><canvas id="commissionChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="section-title">Publisher Account Status</div>
+      <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+      <div class="footer-note">Current all-time account snapshot. Deleted accounts are shown separately.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">Commission Summary by Currency</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Currency</th>
+            <th>Confirmed Amount</th>
+            <th>Pending Amount</th>
+            <th>Reversed / Rejected Amount</th>
+            <th>Total Records</th>
+          </tr>
+        </thead>
+        <tbody id="currencyBody"><tr><td colspan="5" class="empty">No data loaded</td></tr></tbody>
+      </table>
+    </div>
+    <div class="info">Different currencies are kept separate. Blank currency values are labelled “Unspecified”. These are recorded commission amounts, not proof of publisher payments.</div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">Affiliate Network Performance</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Network</th>
+            <th>Application</th>
+            <th>Partnership</th>
+            <th>Integration</th>
+            <th>Commission Records</th>
+            <th>Confirmed Commission</th>
+          </tr>
+        </thead>
+        <tbody id="networkBody"><tr><td colspan="6" class="empty">No data loaded</td></tr></tbody>
+      </table>
+    </div>
+    <div class="info">Commission totals are grouped by currency within each network. “Unassigned / Unknown” means a commission record has no matching network record. Integration status is the saved database status only; it does not prove that a live conversion callback is working.</div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">Recent Commission Records</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order / Record Date</th>
+            <th>Publisher ID</th>
+            <th>Network</th>
+            <th>Conversion Reference</th>
+            <th>Sale Amount</th>
+            <th>Commission</th>
+            <th>Commission Status</th>
+            <th>Verification</th>
+          </tr>
+        </thead>
+        <tbody id="recentBody"><tr><td colspan="8" class="empty">No data loaded</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    Reports use records stored in BZlikely. A click is not a sale, and a commission record is not necessarily a network-confirmed conversion or a completed payment.
+  </div>
+</main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dXscx_nVGSXi8lm6qgra_Q_VqAGIXaZ";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const PAGE_SIZE = 500;
+const MAX_ROWS = 10000;
+let charts = {};
+let currentRange = null;
+
+const $ = id => document.getElementById(id);
+const numberFormat = value => Number(value || 0).toLocaleString();
+const moneyFormat = value => Number(value || 0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function showError(message){
+  $("errorBox").textContent = message;
+  $("errorBox").style.display = "block";
+}
+function clearError(){
+  $("errorBox").textContent = "";
+  $("errorBox").style.display = "none";
+}
+function showWarning(message){
+  $("warningBox").textContent = message;
+  $("warningBox").style.display = "block";
+}
+function clearWarning(){
+  $("warningBox").textContent = "";
+  $("warningBox").style.display = "none";
+}
+function setText(id,value){
+  $(id).textContent = value;
+}
+function safeDate(value){
+  if(!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+function localDateString(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+function getRange(){
+  const type = $("rangeSelect").value;
+  const now = new Date();
+  let start = null;
+  let end = new Date(now);
+  end.setHours(23,59,59,999);
+
+  if(type === "today"){
+    start = new Date(now);
+    start.setHours(0,0,0,0);
+  }else if(type === "7" || type === "30"){
+    start = new Date(now);
+    start.setHours(0,0,0,0);
+    start.setDate(start.getDate() - (Number(type)-1));
+  }else if(type === "year"){
+    start = new Date(now.getFullYear(),0,1);
+    start.setHours(0,0,0,0);
+  }else if(type === "custom"){
+    const s = $("startDate").value;
+    const e = $("endDate").value;
+    if(!s || !e) throw new Error("Custom date ke liye start aur end date dono select karein.");
+    start = new Date(s+"T00:00:00");
+    end = new Date(e+"T23:59:59.999");
+    if(start > end) throw new Error("Start date, end date se baad nahi ho sakti.");
+  }
+  return {start,end,type};
+}
+function inRange(value,range){
+  if(!value) return false;
+  const d = safeDate(value);
+  if(!d) return false;
+  if(range.start && d < range.start) return false;
+  if(range.end && d > range.end) return false;
+  return true;
+}
+function dateKey(value){
+  const d = safeDate(value);
+  return d ? localDateString(d) : null;
+}
+function dateLabel(key){
+  const d = safeDate(key+"T00:00:00");
+  return d ? d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) : key;
+}
+function selectedPeriodText(range){
+  if(range.type === "all") return "Showing all available records.";
+  return `Showing ${localDateString(range.start)} to ${localDateString(range.end)}.`;
+}
+function destroyChart(id){
+  if(charts[id]){
+    charts[id].destroy();
+    delete charts[id];
+  }
+}
+function makeLineChart(id,labels,data,label){
+  destroyChart(id);
+  const ctx = $(id).getContext("2d");
+  charts[id] = new Chart(ctx,{
+    type:"line",
+    data:{labels,datasets:[{label,data,borderWidth:2,tension:.25,fill:false}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true}},
+      scales:{y:{beginAtZero:true,ticks:{precision:0}}}
+    }
+  });
+}
+function makeStatusChart(labels,data){
+  destroyChart("statusChart");
+  charts.statusChart = new Chart($("statusChart").getContext("2d"),{
+    type:"doughnut",
+    data:{labels,datasets:[{data,borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}}
+  });
+}
+function addCell(row,value){
+  const td = document.createElement("td");
+  td.textContent = value === null || value === undefined || value === "" ? "—" : String(value);
+  row.appendChild(td);
+  return td;
+}
+function addPillCell(row,value){
+  const td = document.createElement("td");
+  const span = document.createElement("span");
+  span.className = "pill";
+  span.textContent = value || "—";
+  td.appendChild(span);
+  row.appendChild(td);
+}
+function setEmptyRow(tbody,colspan,message){
+  tbody.replaceChildren();
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = colspan;
+  td.className = "empty";
+  td.textContent = message;
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+}
+function statusCategory(record){
+  const cs = String(record.commission_status || "").toLowerCase();
+  const vs = String(record.verification_status || "").toLowerCase();
+  if(cs === "reversed" || vs === "rejected") return "reversed";
+  if(cs === "approved" && vs === "verified") return "confirmed";
+  if(cs === "pending" && vs !== "rejected") return "pending";
+  return "other";
+}
+function recordDate(record){
+  return record.order_date || record.created_at || null;
+}
+async function fetchPaged(queryBuilder){
+  let rows = [];
+  let hitLimit = false;
+  for(let offset=0; offset<MAX_ROWS; offset+=PAGE_SIZE){
+    const end = Math.min(offset+PAGE_SIZE-1,MAX_ROWS-1);
+    const {data,error} = await queryBuilder().range(offset,end);
+    if(error) throw error;
+    const batch = data || [];
+    rows = rows.concat(batch);
+    if(batch.length < PAGE_SIZE) break;
+    if(rows.length >= MAX_ROWS){
+      hitLimit = true;
+      break;
+    }
+  }
+  return {rows,hitLimit};
 }
 async function exactCount(table,configure){
-let q=db.from(table).select("id",{count:"exact",head:true});
-if(configure)q=configure(q);
-const {count,error}=await q;
-if(error)throw error;
-return count||0;
+  let q = db.from(table).select("id",{count:"exact",head:true});
+  if(configure) q = configure(q);
+  const {count,error} = await q;
+  if(error) throw error;
+  return count || 0;
 }
 function applyDateFilter(query,column,range){
-if(range.start)query=query.gte(column,range.start.toISOString());
-if(range.end)query=query.lte(column,range.end.toISOString());
-return query;
+  if(range.start) query = query.gte(column,range.start.toISOString());
+  if(range.end) query = query.lte(column,range.end.toISOString());
+  return query;
 }
-
 async function loadPublisherSnapshot(){
-const [total,pending,approved,rejected,active,deleted]=await Promise.all([
-exactCount("publishers",q=>q.eq("is_deleted",false)),
-exactCount("publishers",q=>q.eq("is_deleted",false).eq("status","pending")),
-exactCount("publishers",q=>q.eq("is_deleted",false).eq("status","approved")),
-exactCount("publishers",q=>q.eq("is_deleted",false).eq("status","rejected")),
-exactCount("publishers",q=>q.eq("is_deleted",false).eq("is_active",true)),
-exactCount("publishers",q=>q.eq("is_deleted",true))
-]);
-setText("totalPublishers",numberFormat(total));
-setText("activePublishers",numberFormat(active));
-makeStatusChart(
-["Pending","Approved","Rejected","Other / Unspecified","Deleted"],
-[pending,approved,rejected,Math.max(0,total-pending-approved-rejected),deleted]
-);
+  const nonDeleted = q => q.eq("is_deleted",false);
+  const [
+    total,pending,approved,rejected,active,inactive,deleted
+  ] = await Promise.all([
+    exactCount("publishers",nonDeleted),
+    exactCount("publishers",q=>q.eq("is_deleted",false).eq("status","pending")),
+    exactCount("publishers",q=>q.eq("is_deleted",false).eq("status","approved")),
+    exactCount("publishers",q=>q.eq("is_deleted",false).eq("status","rejected")),
+    exactCount("publishers",q=>q.eq("is_deleted",false).eq("is_active",true)),
+    exactCount("publishers",q=>q.eq("is_deleted",false).eq("is_active",false)),
+    exactCount("publishers",q=>q.eq("is_deleted",true))
+  ]);
+  setText("totalPublishers",numberFormat(total));
+  setText("activePublishers",numberFormat(active));
+  makeStatusChart(
+    ["Pending","Approved","Rejected","Other / Unspecified","Deleted"],
+    [pending,approved,rejected,Math.max(0,total-pending-approved-rejected),deleted]
+  );
 }
-
 async function loadReports(){
-clearError();
-clearWarning();
-$("loadingMessage").style.display="block";
-$("loadingMessage").textContent="Loading reports from Supabase...";
-$("applyBtn").disabled=true;
-$("refreshBtn").disabled=true;
+  clearError();
+  clearWarning();
+  $("loadingMessage").style.display = "block";
+  $("loadingMessage").textContent = "Loading reports from Supabase...";
+  $("applyBtn").disabled = true;
+  $("refreshBtn").disabled = true;
 
-try{
-const range=getRange();
-$("periodLabel").textContent=range.type==="all"
-?"Showing all available records."
-:`Showing ${localDateString(range.start)} to ${localDateString(range.end)}.`;
+  try{
+    const range = getRange();
+    currentRange = range;
+    $("periodLabel").textContent = selectedPeriodText(range);
 
-await loadPublisherSnapshot();
+    await loadPublisherSnapshot();
 
-const [publisherResult,linkResult,clickResult,commissionResult,networkResult]=await Promise.all([
-fetchPaged(()=>applyDateFilter(
-db.from("publishers").select("id,created_at").eq("is_deleted",false).order("created_at",{ascending:false}),
-"created_at",range)),
-fetchPaged(()=>applyDateFilter(
-db.from("publisher_links").select("id,created_at,publisher_id,tracking_code").order("created_at",{ascending:false}),
-"created_at",range)),
-fetchPaged(()=>applyDateFilter(
-db.from("publisher_clicks").select("id,clicked_at,publisher_link_id,publisher_id,tracking_code").order("clicked_at",{ascending:false}),
-"clicked_at",range)),
-fetchPaged(()=>db.from("commission_records")
-.select("id,publisher_id,network_id,conversion_reference,order_reference,order_date,sale_amount,commission_amount,currency,commission_status,verification_status,created_at")
-.order("created_at",{ascending:false})),
-fetchPaged(()=>db.from("affiliate_networks")
-.select("id,network_name,application_status,partnership_status,integration_status,is_active,created_at")
-.order("created_at",{ascending:false}))
-]);
+    const [publisherResult,linkResult,clickResult,commissionResult,networkResult] = await Promise.all([
+      fetchPaged(()=>applyDateFilter(
+        db.from("publishers").select("id,created_at").eq("is_deleted",false).order("created_at",{ascending:false}),
+        "created_at",range
+      )),
+      fetchPaged(()=>applyDateFilter(
+        db.from("publisher_links").select("id,created_at,publisher_id,tracking_code").order("created_at",{ascending:false}),
+        "created_at",range
+      )),
+      fetchPaged(()=>applyDateFilter(
+        db.from("publisher_clicks").select("id,clicked_at,publisher_link_id,publisher_id,tracking_code").order("clicked_at",{ascending:false}),
+        "clicked_at",range
+      )),
+      fetchPaged(()=>db.from("commission_records")
+        .select("id,publisher_id,network_id,conversion_reference,order_reference,order_date,sale_amount,commission_amount,currency,commission_status,verification_status,created_at")
+        .order("created_at",{ascending:false})),
+      fetchPaged(()=>db.from("affiliate_networks")
+        .select("id,network_name,application_status,partnership_status,integration_status,is_active,created_at")
+        .order("created_at",{ascending:false}))
+    ]);
 
-const publishers=publisherResult.rows;
-const links=linkResult.rows;
-const clicks=clickResult.rows;
-const networks=networkResult.rows;
-const commissions=commissionResult.rows.filter(r=>inRange(recordDate(r),range));
+    const publishers = publisherResult.rows;
+    const links = linkResult.rows;
+    const clicks = clickResult.rows;
+    const allCommissionRows = commissionResult.rows;
+    const networks = networkResult.rows;
 
-setText("totalLinks",numberFormat(links.length));
-setText("totalClicks",numberFormat(clicks.length));
-setText("totalRecords",numberFormat(commissions.length));
+    // Commission reporting uses order_date when present, otherwise created_at.
+    const commissions = allCommissionRows.filter(r=>inRange(recordDate(r),range));
 
-const confirmed=commissions.filter(r=>statusCategory(r)==="confirmed");
-const pending=commissions.filter(r=>statusCategory(r)==="pending");
-const reversed=commissions.filter(r=>statusCategory(r)==="reversed");
+    setText("totalLinks",numberFormat(links.length));
+    setText("totalClicks",numberFormat(clicks.length));
+    setText("totalRecords",numberFormat(commissions.length));
 
-setText("confirmedCount",numberFormat(confirmed.length));
-setText("pendingCount",numberFormat(pending.length));
-setText("reversedCount",numberFormat(reversed.length));
+    const confirmed = commissions.filter(r=>statusCategory(r)==="confirmed");
+    const pending = commissions.filter(r=>statusCategory(r)==="pending");
+    const reversed = commissions.filter(r=>statusCategory(r)==="reversed");
 
-renderTrendChart("publisherChart",publishers,"created_at","Registrations",range);
-renderTrendChart("clickChart",clicks,"clicked_at","Clicks",range);
-renderTrendChart("commissionChart",commissions,null,"Commission Records",range,true);
+    setText("confirmedCount",numberFormat(confirmed.length));
+    setText("pendingCount",numberFormat(pending.length));
+    setText("reversedCount",numberFormat(reversed.length));
 
-renderCurrencyTable(commissions);
-renderNetworkTable(networks,commissions);
-renderRecentTable(commissions,networks);
+    renderTrendChart("publisherChart",publishers,"created_at","Registrations",range);
+    renderTrendChart("clickChart",clicks,"clicked_at","Clicks",range);
+    renderTrendChart("commissionChart",commissions,null,"Commission Records",range,true);
 
-const limits=[];
-if(publisherResult.hitLimit)limits.push("Publisher activity");
-if(linkResult.hitLimit)limits.push("Link activity");
-if(clickResult.hitLimit)limits.push("Click activity");
-if(commissionResult.hitLimit)limits.push("Commission records");
-if(networkResult.hitLimit)limits.push("Network records");
+    renderCurrencyTable(commissions);
+    renderNetworkTable(networks,commissions);
+    renderRecentTable(commissions,networks);
 
-if(limits.length){
-showWarning("Data limit reached (10,000 rows) for: "+limits.join(", ")+". Reports incomplete ho sakti hain. Date range chhota karke dobara check karein.");
+    const limits = [];
+    if(publisherResult.hitLimit) limits.push("Publisher activity");
+    if(linkResult.hitLimit) limits.push("Link activity");
+    if(clickResult.hitLimit) limits.push("Click activity");
+    if(commissionResult.hitLimit) limits.push("Commission records");
+    if(networkResult.hitLimit) limits.push("Network records");
+    if(limits.length){
+      showWarning("Data limit reached (10,000 rows) for: "+limits.join(", ")+". Kuch reports incomplete ho sakti hain. Date range chhota karke dobara check karein.");
+    }
+  }catch(error){
+    console.error(error);
+    showError("Reports load nahi ho sake: "+(error.message || "Unknown error")+". Supabase connection, table permissions aur admin access check karein.");
+  }finally{
+    $("loadingMessage").style.display = "none";
+    $("applyBtn").disabled = false;
+    $("refreshBtn").disabled = false;
+  }
 }
-}catch(error){
-console.error(error);
-showError("Reports load nahi ho sake: "+(error.message||"Unknown error")+". Supabase connection, table permissions aur admin access check karein.");
-}finally{
-$("loadingMessage").style.display="none";
-$("applyBtn").disabled=false;
-$("refreshBtn").disabled=false;
-}
-}
-
 function renderTrendChart(chartId,rows,dateColumn,label,range,useRecordDate=false){
-const counts={};
-rows.forEach(row=>{
-const value=useRecordDate?recordDate(row):row[dateColumn];
-const key=dateKey(value);
-if(key)counts[key]=(counts[key]||0)+1;
-});
-let keys=Object.keys(counts).sort();
-if(range.start&&range.end){
-const days=Math.max(1,Math.ceil((range.end-range.start)/86400000)+1);
-if(days<=62){
-keys=[];
-const cursor=new Date(range.start);
-cursor.setHours(0,0,0,0);
-const last=new Date(range.end);
-last.setHours(0,0,0,0);
-while(cursor<=last){
-keys.push(localDateString(cursor));
-cursor.setDate(cursor.getDate()+1);
+  const counts = {};
+  rows.forEach(row=>{
+    const value = useRecordDate ? recordDate(row) : row[dateColumn];
+    const key = dateKey(value);
+    if(key) counts[key] = (counts[key] || 0)+1;
+  });
+  let keys = Object.keys(counts).sort();
+  if(range.start && range.end){
+    const days = Math.max(1,Math.ceil((range.end-range.start)/86400000)+1);
+    if(days <= 62){
+      keys = [];
+      const cursor = new Date(range.start);
+      cursor.setHours(0,0,0,0);
+      const last = new Date(range.end);
+      last.setHours(0,0,0,0);
+      while(cursor<=last){
+        keys.push(localDateString(cursor));
+        cursor.setDate(cursor.getDate()+1);
+      }
+    }
+  }
+  const labels = keys.map(dateLabel);
+  const values = keys.map(k=>counts[k] || 0);
+  makeLineChart(chartId,labels,values,label);
 }
-}
-}
-makeLineChart(chartId,keys.map(dateLabel),keys.map(k=>counts[k]||0),label);
-}
-
 function renderCurrencyTable(records){
-const groups={};
-records.forEach(r=>{
-const currency=String(r.currency||"").trim().toUpperCase()||"Unspecified";
-if(!groups[currency])groups[currency]={confirmed:0,pending:0,reversed:0,total:0};
-const g=groups[currency];
-const amount=Number(r.commission_amount||0);
-g.total++;
-const cat=statusCategory(r);
-if(cat==="confirmed")g.confirmed+=amount;
-else if(cat==="pending")g.pending+=amount;
-else if(cat==="reversed")g.reversed+=amount;
-});
-const body=$("currencyBody");
-body.replaceChildren();
-const keys=Object.keys(groups).sort();
-if(!keys.length){setEmptyRow(body,5,"No commission records found for this period.");return;}
-keys.forEach(currency=>{
-const g=groups[currency];
-const tr=document.createElement("tr");
-addCell(tr,currency);
-addCell(tr,moneyFormat(g.confirmed));
-addCell(tr,moneyFormat(g.pending));
-addCell(tr,moneyFormat(g.reversed));
-addCell(tr,numberFormat(g.total));
-body.appendChild(tr);
-});
+  const groups = {};
+  records.forEach(r=>{
+    const currency = String(r.currency || "").trim().toUpperCase() || "Unspecified";
+    if(!groups[currency]) groups[currency]={confirmed:0,pending:0,reversed:0,total:0};
+    const g=groups[currency];
+    const amount=Number(r.commission_amount || 0);
+    g.total++;
+    const cat=statusCategory(r);
+    if(cat==="confirmed") g.confirmed+=amount;
+    else if(cat==="pending") g.pending+=amount;
+    else if(cat==="reversed") g.reversed+=amount;
+  });
+  const body=$("currencyBody");
+  body.replaceChildren();
+  const keys=Object.keys(groups).sort();
+  if(!keys.length){setEmptyRow(body,5,"No commission records found for this period.");return;}
+  keys.forEach(currency=>{
+    const g=groups[currency];
+    const tr=document.createElement("tr");
+    addCell(tr,currency);
+    addCell(tr,moneyFormat(g.confirmed));
+    addCell(tr,moneyFormat(g.pending));
+    addCell(tr,moneyFormat(g.reversed));
+    addCell(tr,numberFormat(g.total));
+    body.appendChild(tr);
+  });
 }
-
 function renderNetworkTable(networks,records){
-const map=new Map();
-networks.forEach(n=>map.set(n.id,n));
-const groups=new Map();
+  const map=new Map();
+  networks.forEach(n=>map.set(n.id,n));
+  const groups=new Map();
+  records.forEach(r=>{
+    const key=r.network_id && map.has(r.network_id) ? r.network_id : "unknown";
+    if(!groups.has(key)) groups.set(key,{records:[],currencies:{}});
+    const g=groups.get(key);
+    g.records.push(r);
+    if(statusCategory(r)==="confirmed"){
+      const currency=String(r.currency || "").trim().toUpperCase() || "Unspecified";
+      g.currencies[currency]=(g.currencies[currency] || 0)+Number(r.commission_amount || 0);
+    }
+  });
+  const body=$("networkBody");
+  body.replaceChildren();
+  if(!groups.size){setEmptyRow(body,6,"No commission records found for this period.");return;}
 
-records.forEach(r=>{
-const key=r.network_id&&map.has(r.network_id)?r.network_id:"unknown";
-if(!groups.has(key))groups.set(key,{records:[],currencies:{}});
-const g=groups.get(key);
-g.records.push(r);
-if(statusCategory(r)==="confirmed"){
-const currency=String(r.currency||"").trim().toUpperCase()||"Unspecified";
-g.currencies[currency]=(g.currencies[currency]||0)+Number(r.commission_amount||0);
+  const ordered=[...groups.entries()].sort((a,b)=>b[1].records.length-a[1].records.length);
+  ordered.forEach(([key,g])=>{
+    const network=key==="unknown" ? null : map.get(key);
+    const tr=document.createElement("tr");
+    addCell(tr,network ? network.network_name : "Unassigned / Unknown");
+    addPillCell(tr,network ? network.application_status : "—");
+    addPillCell(tr,network ? network.partnership_status : "—");
+    addPillCell(tr,network ? network.integration_status : "—");
+    addCell(tr,numberFormat(g.records.length));
+    const totals=Object.entries(g.currencies).map(([c,v])=>`${c} ${moneyFormat(v)}`).join(" | ");
+    addCell(tr,totals || "No confirmed amount");
+    body.appendChild(tr);
+  });
+
+  // Show saved networks that have no commission records too.
+  networks.filter(n=>!groups.has(n.id)).forEach(n=>{
+    const tr=document.createElement("tr");
+    addCell(tr,n.network_name);
+    addPillCell(tr,n.application_status);
+    addPillCell(tr,n.partnership_status);
+    addPillCell(tr,n.integration_status);
+    addCell(tr,"0");
+    addCell(tr,"—");
+    body.appendChild(tr);
+  });
 }
-});
-
-const body=$("networkBody");
-body.replaceChildren();
-if(!groups.size){
-setEmptyRow(body,6,"No commission records found for this period.");
-return;
-}
-const ordered=[...groups.entries()].sort((a,b)=>b[1].records.length-a[1].records.length);
-ordered.forEach(([key,g])=>{
-const network=key==="unknown"?null:map.get(key);
-const tr=document.createElement("tr");
-addCell(tr,network?network.network_name:"Unassigned / Unknown");
-addPillCell(tr,network?network.application_status:"—");
-addPillCell(tr,network?network.partnership_status:"—");
-addPillCell(tr,network?network.integration_status:"—");
-addCell(tr,numberFormat(g.records.length));
-const totals=Object.entries(g.currencies).map(([c,v])=>`${c} ${moneyFormat(v)}`).join(" | ");
-addCell(tr,totals||"No confirmed amount");
-body.appendChild(tr);
-});
-
-networks.filter(n=>!groups.has(n.id)).forEach(n=>{
-const tr=document.createElement("tr");
-addCell(tr,n.network_name);
-addPillCell(tr,n.application_status);
-addPillCell(tr,n.partnership_status);
-addPillCell(tr,n.integration_status);
-addCell(tr,"0");
-addCell(tr,"—");
-body.appendChild(tr);
-});
-}
-
 function renderRecentTable(records,networks){
-const body=$("recentBody");
-body.replaceChildren();
-const map=new Map(networks.map(n=>[n.id,n.network_name]));
-const recent=[...records].sort((a,b)=>{
-const da=safeDate(recordDate(a))||new Date(0);
-const db=safeDate(recordDate(b))||new Date(0);
-return db-da;
-}).slice(0,15);
-
-if(!recent.length){
-setEmptyRow(body,8,"No commission records found for this period.");
-return;
+  const body=$("recentBody");
+  body.replaceChildren();
+  const map=new Map(networks.map(n=>[n.id,n.network_name]));
+  const recent=[...records].sort((a,b)=>{
+    const da=safeDate(recordDate(a)) || new Date(0);
+    const db=safeDate(recordDate(b)) || new Date(0);
+    return db-da;
+  }).slice(0,15);
+  if(!recent.length){setEmptyRow(body,8,"No commission records found for this period.");return;}
+  recent.forEach(r=>{
+    const tr=document.createElement("tr");
+    const d=safeDate(recordDate(r));
+    addCell(tr,d ? d.toLocaleString() : "—");
+    addCell(tr,r.publisher_id || "—");
+    addCell(tr,(r.network_id && map.get(r.network_id)) || "Unassigned / Unknown");
+    addCell(tr,r.conversion_reference || r.order_reference || "—");
+    const currency=String(r.currency || "").trim().toUpperCase();
+    addCell(tr,`${currency ? currency+" " : ""}${moneyFormat(r.sale_amount)}`);
+    addCell(tr,`${currency ? currency+" " : ""}${moneyFormat(r.commission_amount)}`);
+    addPillCell(tr,r.commission_status);
+    addPillCell(tr,r.verification_status);
+    body.appendChild(tr);
+  });
 }
-recent.forEach(r=>{
-const tr=document.createElement("tr");
-const d=safeDate(recordDate(r));
-const currency=String(r.currency||"").trim().toUpperCase();
-addCell(tr,d?d.toLocaleString():"—");
-addCell(tr,r.publisher_id||"—");
-addCell(tr,(r.network_id&&map.get(r.network_id))||"Unassigned / Unknown");
-addCell(tr,r.conversion_reference||r.order_reference||"—");
-addCell(tr,`${currency?currency+" ":""}${moneyFormat(r.sale_amount)}`);
-addCell(tr,`${currency?currency+" ":""}${moneyFormat(r.commission_amount)}`);
-addPillCell(tr,r.commission_status);
-addPillCell(tr,r.verification_status);
-body.appendChild(tr);
-});
-}
-
 async function checkAdmin(){
-const {data:{user},error:userError}=await db.auth.getUser();
-if(userError||!user){
-window.location.href="admin-login.html";
-return false;
+  const {data:{user},error:userError}=await db.auth.getUser();
+  if(userError || !user){
+    window.location.href="admin-login.html";
+    return false;
+  }
+  setText("adminEmail",user.email || "Admin");
+  const {data,error}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
+  if(error || !data){
+    document.body.innerHTML="<div style='padding:30px;font-family:Arial'><h2>Access Denied</h2><p>This account is not authorized to access the admin reports.</p><p><a href='admin-login.html'>Return to Admin Login</a></p></div>";
+    return false;
+  }
+  return true;
 }
-setText("adminEmail",user.email||"Admin");
-
-const {data,error}=await db.from("admins")
-.select("user_id")
-.eq("user_id",user.id)
-.maybeSingle();
-
-if(error||!data){
-document.body.innerHTML=
-"<div style='padding:30px;font-family:Arial'><h2>Access Denied</h2><p>This account is not authorized to access the admin reports.</p><p><a href='admin-login.html'>Return to Admin Login</a></p></div>";
-return false;
-}
-return true;
-}
-
 function toggleCustomDates(){
-const show=$("rangeSelect").value==="custom";
-$("startField").style.display=show?"flex":"none";
-$("endField").style.display=show?"flex":"none";
+  const show=$("rangeSelect").value==="custom";
+  $("startField").style.display=show?"flex":"none";
+  $("endField").style.display=show?"flex":"none";
 }
-
 $("rangeSelect").addEventListener("change",toggleCustomDates);
 $("applyBtn").addEventListener("click",loadReports);
 $("refreshBtn").addEventListener("click",loadReports);
 
 (async function init(){
-const allowed=await checkAdmin();
-if(!allowed)return;
-const today=localDateString(new Date());
-$("startDate").value=today;
-$("endDate").value=today;
-await loadReports();
+  const allowed=await checkAdmin();
+  if(!allowed) return;
+  const today=localDateString(new Date());
+  $("startDate").value=today;
+  $("endDate").value=today;
+  await loadReports();
 })();
 </script>
 </body>
