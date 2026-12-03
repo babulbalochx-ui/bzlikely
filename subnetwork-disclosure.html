@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BZlikely Subnetwork Disclosure explaining our publisher network model, publisher responsibilities, traffic quality standards and compliance principles.">
+<meta name="theme-color" content="#101a35">
+<title>Subnetwork Disclosure | BZlikely</title>
+
+<style>
+:root{
+--navy:#101a35;
+--blue:#3867f5;
+--green:#16b88a;
+--ink:#17233d;
+--muted:#69758c;
+--line:#e8edf5;
+--bg:#f6f8fd;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+color:var(--ink);
+background:#fff;
+line-height:1.7;
+}
+a{text-decoration:none;color:inherit}
+.wrap{width:min(1050px,calc(100% - 36px));margin:auto}
+
+header{
+position:sticky;
+top:0;
+z-index:10;
+background:#ffffffed;
+backdrop-filter:blur(12px);
+border-bottom:1px solid var(--line);
+}
+.nav{
+min-height:72px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+}
+.brand{
+display:flex;
+align-items:center;
+gap:10px;
+font-size:22px;
+font-weight:900;
+letter-spacing:-1px;
+}
+.logo{
+width:38px;
+height:38px;
+border-radius:12px;
+display:grid;
+place-items:center;
+color:white;
+background:linear-gradient(135deg,var(--blue),var(--green));
+}
+.back{
+font-size:13px;
+font-weight:800;
+color:var(--blue);
+}
+
+.hero{
+padding:65px 0;
+background:
+radial-gradient(circle at 90% 15%,#dceaff 0,transparent 30%),
+linear-gradient(135deg,#fbfcff,#f4f7ff);
+}
+.eyebrow{
+display:inline-block;
+padding:8px 13px;
+border-radius:30px;
+background:#eaf1ff;
+color:#3158d7;
+font-size:11px;
+font-weight:900;
+letter-spacing:1px;
+}
+h1{
+font-size:clamp(34px,6vw,53px);
+line-height:1.15;
+letter-spacing:-2px;
+color:var(--navy);
+margin:18px 0 12px;
+}
+.hero p{
+max-width:760px;
+font-size:15px;
+color:var(--muted);
+line-height:1.9;
+margin:0;
+}
+.updated{
+margin-top:18px;
+font-size:12px;
+color:#8792a5;
+}
+
+.content{padding:55px 0 75px}
+.intro{
+padding:22px;
+border:1px solid #dce8ff;
+background:#f5f8ff;
+border-radius:16px;
+margin-bottom:30px;
+}
+.intro strong{
+display:block;
+color:#254bb1;
+margin-bottom:7px;
+}
+.intro p{
+font-size:14px;
+color:var(--muted);
+margin:0;
+}
+
+.policy-section{
+padding:25px 0;
+border-bottom:1px solid var(--line);
+}
+.policy-section:last-child{border-bottom:0}
+h2{
+font-size:21px;
+color:var(--navy);
+letter-spacing:-.5px;
+margin:0 0 13px;
+}
+h3{
+font-size:15px;
+color:var(--ink);
+margin:19px 0 7px;
+}
+p{
+font-size:14px;
+color:var(--muted);
+margin:0 0 12px;
+}
+ul{
+padding-left:22px;
+margin:10px 0;
+}
+li{
+font-size:14px;
+color:var(--muted);
+margin:8px 0;
+}
+.notice{
+padding:19px;
+background:#fff9eb;
+border:1px solid #f4e4b9;
+border-radius:13px;
+margin-top:15px;
+}
+.notice strong{color:#8a6115}
+.notice p{margin:6px 0 0}
+
+footer{
+border-top:1px solid var(--line);
+padding:25px 0;
+font-size:12px;
+color:var(--muted);
+}
+.footer-inner{
+display:flex;
+justify-content:space-between;
+gap:15px;
+flex-wrap:wrap;
+}
+footer a{color:var(--blue);font-weight:700}
+
+@media(max-width:560px){
+.nav{min-height:65px}
+.brand{font-size:20px}
+.hero{padding:48px 0}
+.content{padding:35px 0 55px}
+h2{font-size:19px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap nav">
+<a class="brand" href="index.html">
+<span class="logo">B</span>
+BZlikely
+</a>
+<a class="back" href="index.html">← Back to Home</a>
+</div>
+</header>
+
+<main>
+
+<section class="hero">
+<div class="wrap">
+<div class="eyebrow">TRANSPARENCY & COMPLIANCE</div>
+<h1>Subnetwork Disclosure</h1>
+<p>
+BZlikely aims to operate as a publisher subnetwork,
+connecting independent publishers with authorized
+affiliate programs and partnership opportunities.
+This disclosure explains our intended operating model,
+publisher responsibilities and compliance principles.
+</p>
+<div class="updated">Last updated: December 3, 2026</div>
+</div>
+</section>
+
+<section class="content">
+<div class="wrap">
+
+<div class="intro">
+<strong>Our Partnership Status</strong>
+<p>
+BZlikely is currently establishing affiliate network
+partnerships and technical integrations. This disclosure
+describes our operating standards and intended practices.
+It does not mean that any particular network or brand
+has approved or authorized BZlikely.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>1. What Is BZlikely?</h2>
+<p>
+BZlikely is developing a publisher-first affiliate
+subnetwork platform. Our intended model is to work
+with affiliate networks and authorized advertisers
+while managing independent publishers who promote
+approved offers.
+</p>
+<p>
+Where a network permits subnetwork participation,
+BZlikely may manage publisher onboarding, publisher
+identification, promotional source information,
+compliance monitoring and reporting.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>2. Publisher Participation</h2>
+<p>
+Publishers who apply to BZlikely may be required
+to provide accurate account information and details
+about their promotional activities.
+</p>
+<p>Depending on the applicable partner requirements, this may include:</p>
+<ul>
+<li>Publisher name and account information.</li>
+<li>Websites, social media pages, groups or other promotional channels.</li>
+<li>Descriptions of intended promotional methods.</li>
+<li>Additional information reasonably required for compliance review.</li>
+</ul>
+<p>
+Account registration does not guarantee acceptance,
+affiliate campaign access or permission to promote
+any particular advertiser.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>3. Promotional Sources and Traffic Transparency</h2>
+<p>
+Publishers must accurately disclose the websites,
+social media accounts and other traffic sources
+they use to promote affiliate offers.
+</p>
+<p>
+Publishers must not conceal, misrepresent or deliberately
+change the origin of their promotional traffic.
+Where required by an affiliate partner, BZlikely will
+provide publisher or source identifiers and other
+available tracking information in accordance with
+the partner's technical requirements.
+</p>
+<p>
+Publishers must obtain approval before using any
+promotional source or method that requires prior
+authorization under the applicable program rules.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>4. Prohibited Activities</h2>
+<p>
+Publishers must comply with applicable laws, advertiser
+terms and affiliate network policies. Prohibited
+activities may include, but are not limited to:
+</p>
+<ul>
+<li>Fake, automated, incentivized or otherwise prohibited traffic.</li>
+<li>Cookie stuffing, cookie dropping or unauthorized tracking manipulation.</li>
+<li>Fraudulent transactions, leads, orders or conversion activity.</li>
+<li>Brand bidding, trademark misuse or ad hijacking where prohibited.</li>
+<li>Misleading advertisements, false claims or deceptive promotions.</li>
+<li>Hiding or misrepresenting traffic sources.</li>
+<li>Unauthorized use of advertiser names, logos or creative materials.</li>
+<li>Spam or unsolicited promotional messages where prohibited.</li>
+<li>Promoting restricted products or offers in violation of applicable rules.</li>
+<li>Sub-subnetworking or passing referrals through another subnetwork where prohibited by the partner.</li>
+</ul>
+</div>
+
+<div class="policy-section">
+<h2>5. Publisher Responsibilities</h2>
+<p>
+Each publisher is responsible for ensuring that their
+promotional activities comply with the relevant
+advertiser terms, affiliate network policies and
+applicable laws.
+</p>
+<p>Publishers must:</p>
+<ul>
+<li>Provide truthful and current account information.</li>
+<li>Use only authorized affiliate links and promotional materials.</li>
+<li>Follow the rules applicable to each advertiser and campaign.</li>
+<li>Respect intellectual property and trademark rights.</li>
+<li>Respond to reasonable compliance enquiries.</li>
+<li>Immediately stop any activity that has been prohibited or suspended.</li>
+<li>Report suspected tracking abuse, fraud or policy violations.</li>
+</ul>
+</div>
+
+<div class="policy-section">
+<h2>6. Monitoring and Compliance</h2>
+<p>
+BZlikely intends to review publisher information,
+promotional sources and available activity records
+to identify potential policy violations and traffic
+quality concerns.
+</p>
+<p>
+Depending on the available systems and partner
+requirements, compliance measures may include:
+</p>
+<ul>
+<li>Reviewing publisher applications and promotional sources.</li>
+<li>Checking reported clicks, conversions and available partner data.</li>
+<li>Requesting explanations or additional information.</li>
+<li>Restricting access to specific campaigns or promotional sources.</li>
+<li>Suspending or terminating publisher accounts where justified.</li>
+<li>Cooperating with affiliate network investigations and compliance requests.</li>
+</ul>
+<p>
+Monitoring capabilities may vary depending on the
+technical tools and information made available by
+each affiliate partner.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>7. Violations and Enforcement</h2>
+<p>
+If a publisher is suspected of violating applicable
+rules, BZlikely may review the available information
+and take appropriate action.
+</p>
+<p>Possible actions include:</p>
+<ul>
+<li>Requesting clarification or supporting information.</li>
+<li>Issuing a warning.</li>
+<li>Restricting promotional activity.</li>
+<li>Suspending or deactivating the publisher account.</li>
+<li>Terminating access to BZlikely services.</li>
+<li>Reporting relevant activity to the applicable affiliate partner.</li>
+</ul>
+<p>
+Where a partner requires specific response times,
+reporting procedures or enforcement actions, BZlikely
+will follow those requirements once the relevant
+partnership is active.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>8. Tracking and Reporting</h2>
+<p>
+BZlikely is developing systems to manage publisher
+identifiers, tracking links and available activity records.
+Actual click, conversion and commission reporting
+depends on successful technical integration and
+data received from the relevant affiliate partner.
+</p>
+<p>
+A click record alone does not establish that a sale
+occurred or that a commission is payable. Commission
+approval, reversals and payment eligibility are
+determined according to the applicable partner terms.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>9. Subnetwork Structure</h2>
+<p>
+BZlikely intends to manage its own independent
+publishers directly. Publishers must not create
+unauthorized layers of subpublishers or operate
+additional subnetworks under BZlikely unless the
+relevant affiliate partner expressly permits such
+an arrangement in writing.
+</p>
+<p>
+Each publisher must follow the account and source
+identification requirements communicated by BZlikely
+and the applicable affiliate network.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>10. Affiliate Network Requirements</h2>
+<p>
+BZlikely recognizes that each affiliate network and
+advertiser may impose different requirements for
+subnetwork participation, publisher approval,
+traffic sources, tracking, reporting and compliance.
+</p>
+<p>
+Where requirements differ, the applicable affiliate
+network and advertiser terms take priority over
+general descriptions on this page.
+</p>
+<p>
+BZlikely will not represent a network or advertiser
+as an active partner unless the relevant authorization
+or relationship has actually been established.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>11. Changes to This Disclosure</h2>
+<p>
+BZlikely may update this disclosure as its platform,
+partnerships, technical capabilities and compliance
+requirements develop.
+</p>
+<p>
+The latest version will be published on this page.
+Publishers are responsible for reviewing applicable
+updates and following the current requirements.
+</p>
+</div>
+
+<div class="policy-section">
+<h2>12. Contact Us</h2>
+<p>
+For questions about this disclosure, publisher
+compliance or affiliate partnership enquiries,
+please contact:
+</p>
+<p>
+<strong>BZlikely</strong><br>
+Email:
+<a href="mailto:bzlikelybusiness@gmail.com" style="color:#3867f5">
+bzlikelybusiness@gmail.com
+</a>
+</p>
+</div>
+
+<div class="notice">
+<strong>Important Notice</strong>
+<p>
+This disclosure describes BZlikely's intended
+subnetwork operating standards. It does not replace
+the terms, policies or written approval of any
+affiliate network or advertiser. Actual operating
+procedures will be implemented according to the
+partnerships and technical capabilities available
+to BZlikely.
+</p>
+</div>
+
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap footer-inner">
+<span>© <span id="year"></span> BZlikely. All rights reserved.</span>
+<div>
+<a href="index.html">Home</a>
+&nbsp; | &nbsp;
+<a href="privacy-policy.html">Privacy Policy</a>
+&nbsp; | &nbsp;
+<a href="terms-and-conditions.html">Terms</a>
+</div>
+</div>
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+new Date().getFullYear();
+</script>
+
+</body>
+</html>
