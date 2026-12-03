@@ -4,8 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="BZlikely connects publishers with brands and affiliate partnership opportunities worldwide.">
-<title>BZlikely | Connect. Grow. Earn.</title>
+
+<meta name="description" content="BZlikely is building a publisher-first affiliate subnetwork connecting publishers with authorized brands and affiliate partnership opportunities worldwide.">
+
+<meta name="theme-color" content="#101a35">
+
+<title>BZlikely | Connect. Grow. Succeed.</title>
 
 <style>
 :root{
@@ -19,221 +23,543 @@
 --bg:#f6f8fd;
 --white:#fff;
 }
+
 *{box-sizing:border-box}
+
 html{scroll-behavior:smooth}
+
 body{
 margin:0;
 font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
 color:var(--ink);
 background:#fff;
 }
+
 a{text-decoration:none;color:inherit}
-.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+
+.wrap{
+width:min(1120px,calc(100% - 36px));
+margin:auto;
+}
 
 header{
-position:sticky;top:0;z-index:20;
+position:sticky;
+top:0;
+z-index:20;
 background:#ffffffed;
 backdrop-filter:blur(14px);
 border-bottom:1px solid var(--line);
 }
+
 .nav{
-height:76px;display:flex;align-items:center;
-justify-content:space-between;gap:20px;
+min-height:76px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:20px;
 }
+
 .brand{
-display:flex;align-items:center;gap:10px;
-font-size:23px;font-weight:900;letter-spacing:-1px;
+display:flex;
+align-items:center;
+gap:10px;
+font-size:23px;
+font-weight:900;
+letter-spacing:-1px;
 }
+
 .logo{
-width:39px;height:39px;border-radius:13px;
-display:grid;place-items:center;color:white;
+width:39px;
+height:39px;
+border-radius:13px;
+display:grid;
+place-items:center;
+color:white;
 background:linear-gradient(135deg,var(--blue),var(--green));
 box-shadow:0 5px 16px #3867f540;
 }
-.navlinks{display:flex;gap:23px;font-size:13px;font-weight:700;color:#58647b}
+
+.navlinks{
+display:flex;
+gap:21px;
+font-size:13px;
+font-weight:700;
+color:#58647b;
+}
+
 .navlinks a:hover{color:var(--blue)}
-.actions{display:flex;gap:9px;align-items:center}
+
+.actions{
+display:flex;
+gap:9px;
+align-items:center;
+}
+
 .btn{
-display:inline-flex;align-items:center;justify-content:center;
-gap:8px;padding:13px 19px;border-radius:11px;
-font-weight:800;font-size:13px;border:0;cursor:pointer;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:8px;
+padding:13px 19px;
+border-radius:11px;
+font-weight:800;
+font-size:13px;
+border:0;
+cursor:pointer;
 transition:.2s;
 }
+
 .btn:hover{transform:translateY(-2px)}
+
 .primary{
 background:linear-gradient(110deg,var(--blue),#5b83ff);
-color:white;box-shadow:0 7px 20px #3867f52b;
+color:white;
+box-shadow:0 7px 20px #3867f52b;
 }
-.secondary{background:#edf2ff;color:#3158d7}
-.outline{border:1px solid var(--line);background:white;color:var(--ink)}
+
+.secondary{
+background:#edf2ff;
+color:#3158d7;
+}
+
+.outline{
+border:1px solid var(--line);
+background:white;
+color:var(--ink);
+}
+
+.early-access{
+background:#edf7ff;
+border-bottom:1px solid #dcecff;
+padding:12px 0;
+}
+
+.early-inner{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:10px;
+text-align:center;
+flex-wrap:wrap;
+font-size:12px;
+line-height:1.7;
+color:#31558c;
+}
+
+.early-inner strong{color:#2148a2}
+
+.early-dot{
+width:8px;
+height:8px;
+border-radius:50%;
+background:var(--green);
+flex-shrink:0;
+}
 
 .hero{
-position:relative;overflow:hidden;
+position:relative;
+overflow:hidden;
 padding:88px 0 82px;
 background:
 radial-gradient(circle at 85% 20%,#dceaff 0,transparent 28%),
 radial-gradient(circle at 5% 90%,#e0f9ef 0,transparent 27%),
 linear-gradient(135deg,#fbfcff,#f5f8ff);
 }
+
 .hero-grid{
-display:grid;grid-template-columns:1.08fr .92fr;
-align-items:center;gap:55px;
+display:grid;
+grid-template-columns:1.08fr .92fr;
+align-items:center;
+gap:55px;
 }
+
 .eyebrow{
-display:inline-flex;align-items:center;gap:9px;
-padding:9px 14px;border-radius:40px;
-background:#eaf1ff;color:#3158d7;
-font-size:11px;font-weight:900;letter-spacing:1px;
+display:inline-flex;
+align-items:center;
+gap:9px;
+padding:9px 14px;
+border-radius:40px;
+background:#eaf1ff;
+color:#3158d7;
+font-size:11px;
+font-weight:900;
+letter-spacing:1px;
 }
-.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+
+.dot{
+width:8px;
+height:8px;
+border-radius:50%;
+background:var(--green);
+}
+
 h1{
 font-size:clamp(43px,6vw,69px);
-line-height:1.06;letter-spacing:-3.5px;
-margin:23px 0 18px;color:var(--navy);
+line-height:1.06;
+letter-spacing:-3.5px;
+margin:23px 0 18px;
+color:var(--navy);
 }
+
 h1 span{
 background:linear-gradient(100deg,var(--blue),var(--green));
--webkit-background-clip:text;background-clip:text;color:transparent;
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
 }
+
 .lead{
-font-size:17px;line-height:1.8;
-color:var(--muted);max-width:560px;
+font-size:17px;
+line-height:1.8;
+color:var(--muted);
+max-width:560px;
 }
-.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:29px}
-.note{font-size:12px;color:#8994a8;margin-top:19px;line-height:1.7}
+
+.hero-buttons{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+margin-top:29px;
+}
+
+.note{
+font-size:12px;
+color:#8994a8;
+margin-top:19px;
+line-height:1.8;
+}
 
 .visual{
 background:linear-gradient(145deg,#152449,#263e75);
-border-radius:26px;padding:25px;color:white;
+border-radius:26px;
+padding:25px;
+color:white;
 box-shadow:0 28px 70px #15244930;
-position:relative;overflow:hidden;
+position:relative;
+overflow:hidden;
 }
+
 .visual:before{
-content:"";position:absolute;width:240px;height:240px;
-background:#3867f5;border-radius:50%;
-filter:blur(80px);opacity:.35;right:-100px;top:-100px;
+content:"";
+position:absolute;
+width:240px;
+height:240px;
+background:#3867f5;
+border-radius:50%;
+filter:blur(80px);
+opacity:.35;
+right:-100px;
+top:-100px;
 }
-.visual-content{position:relative;z-index:1}
-.visual-head{display:flex;justify-content:space-between;align-items:center}
-.visual-title{font-size:17px;font-weight:850}
-.live{
-font-size:10px;background:#1a9e7c;color:white;
-padding:7px 10px;border-radius:20px;font-weight:800;
+
+.visual-content{
+position:relative;
+z-index:1;
 }
+
+.visual-head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+}
+
+.visual-title{
+font-size:17px;
+font-weight:850;
+}
+
+.platform-tag{
+font-size:10px;
+background:#1a9e7c;
+color:white;
+padding:7px 10px;
+border-radius:20px;
+font-weight:800;
+}
+
 .visual-message{
-margin-top:28px;padding:22px;
-border:1px solid #ffffff25;background:#ffffff10;
+margin-top:28px;
+padding:22px;
+border:1px solid #ffffff25;
+background:#ffffff10;
 border-radius:18px;
 }
-.visual-message h2{font-size:25px;line-height:1.3;margin:0 0 10px}
-.visual-message p{font-size:13px;line-height:1.7;color:#d0d9ee;margin:0}
-.visual-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
-.visual-item{
-background:#ffffff12;border:1px solid #ffffff20;
-border-radius:13px;padding:15px;
+
+.visual-message h2{
+font-size:25px;
+line-height:1.3;
+margin:0 0 10px;
 }
-.visual-item strong{display:block;font-size:14px;margin:9px 0 5px}
-.visual-item span{font-size:11px;color:#c5d1e8}
+
+.visual-message p{
+font-size:13px;
+line-height:1.7;
+color:#d0d9ee;
+margin:0;
+}
+
+.visual-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:11px;
+margin-top:14px;
+}
+
+.visual-item{
+background:#ffffff12;
+border:1px solid #ffffff20;
+border-radius:13px;
+padding:15px;
+}
+
+.visual-item strong{
+display:block;
+font-size:14px;
+margin:9px 0 5px;
+}
+
+.visual-item span{
+font-size:11px;
+color:#c5d1e8;
+}
+
 .symbol{font-size:23px}
 
 section{padding:78px 0}
+
 .soft{background:var(--bg)}
+
 .section-head{
-max-width:680px;text-align:center;
+max-width:680px;
+text-align:center;
 margin:0 auto 40px;
 }
+
 .kicker{
-color:var(--blue);font-size:11px;
-font-weight:900;letter-spacing:1.5px;
+color:var(--blue);
+font-size:11px;
+font-weight:900;
+letter-spacing:1.5px;
 text-transform:uppercase;
 }
+
 .section-head h2{
 font-size:clamp(29px,4vw,39px);
-letter-spacing:-1.6px;margin:12px 0;
+letter-spacing:-1.6px;
+margin:12px 0;
 color:var(--navy);
 }
+
 .section-head p{
-font-size:14px;line-height:1.8;color:var(--muted);
+font-size:14px;
+line-height:1.8;
+color:var(--muted);
 }
 
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid3{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:18px;
+}
+
 .card{
-background:white;border:1px solid var(--line);
-border-radius:19px;padding:25px;
+background:white;
+border:1px solid var(--line);
+border-radius:19px;
+padding:25px;
 transition:.2s;
 }
+
 .card:hover{
 transform:translateY(-4px);
 box-shadow:0 15px 35px #172b4d0d;
 }
-.card-icon{
-width:49px;height:49px;border-radius:15px;
-display:grid;place-items:center;
-background:#edf2ff;font-size:23px;
-}
-.card h3{font-size:17px;margin:18px 0 9px}
-.card p{font-size:13px;color:var(--muted);line-height:1.8;margin:0}
 
-.workflow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.step{
-background:white;border:1px solid var(--line);
-padding:24px;border-radius:18px;
+.card-icon{
+width:49px;
+height:49px;
+border-radius:15px;
+display:grid;
+place-items:center;
+background:#edf2ff;
+font-size:23px;
 }
+
+.card h3{
+font-size:17px;
+margin:18px 0 9px;
+}
+
+.card p{
+font-size:13px;
+color:var(--muted);
+line-height:1.8;
+margin:0;
+}
+
+.workflow{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:18px;
+}
+
+.step{
+background:white;
+border:1px solid var(--line);
+padding:24px;
+border-radius:18px;
+}
+
 .number{
-width:36px;height:36px;border-radius:12px;
-display:grid;place-items:center;
-background:#edf2ff;color:var(--blue);
+width:36px;
+height:36px;
+border-radius:12px;
+display:grid;
+place-items:center;
+background:#edf2ff;
+color:var(--blue);
 font-weight:900;
 }
-.step h3{font-size:16px;margin:17px 0 9px}
-.step p{font-size:13px;color:var(--muted);line-height:1.8;margin:0}
+
+.step h3{
+font-size:16px;
+margin:17px 0 9px;
+}
+
+.step p{
+font-size:13px;
+color:var(--muted);
+line-height:1.8;
+margin:0;
+}
+
+.status-box{
+margin-top:28px;
+padding:22px;
+border:1px solid #dce8ff;
+background:#f5f8ff;
+border-radius:16px;
+text-align:center;
+}
+
+.status-box strong{
+display:block;
+font-size:14px;
+color:#254bb1;
+margin-bottom:7px;
+}
+
+.status-box p{
+font-size:13px;
+line-height:1.8;
+color:var(--muted);
+margin:0;
+}
 
 .partner-box{
-border-radius:24px;padding:42px;
+border-radius:24px;
+padding:42px;
 background:linear-gradient(125deg,#142347,#284c86);
-color:white;display:flex;justify-content:space-between;
-align-items:center;gap:25px;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:25px;
 }
-.partner-box h2{font-size:32px;letter-spacing:-1px;margin:0 0 12px}
-.partner-box p{font-size:14px;line-height:1.8;color:#d3def2;max-width:570px;margin:0}
-.partner-box .btn{background:white;color:#2448c9;white-space:nowrap}
+
+.partner-box h2{
+font-size:32px;
+letter-spacing:-1px;
+margin:0 0 12px;
+}
+
+.partner-box p{
+font-size:14px;
+line-height:1.8;
+color:#d3def2;
+max-width:570px;
+margin:0;
+}
+
+.partner-box .btn{
+background:white;
+color:#2448c9;
+white-space:nowrap;
+}
 
 .info{
-background:white;border:1px solid var(--line);
-border-radius:18px;padding:25px;
+background:white;
+border:1px solid var(--line);
+border-radius:18px;
+padding:25px;
 }
+
 .info h3{margin:0 0 10px}
-.info p{font-size:13px;color:var(--muted);line-height:1.8;margin:0}
+
+.info p{
+font-size:13px;
+color:var(--muted);
+line-height:1.8;
+margin:0;
+}
 
 footer{
 padding:40px 0 28px;
 border-top:1px solid var(--line);
-font-size:12px;color:var(--muted);
+font-size:12px;
+color:var(--muted);
 }
+
 .footer-grid{
-display:grid;grid-template-columns:1.2fr 1fr 1fr;
+display:grid;
+grid-template-columns:1.2fr 1fr 1fr;
 gap:30px;
 }
-.footer-brand{font-size:23px;color:var(--navy);font-weight:900}
-footer h4{color:var(--ink);margin:0 0 13px}
-footer a{display:block;margin:10px 0}
+
+.footer-brand{
+font-size:23px;
+color:var(--navy);
+font-weight:900;
+}
+
+footer h4{
+color:var(--ink);
+margin:0 0 13px;
+}
+
+footer a{
+display:block;
+margin:10px 0;
+}
+
 footer a:hover{color:var(--blue)}
+
 .copyright{
 border-top:1px solid var(--line);
-margin-top:28px;padding-top:20px;
-display:flex;justify-content:space-between;
-gap:15px;flex-wrap:wrap;
+margin-top:28px;
+padding-top:20px;
+display:flex;
+justify-content:space-between;
+gap:15px;
+flex-wrap:wrap;
 }
-.disclosure{line-height:1.8;max-width:750px;margin-top:14px}
+
+.disclosure{
+line-height:1.8;
+max-width:800px;
+margin-top:14px;
+}
 
 @media(max-width:850px){
 .navlinks{display:none}
 .hero-grid{grid-template-columns:1fr;gap:35px}
 .grid3,.workflow{grid-template-columns:1fr 1fr}
 }
+
 @media(max-width:560px){
 .wrap{width:calc(100% - 28px)}
-.nav{height:67px}
+.nav{min-height:67px}
 .brand{font-size:20px}
 .actions .outline{display:none}
 .btn{padding:12px 14px;font-size:12px}
@@ -245,6 +571,7 @@ h1{letter-spacing:-2px}
 .partner-box .btn{margin-top:22px}
 .footer-grid{grid-template-columns:1fr 1fr}
 .footer-grid>div:first-child{grid-column:1/-1}
+.early-inner{font-size:11px}
 }
 </style>
 </head>
@@ -253,8 +580,10 @@ h1{letter-spacing:-2px}
 
 <header>
 <div class="wrap nav">
+
 <a class="brand" href="index.html">
-<span class="logo">B</span>BZlikely
+<span class="logo">B</span>
+BZlikely
 </a>
 
 <nav class="navlinks">
@@ -267,10 +596,19 @@ h1{letter-spacing:-2px}
 
 <div class="actions">
 <a class="btn outline" href="publisher-login.html">Login</a>
-<a class="btn primary" href="publisher-registration.html">Create Account</a>
+<a class="btn primary" href="publisher-registration.html">Join as Publisher</a>
 </div>
+
 </div>
 </header>
+
+<div class="early-access">
+<div class="wrap early-inner">
+<span class="early-dot"></span>
+<strong>Publisher Early Access</strong>
+<span>Applications are welcome. Campaign availability depends on affiliate network and brand approvals.</span>
+</div>
+</div>
 
 <main>
 
@@ -278,68 +616,86 @@ h1{letter-spacing:-2px}
 <div class="wrap hero-grid">
 
 <div>
-<div class="eyebrow"><span class="dot"></span> CONNECTING BRANDS & PUBLISHERS</div>
 
-<h1>Grow Together.<br><span>Connect Better.</span></h1>
+<div class="eyebrow">
+<span class="dot"></span>
+PUBLISHER-FIRST AFFILIATE NETWORK
+</div>
+
+<h1>
+Grow Together.<br>
+<span>Connect Better.</span>
+</h1>
 
 <p class="lead">
-BZlikely is building a publisher-first affiliate platform
-designed to connect publishers with brands and approved
-affiliate partnership opportunities around the world.
+BZlikely is building a publisher-first affiliate subnetwork
+designed to connect independent publishers with authorized
+brands and affiliate partnership opportunities around the world.
 </p>
 
 <div class="hero-buttons">
+
 <a class="btn primary" href="publisher-registration.html">
-Create Affiliate Account →
+Apply as a Publisher →
 </a>
+
 <a class="btn secondary" href="publisher-login.html">
 Login to Your Account
 </a>
+
 </div>
 
 <div class="note">
-Join our publisher network and stay informed about future
-brand partnership opportunities. Actual offers will appear
-only after partner approval.
+Join BZlikely and submit your publisher application.
+Access to affiliate campaigns and tracking integrations
+will depend on partner approvals and availability.
 </div>
+
 </div>
 
 <div class="visual">
+
 <div class="visual-content">
+
 <div class="visual-head">
 <div class="visual-title">Welcome to BZlikely</div>
-<span class="live">OUR PLATFORM</span>
+<span class="platform-tag">EARLY ACCESS</span>
 </div>
 
 <div class="visual-message">
 <h2>One Network.<br>More Opportunities.</h2>
 <p>
 Bringing publishers and brands closer through
-transparent affiliate partnerships.
+transparent and authorized affiliate partnerships.
 </p>
 </div>
 
 <div class="visual-grid">
+
 <div class="visual-item">
 <div class="symbol">🤝</div>
 <strong>Brand Partners</strong>
 <span>Building connections</span>
 </div>
+
 <div class="visual-item">
 <div class="symbol">🌍</div>
 <strong>Global Publishers</strong>
 <span>Growing together</span>
 </div>
+
 <div class="visual-item">
 <div class="symbol">🔗</div>
 <strong>Affiliate Links</strong>
-<span>Tracking integrations</span>
+<span>Partner integrations</span>
 </div>
+
 <div class="visual-item">
 <div class="symbol">📊</div>
-<strong>Clear Reporting</strong>
-<span>Transparent information</span>
+<strong>Reporting</strong>
+<span>Partner data and records</span>
 </div>
+
 </div>
 </div>
 </div>
@@ -349,22 +705,24 @@ transparent affiliate partnerships.
 
 <section id="partners">
 <div class="wrap">
+
 <div class="section-head">
 <div class="kicker">Brand Partnerships</div>
 <h2>Connecting With Brands</h2>
 <p>
-Our goal is to establish partnerships with brands and
-affiliate networks so publishers can access authorized
-promotional opportunities.
+Our goal is to establish partnerships with brands
+and affiliate networks so publishers can access
+authorized promotional opportunities.
 </p>
 </div>
 
 <div class="grid3">
+
 <article class="card">
 <div class="card-icon">🤝</div>
 <h3>Brand Connections</h3>
 <p>
-We aim to work directly with brands and affiliate networks
+We aim to work with brands and affiliate networks
 to develop reliable partnership opportunities.
 </p>
 </article>
@@ -373,8 +731,8 @@ to develop reliable partnership opportunities.
 <div class="card-icon">🌐</div>
 <h3>Network Expansion</h3>
 <p>
-We are working toward building relationships with
-affiliate programs and international partners.
+We are establishing relationships with affiliate
+programs and international partners.
 </p>
 </article>
 
@@ -382,107 +740,134 @@ affiliate programs and international partners.
 <div class="card-icon">📋</div>
 <h3>Approved Opportunities</h3>
 <p>
-Only authorized offers and verified partnership terms
-will be presented to our publishers.
+Only authorized offers and applicable partnership
+terms will be presented to eligible publishers.
 </p>
 </article>
+
 </div>
 </div>
 </section>
 
 <section id="publishers" class="soft">
 <div class="wrap">
+
 <div class="section-head">
 <div class="kicker">Publisher Network</div>
 <h2>Built For Publishers</h2>
 <p>
-A platform designed to help publishers manage their
-affiliate activities and access future approved opportunities.
+BZlikely is developing tools to help publishers
+manage their accounts and affiliate activities
+through one central platform.
 </p>
 </div>
 
 <div class="grid3">
+
 <article class="card">
 <div class="card-icon">🔗</div>
 <h3>Link Management</h3>
 <p>
-A central place for publishers to manage affiliate
-links when supported partner integrations are available.
+Manage publisher links through available partner
+integrations when campaigns are approved and active.
 </p>
 </article>
 
 <article class="card">
 <div class="card-icon">📈</div>
-<h3>Performance Reporting</h3>
+<h3>Performance Records</h3>
 <p>
-Understand clicks, sales and commission statuses
-through available verified partner data.
+View available click records and, when supported
+partner data is connected, verified sales and
+commission information.
 </p>
 </article>
 
 <article class="card">
 <div class="card-icon">💳</div>
-<h3>Payment Management</h3>
+<h3>Payment Information</h3>
 <p>
-View payment details and payout status through
-the publisher account system.
+Manage your submitted payment details and view
+applicable payment records and statuses.
+Actual payouts depend on verified commissions
+and available payment arrangements.
 </p>
 </article>
+
 </div>
 
 <div style="text-align:center;margin-top:32px">
 <a class="btn primary" href="publisher-registration.html">
-Join BZlikely as a Publisher →
+Apply to Join BZlikely →
 </a>
 </div>
+
 </div>
 </section>
 
 <section id="how">
 <div class="wrap">
+
 <div class="section-head">
 <div class="kicker">How It Works</div>
 <h2>A Simple Partnership Journey</h2>
 <p>
-Our intended process focuses on building trusted
-relationships between brands and publishers.
+Our process is designed to build trusted relationships
+between BZlikely, its affiliate partners and publishers.
 </p>
 </div>
 
 <div class="workflow">
+
 <article class="step">
 <div class="number">01</div>
-<h3>Publishers Join</h3>
+<h3>Submit Your Application</h3>
 <p>
-Create your publisher account and complete
-your profile information.
+Create a publisher account and provide the
+required profile and promotional information.
 </p>
 </article>
 
 <article class="step">
 <div class="number">02</div>
-<h3>Brand Partnerships</h3>
+<h3>Account Review</h3>
 <p>
-BZlikely works toward securing brand and
-affiliate network partnerships.
+Publisher applications are subject to review.
+Campaign access depends on eligibility and
+available affiliate partnerships.
 </p>
 </article>
 
 <article class="step">
 <div class="number">03</div>
-<h3>Promote Approved Offers</h3>
+<h3>Access Approved Offers</h3>
 <p>
-Once integrations are active, publishers can
-access authorized offers and their tracking links.
+When partner approvals and technical integrations
+are active, eligible publishers can access
+authorized offers and tracking links.
 </p>
 </article>
+
 </div>
+
+<div class="status-box">
+<strong>Current Platform Status</strong>
+<p>
+Publisher applications are open. Affiliate network
+partnerships and campaign integrations are being
+established. Registration does not guarantee campaign
+access, commissions or earnings.
+</p>
+</div>
+
 </div>
 </section>
 
 <section class="soft">
 <div class="wrap">
+
 <div class="partner-box">
+
 <div>
 <h2>Let's Build Better Partnerships.</h2>
 <p>
@@ -491,15 +876,18 @@ interested in working with BZlikely?
 We welcome genuine partnership enquiries.
 </p>
 </div>
-<a class="btn" href="mailto:bzlikelybusiness@gmail.com?subject=Brand%20Partnership%20Enquiry">
+
+<a class="btn" href="mailto:bzlikelybusiness@gmail.com?subject=Partnership%20Enquiry">
 Contact Our Team →
 </a>
+
 </div>
 </div>
 </section>
 
 <section id="contact">
 <div class="wrap">
+
 <div class="section-head">
 <div class="kicker">Get In Touch</div>
 <h2>Let's Stay Connected</h2>
@@ -510,11 +898,13 @@ business enquiries, contact BZlikely.
 </div>
 
 <div class="grid3">
+
 <div class="info">
 <div class="card-icon">🤝</div>
 <h3>Brand Enquiries</h3>
 <p>Interested in discussing an affiliate partnership?</p>
-<a class="btn secondary" style="margin-top:17px"
+<a class="btn secondary"
+style="margin-top:17px"
 href="mailto:bzlikelybusiness@gmail.com?subject=Brand%20Partnership">
 Contact Us
 </a>
@@ -523,8 +913,9 @@ Contact Us
 <div class="info">
 <div class="card-icon">👥</div>
 <h3>Publisher Support</h3>
-<p>Questions about your publisher account or registration?</p>
-<a class="btn secondary" style="margin-top:17px"
+<p>Questions about your publisher account or application?</p>
+<a class="btn secondary"
+style="margin-top:17px"
 href="mailto:bzlikelybusiness@gmail.com?subject=Publisher%20Support">
 Get Support
 </a>
@@ -533,12 +924,14 @@ Get Support
 <div class="info">
 <div class="card-icon">✉️</div>
 <h3>General Contact</h3>
-<p>For all other questions, reach our business team.</p>
-<a class="btn secondary" style="margin-top:17px"
-href="mailto:bzlikelybusiness@gmail.com">
+<p>For other questions, reach our business team.</p>
+<a class="btn secondary"
+style="margin-top:17px"
+href="mailto:bzlikelybusiness@gmail.com?subject=General%20Enquiry">
 Email BZlikely
 </a>
 </div>
+
 </div>
 </div>
 </section>
@@ -549,19 +942,22 @@ Email BZlikely
 <div class="wrap">
 
 <div class="footer-grid">
+
 <div>
 <a class="brand" href="index.html">
-<span class="logo">B</span>BZlikely
+<span class="logo">B</span>
+BZlikely
 </a>
+
 <p style="line-height:1.8">
-Connecting publishers with brands and
-affiliate partnership opportunities.
+Building connections between publishers,
+brands and authorized affiliate partnerships.
 </p>
 </div>
 
 <div>
 <h4>Platform</h4>
-<a href="publisher-registration.html">Create Affiliate Account</a>
+<a href="publisher-registration.html">Join as a Publisher</a>
 <a href="publisher-login.html">Publisher Login</a>
 <a href="publisher-dashboard.html">Publisher Dashboard</a>
 <a href="#partners">Brand Partnerships</a>
@@ -573,8 +969,10 @@ affiliate partnership opportunities.
 <a href="#contact">Contact</a>
 <a href="privacy-policy.html">Privacy Policy</a>
 <a href="terms-and-conditions.html">Terms & Conditions</a>
+<a href="subnetwork-disclosure.html">Subnetwork Disclosure</a>
 <a href="mailto:bzlikelybusiness@gmail.com">Business Email</a>
 </div>
+
 </div>
 
 <div class="copyright">
@@ -583,12 +981,17 @@ affiliate partnership opportunities.
 </div>
 
 <div class="disclosure">
+<strong>Important Disclosure:</strong>
 BZlikely is developing its affiliate partnership platform.
-Brand relationships, product offers and tracking integrations
-will be represented as active only after the relevant
-agreements and technical integrations are completed.
-BZlikely does not claim affiliation with any brand without
-authorization.
+Affiliate network relationships, brand offers and tracking
+integrations will be represented as active only after the
+relevant agreements, approvals and technical integrations
+are completed. Publisher registration does not guarantee
+campaign access, sales, commissions or earnings.
+
+BZlikely is not affiliated with or endorsed by any brand
+or affiliate network unless an authorized partnership
+has been established.
 </div>
 
 </div>
