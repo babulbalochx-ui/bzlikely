@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BZlikely | Brands</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#2457d6;--ink:#172033;--muted:#687386;--line:#e6eaf1;--bg:#f5f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;padding-bottom:80px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px;position:sticky;top:0;z-index:4}
+.head,main{max-width:960px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:800}.logo span{color:var(--blue)}
+main{padding:20px 14px}
+h1{font-size:24px;margin:0 0 7px}
+h2{font-size:19px;margin:0 0 13px}
+.sub{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 18px}
+.panel,.network,.product,.detail{background:#fff;border:1px solid var(--line);border-radius:14px}
+.panel{padding:16px}
+.network{padding:15px;display:flex;align-items:center;gap:13px;cursor:pointer}
+.network-logo{width:50px;height:50px;border-radius:12px;background:#edf2ff;color:var(--blue);display:grid;place-items:center;font-size:24px;font-weight:bold}
+.network-info{flex:1}
+.network-info strong{display:block;margin-bottom:5px}
+.network-info small{color:var(--muted)}
+.arrow{font-size:24px;color:var(--muted)}
+.status{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px;gap:10px}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer}
+.back{background:#edf1f7;color:#29364b}
+.primary{background:var(--blue);color:white}
+.primary:disabled{opacity:.55}
+.search{width:100%;padding:13px 14px;border:1px solid #dce2ec;border-radius:11px;background:white;font-size:15px;margin:4px 0 11px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.category{white-space:nowrap;background:#edf1f7;color:#43516a;padding:9px 13px;border-radius:20px;font-size:13px}
+.category.active{background:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.product{overflow:hidden;cursor:pointer}
+.product img,.no-image{width:100%;height:145px;object-fit:contain;background:white;padding:8px}
+.no-image{display:grid;place-items:center;background:#f0f2f6;color:#8490a2;font-size:13px}
+.product-body{padding:11px}
+.product-title{font-size:14px;font-weight:700;line-height:1.4;min-height:39px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-size:16px;font-weight:800;margin-top:8px}
+.detail{padding:15px}
+.detail img{width:100%;height:225px;object-fit:contain;margin-bottom:12px}
+.detail h2{line-height:1.4}
+.detail-price{font-size:22px;font-weight:800;margin:8px 0}
+.detail-meta{font-size:13px;color:var(--muted);line-height:1.6}
+.description{font-size:14px;line-height:1.6;white-space:pre-wrap;margin:14px 0}
+.generate{width:100%;margin-top:10px}
+.notice{padding:12px;border-radius:9px;background:#eef2f8;color:#526075;font-size:14px;line-height:1.5;margin-top:12px}
+.notice.error{background:#fff0f0;color:#b52d2d}
+.notice.success{background:#eaf8ef;color:#137a43}
+.hidden{display:none!important}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.nav-item{flex:1;text-align:center;text-decoration:none;color:#788294;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px 0}
+.nav-icon{font-size:20px}
+.nav-item.active{color:var(--blue)}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.product img,.no-image{height:170px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head">
+<div class="logo">BZ<span>likely</span></div>
+<small style="color:#687386">Publisher Portal</small>
+</div>
+</header>
+
+<main>
+
+<section id="brandsView">
+<h1>Brands</h1>
+<p class="sub">Choose an affiliate partner to browse products.</p>
+<div class="panel">
+<h2>Support Affiliate</h2>
+<div class="network" id="artemisCard" role="button" tabindex="0">
+<div class="network-logo">A</div>
+<div class="network-info">
+<strong>ArtemisAds</strong>
+<small>USA Marketplace · Products</small>
+</div>
+<div class="arrow">›</div>
+</div>
+<div class="status" id="brandStatus">Choose ArtemisAds to view products.</div>
+</div>
+</section>
+
+<section id="productsView" class="hidden">
+<div class="toolbar">
+<button class="back" id="backBrands">← Brands</button>
+<small style="color:#687386">ArtemisAds · USA</small>
+</div>
+<h1>Products</h1>
+<p class="sub">Search products or choose a category.</p>
+<input class="search" id="productSearch" type="search" placeholder="Search products…">
+<div class="categories" id="categoryFilters"></div>
+<div id="productsStatus" class="status">Loading products…</div>
+<div id="productsGrid" class="grid"></div>
+</section>
+
+<section id="detailsView" class="hidden">
+<div class="toolbar">
+<button class="back" id="backProducts">← Products</button>
+</div>
+<div id="productDetails"></div>
+</section>
+
+<div id="pageMessage" class="notice hidden"></div>
+</main>
+
+<nav class="bottom-nav">
+<a class="nav-item active" href="publisher-brands.html"><span class="nav-icon">🏷️</span><span>Brands</span></a>
+<a class="nav-item" href="publisher-dashboard.html"><span class="nav-icon">📊</span><span>Dashboard</span></a>
+<a class="nav-item" href="publisher-payments.html"><span class="nav-icon">💳</span><span>Payments</span></a>
+<a class="nav-item" href="publisher-home.html?tab=notifications"><span class="nav-icon">🔔</span><span>Notifications</span></a>
+<a class="nav-item" href="publisher-profile.html"><span class="nav-icon">👤</span><span>Profile</span></a>
+</nav>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://acnpjyluvhvckrncqkyz.supabase.co";
+
+/* Yahan apni existing dashboard file wala
+   exact Supabase publishable/anon key paste karna hai.
+   Service role key bilkul nahi. */
+const SUPABASE_ANON_KEY="sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+
+const ARTEMIS_FUNCTION="artemisads-integration";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const $=id=>document.getElementById(id);
+
+let products=[];
+let filteredProducts=[];
+let selectedProduct=null;
+let activeCategory="All";
+
+function message(text,type=""){
+const el=$("pageMessage");
+el.textContent=text;
+el.className="notice "+type;
+el.classList.remove("hidden");
+}
+
+function clearMessage(){
+$("pageMessage").classList.add("hidden");
+}
+
+function view(which){
+$("brandsView").classList.toggle("hidden",which!=="brands");
+$("productsView").classList.toggle("hidden",which!=="products");
+$("detailsView").classList.toggle("hidden",which!=="details");
+clearMessage();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function first(o,keys){
+for(const k of keys){
+if(o?.[k]!==undefined&&o?.[k]!==null&&o?.[k]!=="")return o[k];
+}
+return "";
+}
+
+function titleOf(p){
+return first(p,["productTitle","product_title","title","name","productName","product_name"])||"Product";
+}
+
+function imageOf(p){
+return first(p,["imageUrl","image_url","image","imageURL","thumbnail","thumbnailUrl","thumbnail_url","mainImage","main_image"]);
+}
+
+function idOf(p){
+return first(p,["productId","product_id","id","asin"]);
+}
+
+function descOf(p){
+return first(p,["description","productDescription","product_description","shortDescription","short_description"]);
+}
+
+function priceOf(p){
+let v=first(p,["price","salePrice","sale_price","currentPrice","current_price","displayPrice","display_price","pricing"]);
+if(v&&typeof v==="object"){
+let n=first(v,["amount","value","price"]);
+return n!==""?`${first(v,["currency","currencyCode"])||"USD"} ${n}`:"";
+}
+if(v==="")return "";
+let s=String(v);
+return /^[A-Z]{3}\s|^\$/.test(s)?s:`${first(p,["currency","currencyCode"])||"USD"} ${s}`;
+}
+
+async function verifyPublisher(){
+const {data:s,error:se}=await db.auth.getSession();
+if(se)throw se;
+if(!s?.session){
+location.href="publisher-home.html";
+return false;
+}
+
+const {data:p,error}=await db.from("publishers")
+.select("id,status,is_active")
+.eq("user_id",s.session.user.id)
+.maybeSingle();
+
+if(error)throw error;
+
+if(!p||p.is_active!==true||String(p.status).toLowerCase()!=="approved"){
+location.href="publisher-home.html";
+return false;
+}
+return true;
+}
+
+async function callArtemis(action,extra={}){
+const {data,error}=await db.functions.invoke(ARTEMIS_FUNCTION,{
+body:{action,marketplace:"US",...extra}
+});
+if(error)throw error;
+if(!data||data.success===false){
+throw new Error(data?.message||data?.error||"ArtemisAds request failed.");
+}
+return data;
+}
+
+function productArray(d){
+for(const v of [
+d?.products,
+d?.data?.products,
+d?.result?.products,
+d?.data,
+d?.result,
+d?.items,
+d?.data?.items
+]){
+if(Array.isArray(v))return v;
+}
+return [];
+}
+
+function categoryOf(p){
+let v=first(p,[
+"category","categoryName","category_name",
+"department","productCategory","product_category",
+"browseNodeName"
+]);
+if(Array.isArray(v))v=v[0];
+if(v&&typeof v==="object"){
+v=first(v,["name","title","label"]);
+}
+return String(v||"").trim();
+}
+
+function buildCategories(){
+const cats=[...new Set(products.map(categoryOf).filter(Boolean))]
+.sort((a,b)=>a.localeCompare(b));
+
+const names=["All",...cats];
+const host=$("categoryFilters");
+host.innerHTML="";
+
+names.forEach(name=>{
+const b=document.createElement("button");
+b.className="category"+(activeCategory===name?" active":"");
+b.textContent=name;
+b.addEventListener("click",()=>{
+activeCategory=name;
+buildCategories();
+filterProducts();
+});
+host.appendChild(b);
+});
+}
+
+function filterProducts(){
+const q=$("productSearch").value.trim().toLowerCase();
+
+filteredProducts=products.filter(p=>{
+const category=categoryOf(p);
+const categoryMatch=activeCategory==="All"||category===activeCategory;
+const searchMatch=!q||[
+titleOf(p),category,descOf(p),
+first(p,["brand","brandName"])
+].join(" ").toLowerCase().includes(q);
+
+return categoryMatch&&searchMatch;
+});
+
+renderProducts();
+}
+
+function renderProducts(){
+const grid=$("productsGrid");
+grid.innerHTML="";
+
+$("productsStatus").textContent=filteredProducts.length
+?`${filteredProducts.length} products`
+:"No matching products.";
+
+filteredProducts.forEach(p=>{
+const title=titleOf(p);
+const img=imageOf(p);
+const price=priceOf(p);
+
+const card=document.createElement("article");
+card.className="product";
+card.tabIndex=0;
+
+card.innerHTML=`
+${img
+?`<img src="${esc(img)}" alt="${esc(title)}" loading="lazy">`
+:`<div class="no-image">Image unavailable</div>`}
+<div class="product-body">
+<div class="product-title">${esc(title)}</div>
+${price?`<div class="price">${esc(price)}</div>`:""}
+</div>`;
+
+const im=card.querySelector("img");
+if(im)im.onerror=()=>{
+im.replaceWith(Object.assign(document.createElement("div"),{
+className:"no-image",textContent:"Image unavailable"
+}));
+};
+
+card.addEventListener("click",()=>openProduct(p));
+grid.appendChild(card);
+});
+}
+
+async function loadProducts(){
+view("products");
+$("productsGrid").innerHTML="";
+$("productsStatus").textContent="Loading products…";
+
+try{
+const d=await callArtemis("products");
+products=productArray(d);
+activeCategory="All";
+$("productSearch").value="";
+buildCategories();
+filterProducts();
+}catch(e){
+$("productsStatus").textContent="";
+message("Products load nahi huay: "+(e.message||"Unknown error"),"error");
+}
+}
+
+function openProduct(p){
+selectedProduct=p;
+
+const title=titleOf(p);
+const img=imageOf(p);
+const price=priceOf(p);
+const desc=descOf(p);
+const rating=first(p,["rating","averageRating","average_rating","starRating","star_rating"]);
+const reviews=first(p,["reviewCount","review_count","ratingsCount","ratings_count"]);
+const id=idOf(p);
+
+$("productDetails").innerHTML=`
+<article class="detail">
+${img?`<img id="detailImage" src="${esc(img)}" alt="${esc(title)}">`:""}
+<h2>${esc(title)}</h2>
+${price?`<div class="detail-price">${esc(price)}</div>`:""}
+<div class="detail-meta">
+${rating!==""?`Rating: ${esc(rating)}${reviews!==""?` · ${esc(reviews)} reviews`:""}<br>`:""}
+${first(p,["brand","brandName"])?`Brand: ${esc(first(p,["brand","brandName"]))}<br>`:""}
+${id?`Product ID: ${esc(id)}`:""}
+</div>
+${desc?`<div class="description">${esc(desc)}</div>`:""}
+<button class="primary generate" id="generateButton">Generate Link</button>
+<div class="status" id="linkStatus"></div>
+</article>`;
+
+const im=$("detailImage");
+if(im)im.onerror=()=>im.style.display="none";
+
+$("generateButton").addEventListener("click",generateLink);
+view("details");
+}
+
+async function copyLink(link){
+if(navigator.clipboard&&window.isSecureContext){
+await navigator.clipboard.writeText(link);
+return;
+}
+
+const t=document.createElement("textarea");
+t.value=link;
+t.style.position="fixed";
+t.style.opacity="0";
+document.body.appendChild(t);
+t.select();
+
+const ok=document.execCommand("copy");
+t.remove();
+
+if(!ok)throw new Error("Clipboard permission was blocked.");
+}
+
+function findLink(d,depth=0){
+if(!d||depth>4)return "";
+if(typeof d==="string"&&/^https?:\/\//i.test(d))return d;
+if(typeof d!=="object")return "";
+
+for(const k of ["trackingLink","tracking_link","shortTrackingLink","short_tracking_link","url"]){
+const v=d[k];
+if(typeof v==="string"&&/^https?:\/\//i.test(v))return v;
+}
+
+for(const k of ["data","result","link","response"]){
+if(d[k]&&typeof d[k]==="object"){
+const v=findLink(d[k],depth+1);
+if(v)return v;
+}
+}
+return "";
+}
+
+async function generateLink(){
+const p=selectedProduct;
+const id=idOf(p);
+const button=$("generateButton");
+const status=$("linkStatus");
+
+if(!id){
+status.textContent="Product ID missing; cannot generate link.";
+return;
+}
+
+button.disabled=true;
+button.textContent="Generating…";
+status.textContent="";
+
+try{
+const d=await callArtemis("generate_link",{
+productId:String(id),
+productTitle:titleOf(p),
+marketplace:"US"
+});
+
+const link=findLink(d);
+if(!link)throw new Error("Tracking URL was not found in ArtemisAds response.");
+
+await copyLink(link);
+
+status.textContent="Tracking link generated and copied.";
+message("Tracking link clipboard mein copy ho gaya.","success");
+
+}catch(e){
+status.textContent="Link generate/copy nahi hua: "+(e.message||"Unknown error");
+}finally{
+button.disabled=false;
+button.textContent="Generate Link";
+}
+}
+
+$("artemisCard").addEventListener("click",loadProducts);
+$("artemisCard").addEventListener("keydown",e=>{
+if(e.key==="Enter"||e.key===" "){
+e.preventDefault();
+loadProducts();
+}
+});
+
+$("backBrands").addEventListener("click",()=>view("brands"));
+$("backProducts").addEventListener("click",()=>view("products"));
+$("productSearch").addEventListener("input",filterProducts);
+
+(async()=>{
+try{
+if(await verifyPublisher()){
+$("brandStatus").textContent="Account verified. Select ArtemisAds to browse products.";
+}
+}catch(e){
+message("Account check failed: "+(e.message||"Please sign in again."),"error");
+}
+})();
+</script>
+</body>
+</html>
