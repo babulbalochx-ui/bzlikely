@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,1253 +5,408 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BZlikely Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033}
 .hidden{display:none!important}
-
-.sidebar{
- position:fixed;left:0;top:0;width:250px;height:100vh;
- background:#172338;color:white;padding:22px 15px;
- overflow-y:auto;z-index:20
-}
-.logo{font-size:23px;font-weight:bold;margin:5px 10px 28px}
-.logo span{color:#42c6a5}
-.nav-title{
- font-size:11px;color:#9ba9bd;margin:22px 10px 9px;
- text-transform:uppercase;letter-spacing:1px
-}
-.nav a{
- display:block;color:#cbd5e1;text-decoration:none;
- padding:12px 13px;margin:4px 0;border-radius:8px;font-size:14px
-}
+.sidebar{position:fixed;left:0;top:0;width:250px;height:100vh;background:#172338;color:white;padding:22px 15px;overflow-y:auto;z-index:20}
+.logo{font-size:23px;font-weight:bold;margin:5px 10px 28px}.logo span{color:#42c6a5}
+.nav-title{font-size:11px;color:#9ba9bd;margin:22px 10px 9px;text-transform:uppercase;letter-spacing:1px}
+.nav a{display:block;color:#cbd5e1;text-decoration:none;padding:12px 13px;margin:4px 0;border-radius:8px;font-size:14px}
 .nav a:hover,.nav a.active{background:#263b58;color:white}
-
-.container{max-width:950px;margin:auto;padding:15px}
-.admin-main{margin-left:250px;max-width:none;padding:20px 25px}
-
-header{
- background:#142b52;color:white;padding:20px;
- border-radius:13px;display:flex;align-items:center;gap:14px
-}
-.headerText{flex:1}
-header h2{margin:0 0 8px}
-header p{margin:5px 0}
-.menu-btn{
- display:none;background:#263b58;color:white;
- border:1px solid #526783;padding:10px 13px;
- border-radius:7px;font-size:22px;cursor:pointer
-}
-
-.card{
- background:white;padding:17px;border-radius:12px;
- margin-top:15px;box-shadow:0 2px 10px #0000000b
-}
-input,textarea,select{
- width:100%;padding:12px;margin:8px 0;
- border:1px solid #ccd3df;border-radius:7px;font-family:Arial
-}
+.container{max-width:950px;margin:auto;padding:15px}.admin-main{margin-left:250px;max-width:none;padding:20px 25px}
+header{background:#142b52;color:white;padding:20px;border-radius:13px;display:flex;align-items:center;gap:14px}
+.headerText{flex:1}header h2{margin:0 0 8px}header p{margin:5px 0}
+.menu-btn{display:none;background:#263b58;color:white;border:1px solid #526783;padding:10px 13px;border-radius:7px;font-size:22px;cursor:pointer}
+.card{background:white;padding:17px;border-radius:12px;margin-top:15px;box-shadow:0 2px 10px #0000000b}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd3df;border-radius:7px;font-family:Arial}
 textarea{min-height:85px;resize:vertical}
-button{
- border:0;padding:11px 14px;border-radius:7px;
- color:white;cursor:pointer;margin:7px 5px 0 0
-}
+button{border:0;padding:11px 14px;border-radius:7px;color:white;cursor:pointer;margin:7px 5px 0 0}
 button:disabled{opacity:.5;cursor:not-allowed}
-.primary,.notificationBtn{background:#1769df}
-.approve,.activate,.restore{background:#16834b}
+.primary,.notificationBtn{background:#1769df}.approve,.activate,.restore{background:#16834b}
 .reject,.deactivate,.deleteNotification,.softDelete{background:#d93636}
-.pendingBtn{background:#b77908}
-.logout{background:#555}
-.warningBtn{background:#8b45b5}
-.testEmailBtn{background:#087e8b}
-
-.stats{display:flex;gap:12px;flex-wrap:wrap}
-.stat{flex:1;min-width:110px}
-.stat h2{font-size:27px;margin:8px 0}
-.publisher{
- border:1px solid #dce2eb;border-radius:10px;
- padding:14px;margin-top:14px;overflow-wrap:anywhere;background:#fff
-}
-.publisher.deletedCard{border:2px solid #d93636;background:#fffafa}
-.publisher p{margin:7px 0}
+.pendingBtn{background:#b77908}.logout{background:#555}.warningBtn{background:#8b45b5}.testEmailBtn{background:#087e8b}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:110px}.stat h2{font-size:27px;margin:8px 0}
+.publisher{border:1px solid #dce2eb;border-radius:10px;padding:14px;margin-top:14px;overflow-wrap:anywhere;background:#fff}
+.publisher.deletedCard{border:2px solid #d93636;background:#fffafa}.publisher p{margin:7px 0}
+.publisher a{color:#1769df;text-decoration:underline;overflow-wrap:anywhere}
 .bankBox{background:#f3f6fb;border-radius:9px;padding:13px;margin-top:14px}
 .small{font-size:13px;color:#687386}
-#message,#loginMessage,#emailTestMessage{
- margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere
-}
-#errorBox{
- background:#fff0f0;color:#a00000;padding:15px;
- border-radius:9px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere
-}
+#message,#loginMessage,#emailTestMessage{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#errorBox,#errorBoxDashboard{background:#fff0f0;color:#a00000;padding:15px;border-radius:9px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .paymentControls,.publisherControls{border-top:1px solid #dce2eb;margin-top:12px;padding-top:10px}
-.reasonBox,.warningControls,.notificationControls,.historyControls{
- padding:12px;border-radius:9px;margin-top:13px
-}
-.reasonBox{background:#fff8e8;border:1px solid #ead9a7}
-.warningControls{background:#faf6ff}
-.warningControls h4{color:#65318a}
-.notificationControls{background:#f0f6ff}
-.notificationControls h4{color:#174e91}
-.historyControls{background:#f2f7f3}
-.warningItem,.notificationItem,.historyItem{
- background:white;border:1px solid #ddd;border-radius:8px;
- padding:11px;margin-top:9px;overflow-wrap:anywhere
-}
+.reasonBox,.warningControls,.notificationControls,.historyControls{padding:12px;border-radius:9px;margin-top:13px}
+.reasonBox{background:#fff8e8;border:1px solid #ead9a7}.warningControls{background:#faf6ff}
+.warningControls h4{color:#65318a}.notificationControls{background:#f0f6ff}
+.notificationControls h4{color:#174e91}.historyControls{background:#f2f7f3}
+.warningItem,.notificationItem,.historyItem{background:white;border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:9px;overflow-wrap:anywhere}
 .warningItem p,.notificationItem p,.historyItem p{white-space:pre-wrap}
 .warningMeta,.notificationMeta{font-size:12px;color:#687386;margin:5px 0}
-.warningUnread,.notificationUnread{color:#a04a00;font-weight:bold}
-.warningRead,.notificationRead{color:#16834b;font-weight:bold}
-.errorText{color:#b00020;white-space:pre-wrap;overflow-wrap:anywhere}
-.successText{color:#16834b;white-space:pre-wrap}
-.sectionTitle{margin-top:0}
-.deletedLabel{
- display:inline-block;background:#ffe1e1;color:#a00000;
- padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0
-}
-.activeLabel{
- display:inline-block;background:#e0f6e9;color:#126638;
- padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0
-}
-.overlay{
- display:none;position:fixed;inset:0;background:#0008;z-index:15
-}
-
-@media(max-width:900px){
- .sidebar{transform:translateX(-100%);transition:.25s}
- .sidebar.open{transform:translateX(0)}
- .overlay.show{display:block}
- .admin-main{margin-left:0;padding:12px}
- .menu-btn{display:block}
-}
-@media(max-width:550px){
- .admin-main{padding:10px}
- header{padding:15px}
- header h2{font-size:19px}
- .card{padding:13px}
- .stat h2{font-size:23px}
-}
+.warningUnread,.notificationUnread{color:#a04a00;font-weight:bold}.warningRead,.notificationRead{color:#16834b;font-weight:bold}
+.errorText{color:#b00020;white-space:pre-wrap;overflow-wrap:anywhere}.successText{color:#16834b;white-space:pre-wrap}
+.sectionTitle{margin-top:0}.deletedLabel{display:inline-block;background:#ffe1e1;color:#a00000;padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0}
+.activeLabel{display:inline-block;background:#e0f6e9;color:#126638;padding:7px 10px;border-radius:6px;font-weight:bold;margin:5px 0}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:15}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.overlay.show{display:block}.admin-main{margin-left:0;padding:12px}.menu-btn{display:block}}
+@media(max-width:550px){.admin-main{padding:10px}header{padding:15px}header h2{font-size:19px}.card{padding:13px}.stat h2{font-size:23px}}
 </style>
 </head>
-
 <body>
-
 <div class="overlay" id="adminOverlay" onclick="toggleAdminMenu()"></div>
-
 <div class="container" id="loginContainer">
-<header>
-<div class="headerText">
-<h2>BZlikely Admin Dashboard</h2>
-<p>Company Administration Panel</p>
-</div>
-</header>
-
+<header><div class="headerText"><h2>BZlikely Admin Dashboard</h2><p>Company Administration Panel</p></div></header>
 <div id="errorBox" class="hidden"></div>
-
 <div id="loginSection" class="card">
-<h3>Admin Login</h3>
-<p class="small">Only authorized administrators can access this panel.</p>
+<h3>Admin Login</h3><p class="small">Only authorized administrators can access this panel.</p>
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Admin Password">
 <button class="primary" id="loginButton" onclick="adminLogin()">Login as Admin</button>
 <div id="loginMessage"></div>
-</div>
-</div>
+</div></div>
 
 <div id="dashboard" class="hidden">
-
 <aside class="sidebar" id="adminSidebar">
 <div class="logo">BZ<span>likely</span></div>
-
 <nav class="nav">
 <div class="nav-title">Main</div>
-<a href="admin-overview.html">📊 Overview</a>
-<a class="active" href="admin-dashboard.html">👥 Publisher Management</a>
-
+<a href="admin-overview.html">📊 Overview</a><a class="active" href="admin-dashboard.html">👥 Publisher Management</a>
 <div class="nav-title">Management</div>
-<a href="admin-payments.html">💳 Payment Management</a>
-<a href="admin-notifications.html">🔔 Notifications & Emails</a>
- <a href="admin-commission-entry.html">➕ Manual Commission Entry</a>
-<a href="admin-support.html">🛟 Warnings & Support</a>
+<a href="admin-payments.html">💳 Payment Management</a><a href="admin-notifications.html">🔔 Notifications & Emails</a>
+<a href="admin-commission-entry.html">➕ Manual Commission Entry</a><a href="admin-support.html">🛟 Warnings & Support</a>
 <a href="admin-documents.html">📄 Document Requests & Verification</a>
-
 <div class="nav-title">Business</div>
-<a href="admin-networks.html">🌐 Affiliate Networks</a>
-<a href="admin-tracking.html">🔗 Tracking & Conversions</a>
-<a href="admin-commissions.html">💰 Commission & Earnings</a>
-<a href="admin-reports.html">📈 Reports & Analytics</a>
-
+<a href="admin-networks.html">🌐 Affiliate Networks</a><a href="admin-tracking.html">🔗 Tracking & Conversions</a>
+<a href="admin-commissions.html">💰 Commission & Earnings</a><a href="admin-reports.html">📈 Reports & Analytics</a>
 <div class="nav-title">System</div>
-<a href="admin-security.html">🔐 Security & Admin Logs</a>
-<a href="admin-settings.html">⚙️ Website Settings</a>
-</nav>
-</aside>
-
+<a href="admin-security.html">🔐 Security & Admin Logs</a><a href="admin-settings.html">⚙️ Website Settings</a>
+</nav></aside>
 <div class="container admin-main">
-
-<header>
-<button class="menu-btn" onclick="toggleAdminMenu()" aria-label="Open navigation menu">☰</button>
-<div class="headerText">
-<h2>BZlikely Admin Dashboard</h2>
-<p>Company Administration Panel</p>
-<p id="adminEmail"></p>
-</div>
-</header>
-
+<header><button class="menu-btn" onclick="toggleAdminMenu()" aria-label="Open navigation menu">☰</button>
+<div class="headerText"><h2>BZlikely Admin Dashboard</h2><p>Company Administration Panel</p><p id="adminEmail"></p></div></header>
 <div id="errorBoxDashboard" class="hidden"></div>
-
-<div class="card">
-<h3>Publisher Notification Email Test</h3>
+<div class="card"><h3>Publisher Notification Email Test</h3>
 <p class="small">Send the existing test notification to your registered publisher email.</p>
-<button class="testEmailBtn" id="testEmailButton" onclick="testEmailSystem()">Send Publisher Test Email</button>
-<div id="emailTestMessage"></div>
-</div>
-
+<button class="testEmailBtn" id="testEmailButton" onclick="testEmailSystem()">Send Publisher Test Email</button><div id="emailTestMessage"></div></div>
 <div class="card stats">
 <div class="stat"><p class="small">Total Publishers</p><h2 id="total">0</h2></div>
 <div class="stat"><p class="small">Pending (not deleted)</p><h2 id="pending">0</h2></div>
 <div class="stat"><p class="small">Approved (not deleted)</p><h2 id="approved">0</h2></div>
 </div>
-
-<div class="card">
-<h3 class="sectionTitle">Publisher Applications</h3>
-<button class="primary" onclick="loadPublishers()">Refresh List</button>
-<div id="message">Loading...</div>
-<div id="publisherList"></div>
-</div>
-
-<div class="card">
-<button class="logout" onclick="logout()">Logout</button>
-</div>
-
-</div>
-</div>
+<div class="card"><h3 class="sectionTitle">Publisher Applications</h3>
+<button class="primary" onclick="loadPublishers()">Refresh List</button><div id="message">Loading...</div><div id="publisherList"></div></div>
+<div class="card"><button class="logout" onclick="logout()">Logout</button></div>
+</div></div>
 
 <script>
 const SUPABASE_URL="https://acnpjyluvhvckrncqkyz.supabase.co";
 const SUPABASE_KEY="sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
 const SUPPORT_EMAIL="bzlikelybusiness@gmail.com";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let adminVerified=false;
-let adminUserId=null;
-let loadingPublishers=false;
+let adminVerified=false,adminUserId=null,loadingPublishers=false;
 
 function toggleAdminMenu(){
  document.getElementById("adminSidebar").classList.toggle("open");
  document.getElementById("adminOverlay").classList.toggle("show");
 }
-
 function showError(title,details){
- const box=document.getElementById("errorBox");
- box.classList.remove("hidden");
- box.textContent=title+"\n"+details;
+ const box=document.getElementById("errorBox");box.classList.remove("hidden");box.textContent=title+"\n"+details;
 }
-
 function addLine(parent,label,value){
- const para=document.createElement("p");
- const strong=document.createElement("strong");
+ const para=document.createElement("p"),strong=document.createElement("strong");
  strong.textContent=label+": ";
- para.append(strong,document.createTextNode(
-  value===null||value===undefined||value===""
-  ?"Not provided":String(value)
- ));
+ para.append(strong,document.createTextNode(value===null||value===undefined||value===""?"Not provided":String(value)));
  parent.appendChild(para);
 }
-
-function makeButton(text,className,handler){
- const b=document.createElement("button");
- b.textContent=text;
- b.className=className;
- b.onclick=handler;
- return b;
+// Safe clickable URL: only valid HTTP/HTTPS addresses become links.
+function addLinkLine(parent,label,value){
+ const para=document.createElement("p"),strong=document.createElement("strong");
+ strong.textContent=label+": ";para.appendChild(strong);
+ const raw=value===null||value===undefined? "":String(value).trim();
+ if(!raw){para.appendChild(document.createTextNode("Not provided"));}
+ else{
+  try{
+   const url=new URL(/^https?:\/\//i.test(raw)?raw:"https://"+raw);
+   if(url.protocol==="http:"||url.protocol==="https:"){
+    const a=document.createElement("a");a.href=url.href;a.textContent=raw;a.target="_blank";a.rel="noopener noreferrer";para.appendChild(a);
+   }else para.appendChild(document.createTextNode(raw));
+  }catch(_){para.appendChild(document.createTextNode(raw));}
+ }
+ parent.appendChild(para);
 }
-
+function formatCount(value){
+ if(value===null||value===undefined||value==="")return "Not provided";
+ const n=Number(value);return Number.isFinite(n)?n.toLocaleString():"Not provided";
+}
+function makeButton(text,className,handler){
+ const b=document.createElement("button");b.textContent=text;b.className=className;b.onclick=handler;return b;
+}
 async function verifyAdmin(user){
- const {data,error}=await db.from("admins")
-  .select("user_id")
-  .eq("user_id",user.id)
-  .maybeSingle();
-
- if(error) throw new Error("Admin verification failed: "+error.message);
- if(!data) throw new Error("This account is not authorized as an admin.");
-
- adminVerified=true;
- adminUserId=user.id;
-
+ const {data,error}=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error)throw new Error("Admin verification failed: "+error.message);
+ if(!data)throw new Error("This account is not authorized as an admin.");
+ adminVerified=true;adminUserId=user.id;
  document.getElementById("adminEmail").textContent="Logged in: "+user.email;
  document.getElementById("loginContainer").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
-
  await loadPublishers();
 }
-
 async function adminLogin(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("loginMessage");
- const btn=document.getElementById("loginButton");
-
- if(!email||!password){
-  msg.textContent="Please enter email and password.";
-  return;
- }
-
- btn.disabled=true;
- msg.textContent="Checking admin login...";
-
- try{
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error) throw error;
-  await verifyAdmin(data.user);
- }catch(err){
-  await db.auth.signOut();
-  adminVerified=false;
-  adminUserId=null;
-  msg.textContent="Login failed: "+(err.message||String(err));
- }finally{
-  btn.disabled=false;
- }
+ const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage"),btn=document.getElementById("loginButton");
+ if(!email||!password){msg.textContent="Please enter email and password.";return;}
+ btn.disabled=true;msg.textContent="Checking admin login...";
+ try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await verifyAdmin(data.user);}
+ catch(err){await db.auth.signOut();adminVerified=false;adminUserId=null;msg.textContent="Login failed: "+(err.message||String(err));}
+ finally{btn.disabled=false;}
 }
-
 async function start(){
- try{
-  const {data,error}=await db.auth.getSession();
-  if(error) throw error;
-  if(data.session) await verifyAdmin(data.session.user);
- }catch(err){
-  await db.auth.signOut();
-  showError("Admin Access Error",err.message||String(err));
- }
+ try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await verifyAdmin(data.session.user);}
+ catch(err){await db.auth.signOut();showError("Admin Access Error",err.message||String(err));}
 }
-
-// EMAIL TEST
 async function testEmailSystem(){
- if(!adminVerified||!adminUserId){
-  alert("Admin verification required.");
-  return;
- }
-
- if(!confirm("Send the existing test notification to your registered publisher email?")) return;
-
- const button=document.getElementById("testEmailButton");
- const message=document.getElementById("emailTestMessage");
- button.disabled=true;
- button.textContent="Sending...";
- message.textContent="Connecting to email service...";
-
+ if(!adminVerified||!adminUserId){alert("Admin verification required.");return;}
+ if(!confirm("Send the existing test notification to your registered publisher email?"))return;
+ const button=document.getElementById("testEmailButton"),message=document.getElementById("emailTestMessage");
+ button.disabled=true;button.textContent="Sending...";message.textContent="Connecting to email service...";
  try{
-  const {data,error}=await db.functions.invoke("test-bzlikely-email",{
-   body:{notification_id:"b17ada99-b8ba-4d13-a703-ebfbcd9f3c25"}
-  });
-
-  if(error) throw new Error(error.message);
-  if(!data||data.success!==true){
-   throw new Error(data&&data.error?data.error:"Email service did not confirm success.");
-  }
-
-  message.textContent="SUCCESS: "+(data.message||"Email request accepted.")+
-   "\nCheck inbox and Spam folder.";
- }catch(err){
-  message.textContent="EMAIL TEST FAILED: "+(err.message||String(err));
- }finally{
-  button.disabled=false;
-  button.textContent="Send Publisher Test Email";
- }
+  const {data,error}=await db.functions.invoke("test-bzlikely-email",{body:{notification_id:"b17ada99-b8ba-4d13-a703-ebfbcd9f3c25"}});
+  if(error)throw new Error(error.message);
+  if(!data||data.success!==true)throw new Error(data&&data.error?data.error:"Email service did not confirm success.");
+  message.textContent="SUCCESS: "+(data.message||"Email request accepted.")+"\nCheck inbox and Spam folder.";
+ }catch(err){message.textContent="EMAIL TEST FAILED: "+(err.message||String(err));}
+ finally{button.disabled=false;button.textContent="Send Publisher Test Email";}
 }
-
-// COMMON NOTIFICATION + EMAIL
 async function createAccountNotification(publisherId,title,message){
- const {data,error}=await db.from("publisher_notifications")
-  .insert({
-   publisher_id:publisherId,
-   admin_id:adminUserId,
-   notification_type:"account",
-   title:title,
-   message:message
-  })
-  .select("id").single();
-
- if(error) throw new Error("In-app notification could not be saved: "+error.message);
- if(!data||!data.id) throw new Error("Notification ID was not returned.");
-
- const {data:emailData,error:emailError}=await db.functions.invoke(
-  "send-publisher-email",
-  {body:{notification_id:data.id}}
- );
-
- if(emailError){
-  return "Notification saved, BUT email failed or could not be confirmed: "+emailError.message;
- }
-
- if(!emailData||emailData.success!==true){
-  return "Notification saved, BUT email service did not confirm success: "+
-   (emailData&&emailData.error?emailData.error:"Unknown email error");
- }
-
+ const {data,error}=await db.from("publisher_notifications").insert({publisher_id:publisherId,admin_id:adminUserId,notification_type:"account",title,message}).select("id").single();
+ if(error)throw new Error("In-app notification could not be saved: "+error.message);
+ if(!data||!data.id)throw new Error("Notification ID was not returned.");
+ const {data:emailData,error:emailError}=await db.functions.invoke("send-publisher-email",{body:{notification_id:data.id}});
+ if(emailError)return "Notification saved, BUT email failed or could not be confirmed: "+emailError.message;
+ if(!emailData||emailData.success!==true)return "Notification saved, BUT email service did not confirm success: "+(emailData&&emailData.error?emailData.error:"Unknown email error");
  return "In-app notification saved. Email accepted by Gmail. Inbox delivery is not guaranteed; publisher should check Spam too.";
 }
 
-// LOAD PUBLISHERS
 async function loadPublishers(){
- if(!adminVerified||loadingPublishers) return;
-
+ if(!adminVerified||loadingPublishers)return;
  loadingPublishers=true;
- const message=document.getElementById("message");
- const list=document.getElementById("publisherList");
-
- message.textContent="Loading publisher records...";
- list.replaceChildren();
-
+ const message=document.getElementById("message"),list=document.getElementById("publisherList");
+ message.textContent="Loading publisher records...";list.replaceChildren();
  try{
   const {data:publishers,error}=await db.from("publishers")
-   .select("id,full_name,email,country,status,is_active,is_deleted,deleted_at,deleted_by,website_or_social,promotion_platform,promotion_method,created_at")
+   .select("id,full_name,email,country,status,is_active,is_deleted,deleted_at,deleted_by,website_or_social,promotion_platform,promotion_method,audience_size,monthly_reach,channel_url,created_at")
    .order("created_at",{ascending:false});
-
-  if(error) throw new Error("Publisher query failed: "+error.message);
-
-  const rows=publishers||[];
-  const visibleRows=rows.filter(p=>p.is_deleted!==true);
-
+  if(error)throw new Error("Publisher query failed: "+error.message);
+  const rows=publishers||[],visibleRows=rows.filter(p=>p.is_deleted!==true);
   document.getElementById("total").textContent=rows.length;
-  document.getElementById("pending").textContent=
-   visibleRows.filter(p=>(p.status||"pending")==="pending").length;
-  document.getElementById("approved").textContent=
-   visibleRows.filter(p=>p.status==="approved").length;
-
-  if(rows.length===0){
-   message.textContent="Supabase returned 0 publisher records.";
-   return;
-  }
-
+  document.getElementById("pending").textContent=visibleRows.filter(p=>(p.status||"pending")==="pending").length;
+  document.getElementById("approved").textContent=visibleRows.filter(p=>p.status==="approved").length;
+  if(!rows.length){message.textContent="Supabase returned 0 publisher records.";return;}
   message.textContent="Loading publisher details...";
-
   const [paymentResult,warningResult,notificationResult,actionResult]=await Promise.all([
-   db.from("publisher_payment_methods")
-    .select("publisher_id,account_holder_name,bank_name,country,iban,swift_bic,currency,payment_status,rejection_reason"),
-   db.from("publisher_warnings")
-    .select("id,publisher_id,admin_id,warning_message,created_at,is_read")
-    .order("created_at",{ascending:false}),
-   db.from("publisher_notifications")
-    .select("id,publisher_id,admin_id,notification_type,title,message,created_at,is_read")
-    .order("created_at",{ascending:false}),
-   db.from("publisher_account_actions")
-    .select("id,publisher_id,admin_id,action,created_at,notes")
-    .order("created_at",{ascending:false})
+   db.from("publisher_payment_methods").select("publisher_id,account_holder_name,bank_name,country,iban,swift_bic,currency,payment_status,rejection_reason"),
+   db.from("publisher_warnings").select("id,publisher_id,admin_id,warning_message,created_at,is_read").order("created_at",{ascending:false}),
+   db.from("publisher_notifications").select("id,publisher_id,admin_id,notification_type,title,message,created_at,is_read").order("created_at",{ascending:false}),
+   db.from("publisher_account_actions").select("id,publisher_id,admin_id,action,created_at,notes").order("created_at",{ascending:false})
   ]);
-
-  const paymentMap=new Map();
-  if(!paymentResult.error){
-   (paymentResult.data||[]).forEach(x=>paymentMap.set(x.publisher_id,x));
-  }
-
-  const warningMap=new Map();
-  if(!warningResult.error){
-   (warningResult.data||[]).forEach(x=>{
-    if(!warningMap.has(x.publisher_id)) warningMap.set(x.publisher_id,[]);
-    warningMap.get(x.publisher_id).push(x);
-   });
-  }
-
-  const notificationMap=new Map();
-  if(!notificationResult.error){
-   (notificationResult.data||[]).forEach(x=>{
-    if(!notificationMap.has(x.publisher_id)) notificationMap.set(x.publisher_id,[]);
-    notificationMap.get(x.publisher_id).push(x);
-   });
-  }
-
-  const actionMap=new Map();
-  if(!actionResult.error){
-   (actionResult.data||[]).forEach(x=>{
-    if(!actionMap.has(x.publisher_id)) actionMap.set(x.publisher_id,[]);
-    actionMap.get(x.publisher_id).push(x);
-   });
-  }
-
+  const paymentMap=new Map();if(!paymentResult.error)(paymentResult.data||[]).forEach(x=>paymentMap.set(x.publisher_id,x));
+  const warningMap=new Map();if(!warningResult.error)(warningResult.data||[]).forEach(x=>{if(!warningMap.has(x.publisher_id))warningMap.set(x.publisher_id,[]);warningMap.get(x.publisher_id).push(x);});
+  const notificationMap=new Map();if(!notificationResult.error)(notificationResult.data||[]).forEach(x=>{if(!notificationMap.has(x.publisher_id))notificationMap.set(x.publisher_id,[]);notificationMap.get(x.publisher_id).push(x);});
+  const actionMap=new Map();if(!actionResult.error)(actionResult.data||[]).forEach(x=>{if(!actionMap.has(x.publisher_id))actionMap.set(x.publisher_id,[]);actionMap.get(x.publisher_id).push(x);});
   const fragment=document.createDocumentFragment();
-
   rows.forEach(p=>{
-   const deleted=p.is_deleted===true;
-   const box=document.createElement("div");
-   box.className=deleted?"publisher deletedCard":"publisher";
-
-   const heading=document.createElement("h3");
-   heading.textContent=p.full_name||"Unnamed Publisher";
-   box.appendChild(heading);
-
-   const state=document.createElement("div");
-   state.className=deleted?"deletedLabel":"activeLabel";
-   state.textContent=deleted?"SOFT DELETED ACCOUNT":"ACCOUNT NOT DELETED";
-   box.appendChild(state);
-
-   addLine(box,"Publisher ID",p.id);
-   addLine(box,"Name",p.full_name);
-   addLine(box,"Email",p.email);
-   addLine(box,"Country",p.country);
+   const deleted=p.is_deleted===true,box=document.createElement("div");box.className=deleted?"publisher deletedCard":"publisher";
+   const heading=document.createElement("h3");heading.textContent=p.full_name||"Unnamed Publisher";box.appendChild(heading);
+   const state=document.createElement("div");state.className=deleted?"deletedLabel":"activeLabel";state.textContent=deleted?"SOFT DELETED ACCOUNT":"ACCOUNT NOT DELETED";box.appendChild(state);
+   addLine(box,"Publisher ID",p.id);addLine(box,"Name",p.full_name);addLine(box,"Email",p.email);addLine(box,"Country",p.country);
    addLine(box,"Website / Social",p.website_or_social);
-   addLine(box,"Promotion Platform",p.promotion_platform);
-   addLine(box,"Promotion Method",p.promotion_method);
-   addLine(box,"Status",p.status||"pending");
-   addLine(box,"Account Active",p.is_active?"Yes":"No");
+   addLine(box,"Promotion Platform",p.promotion_platform);addLine(box,"Promotion Method",p.promotion_method);
+   // NEW: Publisher audience and channel details from registration metadata.
+   addLine(box,"Audience Size",formatCount(p.audience_size));
+   addLine(box,"Estimated Monthly Reach",formatCount(p.monthly_reach));
+   addLinkLine(box,"Main Promotion Channel URL",p.channel_url);
+   addLine(box,"Status",p.status||"pending");addLine(box,"Account Active",p.is_active?"Yes":"No");
    addLine(box,"Registration Date",p.created_at?new Date(p.created_at).toLocaleString():"Not available");
-
-   if(deleted){
-    addLine(box,"Deleted Date",p.deleted_at?new Date(p.deleted_at).toLocaleString():"Not available");
-    addLine(box,"Deleted By Admin ID",p.deleted_by);
-   }
-
-   // BANK DETAILS
-   const bank=document.createElement("div");
-   bank.className="bankBox";
-   const bh=document.createElement("h4");
-   bh.textContent="Bank Account Details";
-   bank.appendChild(bh);
-
-   if(paymentResult.error){
-    addLine(bank,"Bank Details Error",paymentResult.error.message);
-   }else{
+   if(deleted){addLine(box,"Deleted Date",p.deleted_at?new Date(p.deleted_at).toLocaleString():"Not available");addLine(box,"Deleted By Admin ID",p.deleted_by);}
+   const bank=document.createElement("div");bank.className="bankBox";const bh=document.createElement("h4");bh.textContent="Bank Account Details";bank.appendChild(bh);
+   if(paymentResult.error)addLine(bank,"Bank Details Error",paymentResult.error.message);
+   else{
     const pay=paymentMap.get(p.id);
-    if(!pay){
-     addLine(bank,"Payment Details","Not submitted yet");
-    }else{
-     addLine(bank,"Account Holder",pay.account_holder_name);
-     addLine(bank,"Bank Name",pay.bank_name);
-     addLine(bank,"Bank Country",pay.country);
-     addLine(bank,"IBAN / Account Number",pay.iban);
-     addLine(bank,"SWIFT / BIC",pay.swift_bic);
-     addLine(bank,"Currency",pay.currency);
-     addLine(bank,"Payment Status",pay.payment_status);
-     addLine(bank,"Rejection Reason",pay.rejection_reason);
-
+    if(!pay)addLine(bank,"Payment Details","Not submitted yet");
+    else{
+     addLine(bank,"Account Holder",pay.account_holder_name);addLine(bank,"Bank Name",pay.bank_name);addLine(bank,"Bank Country",pay.country);
+     addLine(bank,"IBAN / Account Number",pay.iban);addLine(bank,"SWIFT / BIC",pay.swift_bic);addLine(bank,"Currency",pay.currency);
+     addLine(bank,"Payment Status",pay.payment_status);addLine(bank,"Rejection Reason",pay.rejection_reason);
      if(!deleted){
-      const controls=document.createElement("div");
-      controls.className="paymentControls";
-      const reason=document.createElement("textarea");
-      reason.placeholder="Rejection reason (required when rejecting)";
-      reason.value=pay.rejection_reason||"";
-      controls.appendChild(reason);
-      controls.append(
-       makeButton("Set Pending","pendingBtn",()=>changePaymentStatus(p.id,"pending","")),
+      const controls=document.createElement("div");controls.className="paymentControls";
+      const reason=document.createElement("textarea");reason.placeholder="Rejection reason (required when rejecting)";reason.value=pay.rejection_reason||"";controls.appendChild(reason);
+      controls.append(makeButton("Set Pending","pendingBtn",()=>changePaymentStatus(p.id,"pending","")),
        makeButton("Approve Payment Details","approve",()=>changePaymentStatus(p.id,"approved","")),
-       makeButton("Reject Payment Details","reject",()=>changePaymentStatus(p.id,"rejected",reason.value))
-      );
+       makeButton("Reject Payment Details","reject",()=>changePaymentStatus(p.id,"rejected",reason.value)));
       bank.appendChild(controls);
-     }else{
-      addLine(bank,"Payment Controls","Unavailable while account is soft deleted.");
-     }
+     }else addLine(bank,"Payment Controls","Unavailable while account is soft deleted.");
     }
    }
    box.appendChild(bank);
-
-   // PUBLISHER ACCOUNT MANAGEMENT
-   const pc=document.createElement("div");
-   pc.className="publisherControls";
-   const ph=document.createElement("h4");
-   ph.textContent="Publisher Account Management";
-   pc.appendChild(ph);
-
-   if(deleted){
-    pc.appendChild(makeButton("Restore Account","restore",()=>restorePublisher(p)));
-   }else{
-    pc.append(
-     makeButton("Approve Publisher","approve",()=>changePublisherStatus(p.id,"approved")),
-     makeButton("Reject Publisher","reject",()=>changePublisherStatus(p.id,"rejected"))
-    );
-
-    if(p.is_active){
-     pc.appendChild(makeButton("Deactivate Account","deactivate",()=>changePublisherActive(p.id,false)));
-    }else{
-     pc.appendChild(makeButton("Reactivate Account","activate",()=>changePublisherActive(p.id,true)));
-    }
-
+   const pc=document.createElement("div");pc.className="publisherControls";const ph=document.createElement("h4");ph.textContent="Publisher Account Management";pc.appendChild(ph);
+   if(deleted)pc.appendChild(makeButton("Restore Account","restore",()=>restorePublisher(p)));
+   else{
+    pc.append(makeButton("Approve Publisher","approve",()=>changePublisherStatus(p.id,"approved")),
+     makeButton("Reject Publisher","reject",()=>changePublisherStatus(p.id,"rejected")));
+    pc.appendChild(p.is_active?makeButton("Deactivate Account","deactivate",()=>changePublisherActive(p.id,false)):makeButton("Reactivate Account","activate",()=>changePublisherActive(p.id,true)));
     pc.appendChild(makeButton("Soft Delete Account","softDelete",()=>softDeletePublisher(p)));
    }
    box.appendChild(pc);
-
-   // ACCOUNT ACTION HISTORY
-   const hb=document.createElement("div");
-   hb.className="historyControls";
-   const hh=document.createElement("h4");
-   hh.textContent="Account Delete / Restore History";
-   hb.appendChild(hh);
-
-   if(actionResult.error){
-    const err=document.createElement("p");
-    err.className="errorText";
-    err.textContent="History error: "+actionResult.error.message;
-    hb.appendChild(err);
-   }else{
-    const history=actionMap.get(p.id)||[];
-    if(!history.length){
-     addLine(hb,"History","No delete or restore actions recorded.");
-    }else{
-     history.forEach(a=>{
-      const item=document.createElement("div");
-      item.className="historyItem";
-      addLine(item,"Action",a.action==="soft_deleted"?"Account Soft Deleted":a.action==="restored"?"Account Restored":a.action);
-      addLine(item,"Date",a.created_at?new Date(a.created_at).toLocaleString():"Not available");
-      addLine(item,"Admin ID",a.admin_id);
-      addLine(item,"Notes",a.notes);
-      hb.appendChild(item);
-     });
-    }
-   }
+   const hb=document.createElement("div");hb.className="historyControls";const hh=document.createElement("h4");hh.textContent="Account Delete / Restore History";hb.appendChild(hh);
+   if(actionResult.error){const err=document.createElement("p");err.className="errorText";err.textContent="History error: "+actionResult.error.message;hb.appendChild(err);}
+   else{const history=actionMap.get(p.id)||[];if(!history.length)addLine(hb,"History","No delete or restore actions recorded.");
+    else history.forEach(a=>{const item=document.createElement("div");item.className="historyItem";
+     addLine(item,"Action",a.action==="soft_deleted"?"Account Soft Deleted":a.action==="restored"?"Account Restored":a.action);
+     addLine(item,"Date",a.created_at?new Date(a.created_at).toLocaleString():"Not available");addLine(item,"Admin ID",a.admin_id);addLine(item,"Notes",a.notes);hb.appendChild(item);});}
    box.appendChild(hb);
-
-   // WARNING SYSTEM
-   const wb=document.createElement("div");
-   wb.className="warningControls";
-   const wh=document.createElement("h4");
-   wh.textContent="Publisher Warning System";
-   wb.appendChild(wh);
-
-   if(!deleted){
-    const wi=document.createElement("textarea");
-    wi.maxLength=2000;
-    wi.placeholder="Write warning message (minimum 5 characters)...";
-    wb.appendChild(wi);
-    wb.appendChild(makeButton("Send Warning","warningBtn",()=>sendPublisherWarning(p.id,wi)));
-   }else{
-    addLine(wb,"Warning Controls","Unavailable while account is soft deleted.");
-   }
-
-   const werr=document.createElement("p");
-   werr.className="errorText";
-   wb.appendChild(werr);
-
-   const whead=document.createElement("h4");
-   whead.textContent="Warning History";
-   wb.appendChild(whead);
-
-   if(warningResult.error){
-    werr.textContent="Warning history error: "+warningResult.error.message;
-   }else{
-    const history=warningMap.get(p.id)||[];
-    if(!history.length){
-     addLine(wb,"History","No warnings issued.");
-    }else{
-     history.forEach(w=>{
-      const item=document.createElement("div");
-      item.className="warningItem";
-      addLine(item,"Date",w.created_at?new Date(w.created_at).toLocaleString():"Not available");
-      addLine(item,"Status",w.is_read?"Read by publisher":"Not read yet");
-      addLine(item,"Warning",w.warning_message);
-      wb.appendChild(item);
-     });
-    }
-   }
+   const wb=document.createElement("div");wb.className="warningControls";const wh=document.createElement("h4");wh.textContent="Publisher Warning System";wb.appendChild(wh);
+   if(!deleted){const wi=document.createElement("textarea");wi.maxLength=2000;wi.placeholder="Write warning message (minimum 5 characters)...";wb.appendChild(wi);wb.appendChild(makeButton("Send Warning","warningBtn",()=>sendPublisherWarning(p.id,wi)));}
+   else addLine(wb,"Warning Controls","Unavailable while account is soft deleted.");
+   const werr=document.createElement("p");werr.className="errorText";wb.appendChild(werr);const whead=document.createElement("h4");whead.textContent="Warning History";wb.appendChild(whead);
+   if(warningResult.error)werr.textContent="Warning history error: "+warningResult.error.message;
+   else{const history=warningMap.get(p.id)||[];if(!history.length)addLine(wb,"History","No warnings issued.");
+    else history.forEach(w=>{const item=document.createElement("div");item.className="warningItem";addLine(item,"Date",w.created_at?new Date(w.created_at).toLocaleString():"Not available");addLine(item,"Status",w.is_read?"Read by publisher":"Not read yet");addLine(item,"Warning",w.warning_message);wb.appendChild(item);});}
    box.appendChild(wb);
-
-   // NOTIFICATION SYSTEM
-   const nb=document.createElement("div");
-   nb.className="notificationControls";
-   const nh=document.createElement("h4");
-   nh.textContent="Publisher Notification System";
-   nb.appendChild(nh);
-
+   const nb=document.createElement("div");nb.className="notificationControls";const nh=document.createElement("h4");nh.textContent="Publisher Notification System";nb.appendChild(nh);
    if(!deleted){
-    const typeSelect=document.createElement("select");
-    [["warning","Warning"],["account","Account Update"],["payment","Payment Update"],["announcement","General Announcement"]]
-     .forEach(x=>{
-      const o=document.createElement("option");
-      o.value=x[0];o.textContent=x[1];typeSelect.appendChild(o);
-     });
-    nb.appendChild(typeSelect);
-
-    const title=document.createElement("input");
-    title.maxLength=120;
-    title.placeholder="Notification title";
-    nb.appendChild(title);
-
-    const note=document.createElement("textarea");
-    note.maxLength=2000;
-    note.placeholder="Notification message (minimum 5 characters)";
-    nb.appendChild(note);
-
-    nb.appendChild(makeButton("Send Notification + Email","notificationBtn",
-     ()=>sendPublisherNotification(p.id,typeSelect,title,note)));
-   }else{
-    addLine(nb,"Notification Controls","Unavailable while account is soft deleted.");
-   }
-
-   const nerr=document.createElement("p");
-   nerr.className="errorText";
-   nb.appendChild(nerr);
-
-   const nhead=document.createElement("h4");
-   nhead.textContent="Notification History";
-   nb.appendChild(nhead);
-
-   if(notificationResult.error){
-    nerr.textContent="Notification history error: "+notificationResult.error.message;
-   }else{
-    const history=notificationMap.get(p.id)||[];
-    if(!history.length){
-     addLine(nb,"History","No notifications sent.");
-    }else{
-     history.forEach(n=>{
-      const item=document.createElement("div");
-      item.className="notificationItem";
-      addLine(item,"Type",notificationTypeName(n.notification_type));
-      addLine(item,"Date",n.created_at?new Date(n.created_at).toLocaleString():"Not available");
-      addLine(item,"Status",n.is_read?"Read by publisher":"Not read yet");
-      addLine(item,"Title",n.title);
-      addLine(item,"Message",n.message);
-      item.appendChild(makeButton("Delete Notification","deleteNotification",
-       ()=>deletePublisherNotification(n.id,p.id)));
-      nb.appendChild(item);
-     });
-    }
-   }
-   box.appendChild(nb);
-   fragment.appendChild(box);
+    const typeSelect=document.createElement("select");[["warning","Warning"],["account","Account Update"],["payment","Payment Update"],["announcement","General Announcement"]].forEach(x=>{const o=document.createElement("option");o.value=x[0];o.textContent=x[1];typeSelect.appendChild(o);});nb.appendChild(typeSelect);
+    const title=document.createElement("input");title.maxLength=120;title.placeholder="Notification title";nb.appendChild(title);
+    const note=document.createElement("textarea");note.maxLength=2000;note.placeholder="Notification message (minimum 5 characters)";nb.appendChild(note);
+    nb.appendChild(makeButton("Send Notification + Email","notificationBtn",()=>sendPublisherNotification(p.id,typeSelect,title,note)));
+   }else addLine(nb,"Notification Controls","Unavailable while account is soft deleted.");
+   const nerr=document.createElement("p");nerr.className="errorText";nb.appendChild(nerr);const nhead=document.createElement("h4");nhead.textContent="Notification History";nb.appendChild(nhead);
+   if(notificationResult.error)nerr.textContent="Notification history error: "+notificationResult.error.message;
+   else{const history=notificationMap.get(p.id)||[];if(!history.length)addLine(nb,"History","No notifications sent.");
+    else history.forEach(n=>{const item=document.createElement("div");item.className="notificationItem";addLine(item,"Type",notificationTypeName(n.notification_type));addLine(item,"Date",n.created_at?new Date(n.created_at).toLocaleString():"Not available");addLine(item,"Status",n.is_read?"Read by publisher":"Not read yet");addLine(item,"Title",n.title);addLine(item,"Message",n.message);item.appendChild(makeButton("Delete Notification","deleteNotification",()=>deletePublisherNotification(n.id,p.id)));nb.appendChild(item);});}
+   box.appendChild(nb);fragment.appendChild(box);
   });
-
   list.appendChild(fragment);
-
   const rendered=list.querySelectorAll(".publisher").length;
-  message.textContent="SUCCESS: "+rows.length+
-   " publisher records received; "+rendered+" publisher cards displayed."+
+  message.textContent="SUCCESS: "+rows.length+" publisher records received; "+rendered+" publisher cards displayed."+
    (paymentResult.error?" Bank details error: "+paymentResult.error.message:" Bank details loaded.")+
    (warningResult.error?" Warning history error: "+warningResult.error.message:" Warning history loaded.")+
    (notificationResult.error?" Notification history error: "+notificationResult.error.message:" Notification history loaded.")+
    (actionResult.error?" Account action history error: "+actionResult.error.message:" Account action history loaded.");
-
- }catch(err){
-  console.error("Publisher dashboard loading error:",err);
-  message.textContent="DASHBOARD ERROR: "+(err.message||String(err));
- }finally{
-  loadingPublishers=false;
- }
+ }catch(err){console.error("Publisher dashboard loading error:",err);message.textContent="DASHBOARD ERROR: "+(err.message||String(err));}
+ finally{loadingPublishers=false;}
 }
-
-function notificationTypeName(type){
- const names={warning:"Warning",account:"Account Update",payment:"Payment Update",announcement:"General Announcement"};
- return names[type]||"Notification";
-}
-
-// RECORD ACCOUNT ACTION
+function notificationTypeName(type){const names={warning:"Warning",account:"Account Update",payment:"Payment Update",announcement:"General Announcement"};return names[type]||"Notification";}
 async function saveAccountAction(publisherId,action,notes){
- const {error}=await db.from("publisher_account_actions").insert({
-  publisher_id:publisherId,
-  admin_id:adminUserId,
-  action:action,
-  notes:notes
- });
- if(error) throw new Error("Account action history could not be saved: "+error.message);
+ const {error}=await db.from("publisher_account_actions").insert({publisher_id:publisherId,admin_id:adminUserId,action,notes});
+ if(error)throw new Error("Account action history could not be saved: "+error.message);
 }
-
-// SOFT DELETE PUBLISHER
 async function softDeletePublisher(p){
- if(!adminVerified||!adminUserId) return;
- if(p.is_deleted===true){
-  alert("This publisher is already soft deleted.");
-  return;
- }
-
- const confirmed=confirm(
-  "SOFT DELETE this publisher account?\n\n"+
-  "Publisher: "+(p.full_name||"Unnamed")+"\n"+
-  "Email: "+(p.email||"Not available")+"\n\n"+
-  "Login access will be blocked. Publisher records, bank details and payment history will be retained.\n\n"+
-  "The account can be restored later."
- );
- if(!confirmed) return;
-
+ if(!adminVerified||!adminUserId)return;if(p.is_deleted===true){alert("This publisher is already soft deleted.");return;}
+ if(!confirm("SOFT DELETE this publisher account?\n\nPublisher: "+(p.full_name||"Unnamed")+"\nEmail: "+(p.email||"Not available")+"\n\nLogin access will be blocked. Publisher records, bank details and payment history will be retained.\n\nThe account can be restored later."))return;
  try{
-  const {data,error}=await db.from("publishers")
-   .update({
-    is_deleted:true,
-    deleted_at:new Date().toISOString(),
-    deleted_by:adminUserId
-   })
-   .eq("id",p.id)
-   .eq("is_deleted",false)
-   .select("id")
-   .maybeSingle();
-
-  if(error) throw new Error("Soft delete failed: "+error.message);
-  if(!data) throw new Error("No publisher record was updated. It may already be deleted.");
-
-  let historyMessage="";
-  try{
-   await saveAccountAction(
-    p.id,
-    "soft_deleted",
-    "Publisher account soft deleted by administration. Existing records retained."
-   );
-   historyMessage="Account action history saved.";
-  }catch(historyError){
-   historyMessage="WARNING: "+historyError.message;
-  }
-
-  let notificationMessage="";
-  try{
-   notificationMessage=await createAccountNotification(
-    p.id,
-    "BZlikely Publisher Account Deactivated",
-    "Your BZlikely publisher account has been deactivated by our administration. You can no longer log in while the account remains deactivated. Your publisher records and payment history have been retained.\n\nIf you believe this action was made by mistake, please contact BZlikely support at "+SUPPORT_EMAIL+"."
-   );
-  }catch(notificationError){
-   notificationMessage="Notification/email process failed: "+notificationError.message;
-  }
-
-  alert(
-   "SOFT DELETE COMPLETED.\n\n"+
-   "Publisher login access is now blocked.\n"+
-   "Publisher records and payment details were retained.\n\n"+
-   historyMessage+"\n"+
-   notificationMessage
-  );
-
-  await loadPublishers();
-
- }catch(err){
-  alert("SOFT DELETE ERROR:\n"+(err.message||String(err))+
-   "\n\nPlease refresh the dashboard and check the publisher record before trying again.");
-  await loadPublishers();
- }
+  const {data,error}=await db.from("publishers").update({is_deleted:true,deleted_at:new Date().toISOString(),deleted_by:adminUserId}).eq("id",p.id).eq("is_deleted",false).select("id").maybeSingle();
+  if(error)throw new Error("Soft delete failed: "+error.message);if(!data)throw new Error("No publisher record was updated. It may already be deleted.");
+  let historyMessage="";try{await saveAccountAction(p.id,"soft_deleted","Publisher account soft deleted by administration. Existing records retained.");historyMessage="Account action history saved.";}catch(e){historyMessage="WARNING: "+e.message;}
+  let notificationMessage="";try{notificationMessage=await createAccountNotification(p.id,"BZlikely Publisher Account Deactivated","Your BZlikely publisher account has been deactivated by our administration. You can no longer log in while the account remains deactivated. Your publisher records and payment history have been retained.\n\nIf you believe this action was made by mistake, please contact BZlikely support at "+SUPPORT_EMAIL+".");}catch(e){notificationMessage="Notification/email process failed: "+e.message;}
+  alert("SOFT DELETE COMPLETED.\n\nPublisher login access is now blocked.\nPublisher records and payment details were retained.\n\n"+historyMessage+"\n"+notificationMessage);await loadPublishers();
+ }catch(err){alert("SOFT DELETE ERROR:\n"+(err.message||String(err))+"\n\nPlease refresh the dashboard and check the publisher record before trying again.");await loadPublishers();}
 }
-
-// RESTORE PUBLISHER
 async function restorePublisher(p){
- if(!adminVerified||!adminUserId) return;
- if(p.is_deleted!==true){
-  alert("This publisher account is not soft deleted.");
-  return;
- }
-
- if(!confirm(
-  "Restore this publisher account?\n\n"+
-  "Publisher: "+(p.full_name||"Unnamed")+"\n"+
-  "Email: "+(p.email||"Not available")+"\n\n"+
-  "The deleted flag will be removed. Previous approval and active/inactive status will remain unchanged."
- )) return;
-
+ if(!adminVerified||!adminUserId)return;if(p.is_deleted!==true){alert("This publisher account is not soft deleted.");return;}
+ if(!confirm("Restore this publisher account?\n\nPublisher: "+(p.full_name||"Unnamed")+"\nEmail: "+(p.email||"Not available")+"\n\nThe deleted flag will be removed. Previous approval and active/inactive status will remain unchanged."))return;
  try{
-  const {data,error}=await db.from("publishers")
-   .update({
-    is_deleted:false,
-    deleted_at:null,
-    deleted_by:null
-   })
-   .eq("id",p.id)
-   .eq("is_deleted",true)
-   .select("id")
-   .maybeSingle();
-
-  if(error) throw new Error("Restore failed: "+error.message);
-  if(!data) throw new Error("No publisher record was restored. It may already be restored.");
-
-  let historyMessage="";
-  try{
-   await saveAccountAction(
-    p.id,
-    "restored",
-    "Publisher account restored by administration. Previous status and active state retained."
-   );
-   historyMessage="Account action history saved.";
-  }catch(historyError){
-   historyMessage="WARNING: "+historyError.message;
-  }
-
-  let notificationMessage="";
-  try{
-   notificationMessage=await createAccountNotification(
-    p.id,
-    "Your BZlikely Publisher Account Has Been Restored",
-    "Your BZlikely publisher account has been restored by our administration. You may now try to log in. Login access will depend on your existing publisher approval status and active/inactive account status. If you need help, contact "+SUPPORT_EMAIL+"."
-   );
-  }catch(notificationError){
-   notificationMessage="Notification/email process failed: "+notificationError.message;
-  }
-
-  alert(
-   "ACCOUNT RESTORE COMPLETED.\n\n"+
-   "Soft delete has been removed.\n"+
-   "Previous approval and active/inactive status were preserved.\n\n"+
-   historyMessage+"\n"+
-   notificationMessage
-  );
-
-  await loadPublishers();
-
- }catch(err){
-  alert("RESTORE ERROR:\n"+(err.message||String(err))+
-   "\n\nPlease refresh the dashboard and check the publisher record before trying again.");
-  await loadPublishers();
- }
+  const {data,error}=await db.from("publishers").update({is_deleted:false,deleted_at:null,deleted_by:null}).eq("id",p.id).eq("is_deleted",true).select("id").maybeSingle();
+  if(error)throw new Error("Restore failed: "+error.message);if(!data)throw new Error("No publisher record was restored. It may already be restored.");
+  let historyMessage="";try{await saveAccountAction(p.id,"restored","Publisher account restored by administration. Previous status and active state retained.");historyMessage="Account action history saved.";}catch(e){historyMessage="WARNING: "+e.message;}
+  let notificationMessage="";try{notificationMessage=await createAccountNotification(p.id,"Your BZlikely Publisher Account Has Been Restored","Your BZlikely publisher account has been restored by our administration. You may now try to log in. Login access will depend on your existing publisher approval status and active/inactive account status. If you need help, contact "+SUPPORT_EMAIL+".");}catch(e){notificationMessage="Notification/email process failed: "+e.message;}
+  alert("ACCOUNT RESTORE COMPLETED.\n\nSoft delete has been removed.\nPrevious approval and active/inactive status were preserved.\n\n"+historyMessage+"\n"+notificationMessage);await loadPublishers();
+ }catch(err){alert("RESTORE ERROR:\n"+(err.message||String(err))+"\n\nPlease refresh the dashboard and check the publisher record before trying again.");await loadPublishers();}
 }
-
-// DELETE NOTIFICATION
 async function deletePublisherNotification(id,publisherId){
- if(!adminVerified) return;
- if(!confirm("Permanently delete this notification?")) return;
-
- const {error}=await db.from("publisher_notifications")
-  .delete().eq("id",id).eq("publisher_id",publisherId);
-
- if(error){alert("Delete failed: "+error.message);return;}
- alert("Notification deleted.");
- await loadPublishers();
+ if(!adminVerified)return;if(!confirm("Permanently delete this notification?"))return;
+ const {error}=await db.from("publisher_notifications").delete().eq("id",id).eq("publisher_id",publisherId);
+ if(error){alert("Delete failed: "+error.message);return;}alert("Notification deleted.");await loadPublishers();
 }
-
-// SEND NOTIFICATION AND EMAIL
 async function sendPublisherNotification(publisherId,typeSelect,titleInput,messageInput){
- if(!adminVerified||!adminUserId) return;
-
- const type=typeSelect.value;
- const title=titleInput.value.trim();
- const message=messageInput.value.trim();
-
- if(!title){alert("Enter notification title.");return;}
- if(title.length>120){alert("Title maximum is 120 characters.");return;}
- if(message.length<5){alert("Message must contain at least 5 characters.");return;}
- if(message.length>2000){alert("Message maximum is 2000 characters.");return;}
- if(!confirm("Save this notification and attempt to email the publisher?")) return;
-
+ if(!adminVerified||!adminUserId)return;
+ const type=typeSelect.value,title=titleInput.value.trim(),message=messageInput.value.trim();
+ if(!title){alert("Enter notification title.");return;}if(title.length>120){alert("Title maximum is 120 characters.");return;}
+ if(message.length<5){alert("Message must contain at least 5 characters.");return;}if(message.length>2000){alert("Message maximum is 2000 characters.");return;}
+ if(!confirm("Save this notification and attempt to email the publisher?"))return;
  try{
-  const {data,error}=await db.from("publisher_notifications")
-   .insert({
-    publisher_id:publisherId,
-    admin_id:adminUserId,
-    notification_type:type,
-    title:title,
-    message:message
-   })
-   .select("id").single();
-
-  if(error) throw new Error("Notification save failed: "+error.message);
-  if(!data||!data.id) throw new Error("Notification ID was not returned.");
-
-  const {data:emailData,error:emailError}=await db.functions.invoke("send-publisher-email",{
-   body:{notification_id:data.id}
-  });
-
-  if(emailError){
-   alert("Notification saved, but email failed or could not be confirmed:\n"+emailError.message);
-  }else if(!emailData||emailData.success!==true){
-   alert("Notification saved, but email service did not confirm success:\n"+
-    (emailData&&emailData.error?emailData.error:"Unknown email error"));
-  }else{
-   alert("Notification saved. Email accepted by Gmail. This does not guarantee inbox delivery.");
-  }
-
+  const {data,error}=await db.from("publisher_notifications").insert({publisher_id:publisherId,admin_id:adminUserId,notification_type:type,title,message}).select("id").single();
+  if(error)throw new Error("Notification save failed: "+error.message);if(!data||!data.id)throw new Error("Notification ID was not returned.");
+  const {data:emailData,error:emailError}=await db.functions.invoke("send-publisher-email",{body:{notification_id:data.id}});
+  if(emailError)alert("Notification saved, but email failed or could not be confirmed:\n"+emailError.message);
+  else if(!emailData||emailData.success!==true)alert("Notification saved, but email service did not confirm success:\n"+(emailData&&emailData.error?emailData.error:"Unknown email error"));
+  else alert("Notification saved. Email accepted by Gmail. This does not guarantee inbox delivery.");
   await loadPublishers();
- }catch(err){
-  alert(err.message||String(err));
- }
+ }catch(err){alert(err.message||String(err));}
 }
-
-// SEND WARNING
 async function sendPublisherWarning(publisherId,input){
- if(!adminVerified||!adminUserId) return;
- const warning=input.value.trim();
- if(warning.length<5){alert("Warning must contain at least 5 characters.");return;}
- if(warning.length>2000){alert("Warning maximum is 2000 characters.");return;}
- if(!confirm("Send this warning to the publisher?")) return;
-
- const {error}=await db.from("publisher_warnings").insert({
-  publisher_id:publisherId,
-  admin_id:adminUserId,
-  warning_message:warning
- });
-
- if(error){alert("Warning failed: "+error.message);return;}
- alert("Warning saved successfully.");
- await loadPublishers();
+ if(!adminVerified||!adminUserId)return;const warning=input.value.trim();
+ if(warning.length<5){alert("Warning must contain at least 5 characters.");return;}if(warning.length>2000){alert("Warning maximum is 2000 characters.");return;}
+ if(!confirm("Send this warning to the publisher?"))return;
+ const {error}=await db.from("publisher_warnings").insert({publisher_id:publisherId,admin_id:adminUserId,warning_message:warning});
+ if(error){alert("Warning failed: "+error.message);return;}alert("Warning saved successfully.");await loadPublishers();
 }
-
-// PAYMENT STATUS WITH AUTOMATIC NOTIFICATION + EMAIL
 async function changePaymentStatus(publisherId,status,reason){
- if(!adminVerified||!adminUserId){
-  alert("Admin verification required.");
-  return;
- }
-
+ if(!adminVerified||!adminUserId){alert("Admin verification required.");return;}
  const clean=(reason||"").trim();
-
- if(!["pending","approved","rejected"].includes(status)){
-  alert("Invalid payment status.");
-  return;
- }
-
- if(status==="rejected"&&!clean){
-  alert("Rejection reason is required.");
-  return;
- }
-
- if(status==="rejected"&&clean.length>2000){
-  alert("Rejection reason maximum is 2000 characters.");
-  return;
- }
-
- if(!confirm("Change payment status to "+status+"?")) return;
-
+ if(!["pending","approved","rejected"].includes(status)){alert("Invalid payment status.");return;}
+ if(status==="rejected"&&!clean){alert("Rejection reason is required.");return;}if(status==="rejected"&&clean.length>2000){alert("Rejection reason maximum is 2000 characters.");return;}
+ if(!confirm("Change payment status to "+status+"?"))return;
  try{
-  const {error:updateError}=await db.from("publisher_payment_methods")
-   .update({
-    payment_status:status,
-    rejection_reason:status==="rejected"?clean:null,
-    updated_at:new Date().toISOString()
-   })
-   .eq("publisher_id",publisherId);
-
-  if(updateError){
-   alert("Payment update failed: "+updateError.message);
-   return;
-  }
-
-  if(status==="pending"){
-   alert("Payment status changed to Pending. No notification or email was sent.");
-   await loadPublishers();
-   return;
-  }
-
-  let title="";
-  let message="";
-
-  if(status==="approved"){
-   title="Payment Details Approved";
-   message="Good news! Your bank/payment details have been approved by BZlikely administration. Your payment details are now verified.";
-  }else{
-   title="Payment Details Rejected";
-   message="Your bank/payment details have been rejected by BZlikely administration.\n\nReason for Rejection:\n"+
-    clean+
-    "\n\nPlease review the reason, correct your bank details, and submit them again.";
-  }
-
-  const {data:notification,error:notificationError}=await db
-   .from("publisher_notifications")
-   .insert({
-    publisher_id:publisherId,
-    admin_id:adminUserId,
-    notification_type:"payment",
-    title:title,
-    message:message
-   })
-   .select("id")
-   .single();
-
-  if(notificationError){
-   alert("Payment status was updated, but in-app notification could not be saved.\n\nError: "+
-    notificationError.message+"\n\nEmail was not attempted.");
-   await loadPublishers();
-   return;
-  }
-
-  if(!notification||!notification.id){
-   alert("Payment status updated, but notification ID was not returned. Email was not attempted.");
-   await loadPublishers();
-   return;
-  }
-
-  const {data:emailData,error:emailError}=await db.functions.invoke(
-   "send-publisher-email",
-   {body:{notification_id:notification.id}}
-  );
-
-  if(emailError){
-   alert("Payment status updated successfully.\nIn-app notification saved successfully.\nBUT email failed or could not be confirmed.\n\nEmail error: "+emailError.message);
-   await loadPublishers();
-   return;
-  }
-
-  if(!emailData||emailData.success!==true){
-   alert("Payment status updated successfully.\nIn-app notification saved successfully.\nBUT email service did not confirm success.\n\nEmail response: "+
-    (emailData&&emailData.error?emailData.error:JSON.stringify(emailData)));
-   await loadPublishers();
-   return;
-  }
-
-  alert("SUCCESS!\n\nPayment status updated.\nPublisher in-app notification saved.\nEmail accepted by Gmail.\n\nNote: Gmail acceptance does not guarantee inbox delivery. Publisher should check Spam too.");
-
-  await loadPublishers();
-
- }catch(err){
-  alert("Payment action error: "+(err.message||String(err)));
-  await loadPublishers();
- }
+  const {error:updateError}=await db.from("publisher_payment_methods").update({payment_status:status,rejection_reason:status==="rejected"?clean:null,updated_at:new Date().toISOString()}).eq("publisher_id",publisherId);
+  if(updateError){alert("Payment update failed: "+updateError.message);return;}
+  if(status==="pending"){alert("Payment status changed to Pending. No notification or email was sent.");await loadPublishers();return;}
+  const title=status==="approved"?"Payment Details Approved":"Payment Details Rejected";
+  const message=status==="approved"?"Good news! Your bank/payment details have been approved by BZlikely administration. Your payment details are now verified.":"Your bank/payment details have been rejected by BZlikely administration.\n\nReason for Rejection:\n"+clean+"\n\nPlease review the reason, correct your bank details, and submit them again.";
+  const {data:notification,error:notificationError}=await db.from("publisher_notifications").insert({publisher_id:publisherId,admin_id:adminUserId,notification_type:"payment",title,message}).select("id").single();
+  if(notificationError){alert("Payment status was updated, but in-app notification could not be saved.\n\nError: "+notificationError.message+"\n\nEmail was not attempted.");await loadPublishers();return;}
+  if(!notification||!notification.id){alert("Payment status updated, but notification ID was not returned. Email was not attempted.");await loadPublishers();return;}
+  const {data:emailData,error:emailError}=await db.functions.invoke("send-publisher-email",{body:{notification_id:notification.id}});
+  if(emailError){alert("Payment status updated successfully.\nIn-app notification saved successfully.\nBUT email failed or could not be confirmed.\n\nEmail error: "+emailError.message);await loadPublishers();return;}
+  if(!emailData||emailData.success!==true){alert("Payment status updated successfully.\nIn-app notification saved successfully.\nBUT email service did not confirm success.\n\nEmail response: "+(emailData&&emailData.error?emailData.error:JSON.stringify(emailData)));await loadPublishers();return;}
+  alert("SUCCESS!\n\nPayment status updated.\nPublisher in-app notification saved.\nEmail accepted by Gmail.\n\nNote: Gmail acceptance does not guarantee inbox delivery. Publisher should check Spam too.");await loadPublishers();
+ }catch(err){alert("Payment action error: "+(err.message||String(err)));await loadPublishers();}
 }
-
-// APPROVE / REJECT PUBLISHER WITH AUTOMATIC NOTIFICATION + EMAIL
 async function changePublisherStatus(id,status){
- if(!adminVerified||!adminUserId){
-  alert("Admin verification required.");
-  return;
- }
-
- if(!["approved","rejected"].includes(status)){
-  alert("Invalid publisher status.");
-  return;
- }
-
- if(!confirm("Set publisher status to "+status+"?")) return;
-
+ if(!adminVerified||!adminUserId){alert("Admin verification required.");return;}
+ if(!["approved","rejected"].includes(status)){alert("Invalid publisher status.");return;}
+ if(!confirm("Set publisher status to "+status+"?"))return;
  try{
-  const {error:updateError}=await db.from("publishers")
-   .update({status:status})
-   .eq("id",id)
-   .eq("is_deleted",false);
-
-  if(updateError){
-   alert("Publisher update failed: "+updateError.message);
-   return;
-  }
-
-  let title="";
-  let message="";
-
-  if(status==="approved"){
-   title="Publisher Account Approved";
-   message="Congratulations! Your BZlikely publisher account has been approved by our administration. You can now log in to your publisher account and access the available features.";
-  }else{
-   title="Publisher Account Rejected";
-   message="Your BZlikely publisher application has been rejected by our administration. Please contact BZlikely support if you need clarification.";
-  }
-
-  const {data:notification,error:notificationError}=await db
-   .from("publisher_notifications")
-   .insert({
-    publisher_id:id,
-    admin_id:adminUserId,
-    notification_type:"account",
-    title:title,
-    message:message
-   })
-   .select("id")
-   .single();
-
-  if(notificationError){
-   alert("Publisher status updated, but notification could not be saved.\n\nError: "+
-    notificationError.message+"\n\nEmail was not attempted.");
-   await loadPublishers();
-   return;
-  }
-
-  if(!notification||!notification.id){
-   alert("Publisher status updated, but notification ID was not returned. Email was not attempted.");
-   await loadPublishers();
-   return;
-  }
-
-  const {data:emailData,error:emailError}=await db.functions.invoke(
-   "send-publisher-email",
-   {body:{notification_id:notification.id}}
-  );
-
-  if(emailError){
-   alert("Publisher status updated.\nIn-app notification saved.\nBUT email failed or could not be confirmed.\n\nEmail error: "+emailError.message);
-   await loadPublishers();
-   return;
-  }
-
-  if(!emailData||emailData.success!==true){
-   alert("Publisher status updated.\nIn-app notification saved.\nBUT email service did not confirm success.\n\nEmail response: "+
-    (emailData&&emailData.error?emailData.error:JSON.stringify(emailData)));
-   await loadPublishers();
-   return;
-  }
-
-  alert("SUCCESS!\n\nPublisher status updated to "+status+".\nIn-app notification saved.\nEmail accepted by Gmail.\n\nGmail acceptance does not guarantee inbox delivery. Publisher should also check Spam.");
-
-  await loadPublishers();
-
- }catch(err){
-  alert("Publisher approval action error: "+(err.message||String(err)));
-  await loadPublishers();
- }
+  const {error:updateError}=await db.from("publishers").update({status}).eq("id",id).eq("is_deleted",false);
+  if(updateError){alert("Publisher update failed: "+updateError.message);return;}
+  const title=status==="approved"?"Publisher Account Approved":"Publisher Account Rejected";
+  const message=status==="approved"?"Congratulations! Your BZlikely publisher account has been approved by our administration. You can now log in to your publisher account and access the available features.":"Your BZlikely publisher application has been rejected by our administration. Please contact BZlikely support if you need clarification.";
+  const {data:notification,error:notificationError}=await db.from("publisher_notifications").insert({publisher_id:id,admin_id:adminUserId,notification_type:"account",title,message}).select("id").single();
+  if(notificationError){alert("Publisher status updated, but notification could not be saved.\n\nError: "+notificationError.message+"\n\nEmail was not attempted.");await loadPublishers();return;}
+  if(!notification||!notification.id){alert("Publisher status updated, but notification ID was not returned. Email was not attempted.");await loadPublishers();return;}
+  const {data:emailData,error:emailError}=await db.functions.invoke("send-publisher-email",{body:{notification_id:notification.id}});
+  if(emailError){alert("Publisher status updated.\nIn-app notification saved.\nBUT email failed or could not be confirmed.\n\nEmail error: "+emailError.message);await loadPublishers();return;}
+  if(!emailData||emailData.success!==true){alert("Publisher status updated.\nIn-app notification saved.\nBUT email service did not confirm success.\n\nEmail response: "+(emailData&&emailData.error?emailData.error:JSON.stringify(emailData)));await loadPublishers();return;}
+  alert("SUCCESS!\n\nPublisher status updated to "+status+".\nIn-app notification saved.\nEmail accepted by Gmail.\n\nGmail acceptance does not guarantee inbox delivery. Publisher should also check Spam.");await loadPublishers();
+ }catch(err){alert("Publisher approval action error: "+(err.message||String(err)));await loadPublishers();}
 }
-
-// ACTIVATE / DEACTIVATE WITH AUTOMATIC NOTIFICATION + EMAIL
 async function changePublisherActive(id,active){
- if(!adminVerified||!adminUserId){
-  alert("Admin verification required.");
-  return;
- }
-
- if(typeof active!=="boolean"){
-  alert("Invalid account action.");
-  return;
- }
-
- const action=active?"reactivate":"deactivate";
- const actionTitle=active?"Reactivate":"Deactivate";
-
- if(!confirm("Are you sure you want to "+action+" this account?")) return;
-
+ if(!adminVerified||!adminUserId){alert("Admin verification required.");return;}
+ if(typeof active!=="boolean"){alert("Invalid account action.");return;}
+ const action=active?"reactivate":"deactivate",actionTitle=active?"Reactivate":"Deactivate";
+ if(!confirm("Are you sure you want to "+action+" this account?"))return;
  try{
-  const {data:updateData,error:updateError}=await db.from("publishers")
-   .update({is_active:active})
-   .eq("id",id)
-   .eq("is_deleted",false)
-   .select("id")
-   .maybeSingle();
-
-  if(updateError){
-   alert("Account update failed: "+updateError.message);
-   return;
-  }
-
-  if(!updateData){
-   alert("No account was updated. The publisher may already be deleted or the account state may have changed.");
-   await loadPublishers();
-   return;
-  }
-
-  const title=active
-   ?"Your BZlikely Publisher Account Has Been Reactivated"
-   :"Your BZlikely Publisher Account Has Been Deactivated";
-
-  const message=active
-   ?"Your BZlikely publisher account has been reactivated by our administration. You may now try to log in. Login access still depends on your publisher approval status. If you need help, contact "+SUPPORT_EMAIL+"."
-   :"Your BZlikely publisher account has been deactivated by our administration. You cannot log in while your account remains deactivated. If you believe this action was made by mistake, please contact BZlikely support at "+SUPPORT_EMAIL+".";
-
-  let notificationResult="";
-
-  try{
-   notificationResult=await createAccountNotification(id,title,message);
-  }catch(notificationError){
-   notificationResult="In-app notification/email process failed: "+notificationError.message;
-  }
-
-  if(notificationResult.startsWith("In-app notification saved. Email accepted")){
-   alert(
-    "SUCCESS!\n\n"+
-    "Publisher account "+action+"d successfully.\n"+
-    "In-app notification saved.\n"+
-    "Email accepted by Gmail.\n\n"+
-    "Note: Gmail acceptance does not guarantee inbox delivery. Publisher should also check Spam."
-   );
-  }else{
-   alert(
-    "ACCOUNT "+actionTitle.toUpperCase()+" COMPLETED.\n\n"+
-    "Publisher account status was updated.\n\n"+
-    notificationResult+
-    "\n\nPlease check the notification history and email service before retrying."
-   );
-  }
-
+  const {data:updateData,error:updateError}=await db.from("publishers").update({is_active:active}).eq("id",id).eq("is_deleted",false).select("id").maybeSingle();
+  if(updateError){alert("Account update failed: "+updateError.message);return;}
+  if(!updateData){alert("No account was updated. The publisher may already be deleted or the account state may have changed.");await loadPublishers();return;}
+  const title=active?"Your BZlikely Publisher Account Has Been Reactivated":"Your BZlikely Publisher Account Has Been Deactivated";
+  const message=active?"Your BZlikely publisher account has been reactivated by our administration. You may now try to log in. Login access still depends on your publisher approval status. If you need help, contact "+SUPPORT_EMAIL+".":"Your BZlikely publisher account has been deactivated by our administration. You cannot log in while your account remains deactivated. If you believe this action was made by mistake, please contact BZlikely support at "+SUPPORT_EMAIL+".";
+  let notificationResult="";try{notificationResult=await createAccountNotification(id,title,message);}catch(e){notificationResult="In-app notification/email process failed: "+e.message;}
+  if(notificationResult.startsWith("In-app notification saved. Email accepted"))alert("SUCCESS!\n\nPublisher account "+action+"d successfully.\nIn-app notification saved.\nEmail accepted by Gmail.\n\nNote: Gmail acceptance does not guarantee inbox delivery. Publisher should also check Spam.");
+  else alert("ACCOUNT "+actionTitle.toUpperCase()+" COMPLETED.\n\nPublisher account status was updated.\n\n"+notificationResult+"\n\nPlease check the notification history and email service before retrying.");
   await loadPublishers();
-
- }catch(err){
-  alert("Account "+action+" error: "+(err.message||String(err)));
-  await loadPublishers();
- }
+ }catch(err){alert("Account "+action+" error: "+(err.message||String(err)));await loadPublishers();}
 }
-
-// LOGOUT
-async function logout(){
- await db.auth.signOut();
- adminVerified=false;
- adminUserId=null;
- location.reload();
-}
-
+async function logout(){await db.auth.signOut();adminVerified=false;adminUserId=null;location.reload();}
 start();
 </script>
-
 </body>
 </html>
