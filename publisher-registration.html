@@ -24,6 +24,10 @@ input,select{
  width:100%;padding:12px;border:1px solid #ccd3df;
  border-radius:7px;font-size:15px
 }
+.help{
+ display:block;margin-top:5px;font-size:12px;color:#657087;
+ line-height:1.5
+}
 button{
  width:100%;padding:14px;margin-top:22px;
  background:#1746a2;color:white;border:0;
@@ -62,9 +66,17 @@ a{color:#1746a2}
   <input id="country" type="text" required maxlength="100"
    autocomplete="country-name">
 
-  <label>Website or Social Media Link</label>
+  <label>Additional Website (Optional)</label>
   <input id="website" type="url" maxlength="500"
    placeholder="https://">
+
+  <label>Main Promotion Channel URL *</label>
+  <input id="channelUrl" type="url" maxlength="500"
+   placeholder="https://" required>
+  <span class="help">
+   Enter the direct public link to your Facebook Page, Group,
+   YouTube channel, Instagram profile, website, etc.
+  </span>
 
   <label>Promotion Platform *</label>
   <select id="platform" required>
@@ -86,6 +98,22 @@ a{color:#1746a2}
    <option>Blog / Website</option>
    <option>Other</option>
   </select>
+
+  <label>Audience Size *</label>
+  <input id="audienceSize" type="number" min="0"
+   step="1" max="9007199254740991" required
+   placeholder="e.g. 5000">
+  <span class="help">
+   Total followers, subscribers or group members.
+  </span>
+
+  <label>Estimated Monthly Reach</label>
+  <input id="monthlyReach" type="number" min="0"
+   step="1" max="9007199254740991"
+   placeholder="e.g. 20000">
+  <span class="help">
+   Approximate number of people reached per month. Optional.
+  </span>
 
   <button id="submitBtn" type="submit">
    Create Publisher Account
@@ -127,10 +155,29 @@ function showMessage(text,color){
  message.style.color=color;
 }
 
+function validCount(value,required){
+ if(value==="")return !required;
+ const number=Number(value);
+ return Number.isSafeInteger(number)&&number>=0;
+}
+
 form.addEventListener("submit",async function(event){
  event.preventDefault();
 
  if(!form.reportValidity())return;
+
+ const audienceSize=document.getElementById("audienceSize").value;
+ const monthlyReach=document.getElementById("monthlyReach").value;
+
+ if(!validCount(audienceSize,true)){
+  showMessage("Please enter a valid whole number for Audience Size.","#d92d20");
+  return;
+ }
+
+ if(!validCount(monthlyReach,false)){
+  showMessage("Please enter a valid whole number for Monthly Reach.","#d92d20");
+  return;
+ }
 
  button.disabled=true;
  button.textContent="Creating account...";
@@ -141,6 +188,7 @@ form.addEventListener("submit",async function(event){
  const password=document.getElementById("password").value;
  const country=document.getElementById("country").value.trim();
  const website=document.getElementById("website").value.trim();
+ const channelUrl=document.getElementById("channelUrl").value.trim();
  const platform=document.getElementById("platform").value;
  const method=document.getElementById("method").value;
 
@@ -155,7 +203,10 @@ form.addEventListener("submit",async function(event){
      country:country,
      website_or_social:website||null,
      promotion_platform:platform,
-     promotion_method:method
+     promotion_method:method,
+     audience_size:audienceSize,
+     monthly_reach:monthlyReach||null,
+     channel_url:channelUrl
     }
    }
   });
