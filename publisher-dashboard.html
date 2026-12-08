@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,20 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BZlikely Publisher Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033;visibility:hidden;padding-bottom:85px}
 header{background:#142b52;color:white;padding:22px}
-header h2{margin:0 0 8px}
-header p{margin:0;color:#d5e0f2}
+header h2{margin:0 0 8px}header p{margin:0;color:#d5e0f2}
 main{padding:18px;max-width:720px;margin:auto}
 .card{background:white;padding:18px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 10px #0000000b}
 .small{font-size:13px;color:#687386}
 button{border:0;background:#1769df;color:white;padding:12px 15px;border-radius:9px;font-size:14px;cursor:pointer;margin:4px 4px 4px 0}
-button:disabled{opacity:.6}
-.secondary{background:#142b52}
-.outline{background:white;color:#1769df;border:1px solid #1769df}
+button:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#142b52}.outline{background:white;color:#1769df;border:1px solid #1769df}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .date-button{background:#eef4ff;color:#1769df;font-size:19px;padding:8px 11px;margin:0}
 .date-panel{display:none;background:#f6f8fc;padding:14px;border-radius:11px;margin-top:13px}
@@ -32,8 +28,7 @@ button:disabled{opacity:.6}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .tab{background:#edf1f7;color:#43516a;margin:0;padding:10px 4px;font-size:12px;font-weight:bold;border-radius:9px;min-width:0;overflow-wrap:anywhere}
 .tab.active{background:#1769df;color:white}
-.tab-icon{font-size:13px;margin-right:3px}
-.tab-value{display:block;font-size:13px;margin-top:5px;font-weight:bold}
+.tab-icon{font-size:13px;margin-right:3px}.tab-value{display:block;font-size:13px;margin-top:5px;font-weight:bold}
 .chart-box{background:#f8faff;border:1px solid #e7edf6;border-radius:12px;padding:12px;overflow:hidden}
 .chart-meta{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 canvas{width:100%;height:210px;display:block}
@@ -59,1044 +54,148 @@ canvas{width:100%;height:210px;display:block}
 .warning-date{color:#687386;font-size:12px}
 .warning-error,#error{color:#c62828;font-size:13px;overflow-wrap:anywhere}
 #warningCount{color:#1769df;font-size:14px;font-weight:bold}
-#accessError{display:none;max-width:600px;margin:30px auto;padding:22px;background:white;border-radius:14px;color:#a00000;line-height:1.6;overflow-wrap:anywhere}
 .empty-state{padding:20px;text-align:center;color:#687386;font-size:13px}
-
-/* Bottom Navigation */
-.bottom-nav{
- position:fixed;
- bottom:0;
- left:0;
- width:100%;
- display:none;
- grid-template-columns:repeat(5,1fr);
- background:white;
- border-top:1px solid #dfe5ef;
- box-shadow:0 -3px 12px #0000000b;
- padding:7px 3px calc(7px + env(safe-area-inset-bottom));
- z-index:999;
-}
-.nav-item{
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- gap:4px;
- text-decoration:none;
- color:#687386;
- font-size:11px;
- font-weight:600;
- padding:5px 1px;
- min-width:0;
-}
-.nav-icon{font-size:21px;line-height:1.2}
-.nav-item.active{color:#1769df}
-.nav-item.active .nav-icon{transform:translateY(-1px)}
-@media(max-width:380px){
- main{padding:12px}
- .card{padding:14px}
- .tab{font-size:11px;padding:9px 2px}
- .tab-icon{font-size:11px;margin-right:1px}
- .tab-value{font-size:12px}
- .nav-item{font-size:10px}
- .nav-icon{font-size:19px}
-}
+.aa-product{border:1px solid #e1e7f0;border-radius:12px;padding:13px;margin:10px 0;background:#fff}
+.aa-product img{width:76px;height:76px;object-fit:contain;border-radius:8px;background:#f6f8fc;flex-shrink:0}
+.aa-product-row{display:flex;gap:12px;align-items:flex-start}
+.aa-product-title{font-weight:bold;line-height:1.4;overflow-wrap:anywhere}
+.aa-product-meta{font-size:12px;color:#687386;line-height:1.5;margin-top:6px}
+.aa-actions{margin-top:9px}
+.aa-link{overflow-wrap:anywhere;font-size:13px}
+.aa-error{color:#c62828;font-size:13px;overflow-wrap:anywhere}
+.aa-success{color:#21733a;font-size:13px;overflow-wrap:anywhere}
+.aa-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.aa-tabs button{margin:0;padding:10px 4px;font-size:12px;background:#edf1f7;color:#43516a}
+.aa-tabs button.active{background:#1769df;color:white}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;display:none;grid-template-columns:repeat(5,1fr);background:white;border-top:1px solid #dfe5ef;box-shadow:0 -3px 12px #0000000b;padding:7px 3px calc(7px + env(safe-area-inset-bottom));z-index:999}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#687386;font-size:11px;font-weight:600;padding:5px 1px;min-width:0}
+.nav-icon{font-size:21px;line-height:1.2}.nav-item.active{color:#1769df}.nav-item.active .nav-icon{transform:translateY(-1px)}
+@media(max-width:380px){main{padding:12px}.card{padding:14px}.tab{font-size:11px;padding:9px 2px}.tab-icon{font-size:11px;margin-right:1px}.tab-value{font-size:12px}.nav-item{font-size:10px}.nav-icon{font-size:19px}}
 </style>
 </head>
-
 <body>
+<header><h2>BZlikely</h2><p>Publisher Dashboard</p><p id="welcome" class="small">Verifying account...</p></header>
+<div id="accessError" style="display:none;max-width:600px;margin:30px auto;padding:22px;background:white;border-radius:14px;color:#a00000;line-height:1.6;overflow-wrap:anywhere">
+<h3>Account Access Restricted</h3><p id="accessMessage"></p><p>For assistance, contact bzlikelybusiness@gmail.com</p><button onclick="logout()">Return to Login</button>
+</div>
+<main id="dashboardContent">
+<div class="card">
+ <div class="section-title"><div><h3 style="margin:0 0 7px">Dashboard Overview</h3><p class="small" style="margin:0">Your publisher performance.</p></div><button class="date-button" onclick="toggleDatePanel()" aria-label="Choose date range">▦</button></div>
+ <div id="datePanel" class="date-panel"><strong>Choose Date Range</strong><div class="date-presets">
+ <button class="secondary" onclick="setPreset('thisMonth')">This Month</button><button class="secondary" onclick="setPreset('lastMonth')">Last Month</button><button class="secondary" onclick="setPreset('thisYear')">This Year</button><button class="secondary" onclick="setPreset('allTime')">All Time</button></div>
+ <div class="date-inputs"><label>Start Date<input type="date" id="startDate"></label><label>End Date<input type="date" id="endDate"></label></div>
+ <button style="margin-top:12px" onclick="applyCustomDates()">Apply Dates</button><p class="small" id="dateError"></p></div>
+ <p class="small" id="selectedPeriod" style="margin:13px 0 0">Loading date range...</p>
+</div>
+<div class="card"><div class="tabs">
+<button class="tab active" id="salesTab" onclick="changeTab('sales')"><span class="tab-icon">▥</span>Sales<span class="tab-value" id="salesTabValue">$0.00</span></button>
+<button class="tab" id="commissionTab" onclick="changeTab('commission')"><span class="tab-icon">＄</span>Commission<span class="tab-value" id="commissionTabValue">$0.00</span></button>
+<button class="tab" id="clicksTab" onclick="changeTab('clicks')"><span class="tab-icon">↗</span>Clicks<span class="tab-value" id="clicksTabValue">0</span></button>
+</div><div class="chart-box"><div class="chart-meta"><span class="small" id="chartSubtitle">Selected date range</span></div><canvas id="performanceChart"></canvas><div id="chartEmpty" class="chart-empty">No records available for this period.</div><p class="small" id="chartNote"></p></div></div>
+<div class="card"><h3 style="margin-top:0">Your Products</h3><p class="small">Your generated links and product performance.</p><p class="small" id="productCount">Loading products...</p><div id="productsList"></div><p id="productError" class="warning-error"></p></div>
 
-<header>
- <h2>BZlikely</h2>
- <p>Publisher Dashboard</p>
- <p id="welcome" class="small">Verifying account...</p>
-</header>
-
-<div id="accessError">
- <h3>Account Access Restricted</h3>
- <p id="accessMessage"></p>
- <p>For assistance, contact bzlikelybusiness@gmail.com</p>
- <button onclick="logout()">Return to Login</button>
+<!-- ArtemisAds marketplace addition; existing BZlikely product tracking remains separate -->
+<div class="card" id="artemisMarketplace">
+ <h3 style="margin-top:0">ArtemisAds Marketplace</h3>
+ <p class="small">Browse USA marketplace products, brands and deals. Generate official ArtemisAds tracking links.</p>
+ <div class="aa-tabs">
+  <button class="active" id="aaProductsTab" onclick="loadArtemisCatalog('products')">Products</button>
+  <button id="aaBrandsTab" onclick="loadArtemisCatalog('brands')">Brands</button>
+  <button id="aaDealsTab" onclick="loadArtemisCatalog('deals')">Deals</button>
+ </div>
+ <p class="small" id="aaStatus">Marketplace is ready.</p>
+ <p class="aa-error" id="aaError"></p>
+ <div id="aaResults"><div class="empty-state">Tap Products, Brands or Deals to load the marketplace.</div></div>
+ <h3>My ArtemisAds Links</h3>
+ <p class="small">Links generated under your BZlikely publisher account.</p>
+ <div id="aaMyLinks"><div class="empty-state">Loading your ArtemisAds links...</div></div>
 </div>
 
-<main id="dashboardContent">
-
- <div class="card">
-  <div class="section-title">
-   <div>
-    <h3 style="margin:0 0 7px">Dashboard Overview</h3>
-    <p class="small" style="margin:0">Your publisher performance.</p>
-   </div>
-   <button class="date-button" onclick="toggleDatePanel()" aria-label="Choose date range">▦</button>
-  </div>
-
-  <div id="datePanel" class="date-panel">
-   <strong>Choose Date Range</strong>
-   <div class="date-presets">
-    <button class="secondary" onclick="setPreset('thisMonth')">This Month</button>
-    <button class="secondary" onclick="setPreset('lastMonth')">Last Month</button>
-    <button class="secondary" onclick="setPreset('thisYear')">This Year</button>
-    <button class="secondary" onclick="setPreset('allTime')">All Time</button>
-   </div>
-
-   <div class="date-inputs">
-    <label>Start Date
-     <input type="date" id="startDate">
-    </label>
-    <label>End Date
-     <input type="date" id="endDate">
-    </label>
-   </div>
-   <button style="margin-top:12px" onclick="applyCustomDates()">Apply Dates</button>
-   <p class="small" id="dateError"></p>
-  </div>
-
-  <p class="small" id="selectedPeriod" style="margin:13px 0 0">Loading date range...</p>
- </div>
-
- <div class="card">
-  <div class="tabs">
-   <button class="tab active" id="salesTab" onclick="changeTab('sales')">
-    <span class="tab-icon">▥</span>Sales
-    <span class="tab-value" id="salesTabValue">$0.00</span>
-   </button>
-   <button class="tab" id="commissionTab" onclick="changeTab('commission')">
-    <span class="tab-icon">＄</span>Commission
-    <span class="tab-value" id="commissionTabValue">$0.00</span>
-   </button>
-   <button class="tab" id="clicksTab" onclick="changeTab('clicks')">
-    <span class="tab-icon">↗</span>Clicks
-    <span class="tab-value" id="clicksTabValue">0</span>
-   </button>
-  </div>
-
-  <div class="chart-box">
-   <div class="chart-meta">
-    <span class="small" id="chartSubtitle">Selected date range</span>
-   </div>
-   <canvas id="performanceChart"></canvas>
-   <div id="chartEmpty" class="chart-empty">No records available for this period.</div>
-   <p class="small" id="chartNote"></p>
-  </div>
- </div>
-
- <div class="card">
-  <h3 style="margin-top:0">Your Products</h3>
-  <p class="small">Your generated links and product performance.</p>
-  <p class="small" id="productCount">Loading products...</p>
-  <div id="productsList"></div>
-  <p id="productError" class="warning-error"></p>
- </div>
-
- <div class="card">
-  <h3>Commission Summary</h3>
-  <p class="small">Pending and confirmed commission are shown separately.</p>
-  <p id="pendingEarnings">Pending commission: Loading...</p>
-  <p id="confirmedEarnings">Confirmed commission: Loading...</p>
-  <p class="small" id="commissionNote"></p>
- </div>
-
- <div class="card">
-  <h3>Official Warnings</h3>
-  <p class="small">Important messages and warnings from BZlikely administration.</p>
-  <p id="warningCount">Loading warnings...</p>
-  <div id="warningsList"></div>
-  <p id="warningError" class="warning-error"></p>
- </div>
-
- <div class="card">
-  <h3>Account Information</h3>
-  <p id="name">Name: Loading...</p>
-  <p id="email">Email: Loading...</p>
-  <p id="error"></p>
-  <button onclick="location.href='publisher-home.html'">Back to Publisher Home</button>
-  <button class="secondary" onclick="logout()">Logout</button>
- </div>
-
+<div class="card"><h3>Commission Summary</h3><p class="small">Pending and confirmed commission are shown separately.</p>
+<p id="pendingEarnings">Pending commission: Loading...</p><p id="confirmedEarnings">Confirmed commission: Loading...</p><p class="small" id="commissionNote"></p></div>
+<div class="card"><h3>Official Warnings</h3><p class="small">Important messages and warnings from BZlikely administration.</p>
+<p id="warningCount">Loading warnings...</p><div id="warningsList"></div><p id="warningError" class="warning-error"></p></div>
+<div class="card"><h3>Account Information</h3><p id="name">Name: Loading...</p><p id="email">Email: Loading...</p><p id="error"></p>
+<button onclick="location.href='publisher-home.html'">Back to Publisher Home</button><button class="secondary" onclick="logout()">Logout</button></div>
 </main>
-
-<!-- Publisher Bottom Navigation -->
 <nav class="bottom-nav" id="bottomNav" aria-label="Publisher navigation">
-
- <a class="nav-item" href="publisher-home.html">
-  <span class="nav-icon">🔗</span>
-  <span>Links</span>
- </a>
-
- <a class="nav-item active" href="publisher-dashboard.html" aria-current="page">
-  <span class="nav-icon">📊</span>
-  <span>Dashboard</span>
- </a>
-
- <a class="nav-item" href="publisher-payments.html">
-  <span class="nav-icon">💳</span>
-  <span>Payments</span>
- </a>
-
- <a class="nav-item" href="publisher-home.html">
-  <span class="nav-icon">🔔</span>
-  <span>Notifications</span>
- </a>
-
- <a class="nav-item" href="publisher-profile.html">
-  <span class="nav-icon">👤</span>
-  <span>Profile</span>
- </a>
-
+<a class="nav-item" href="publisher-home.html"><span class="nav-icon">🔗</span><span>Links</span></a>
+<a class="nav-item active" href="publisher-dashboard.html" aria-current="page"><span class="nav-icon">📊</span><span>Dashboard</span></a>
+<a class="nav-item" href="publisher-payments.html"><span class="nav-icon">💳</span><span>Payments</span></a>
+<a class="nav-item" href="publisher-home.html"><span class="nav-icon">🔔</span><span>Notifications</span></a>
+<a class="nav-item" href="publisher-profile.html"><span class="nav-icon">👤</span><span>Profile</span></a>
 </nav>
-
 <script>
-const SUPABASE_URL = "https://acnpjyluvhvckrncqkyz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
-
-const TRACKING_URL = SUPABASE_URL + "/functions/v1/track-click-v2?code=";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentUserId = null;
-let allLinks = [];
-let allClicks = [];
-let allCommissions = [];
-let currentTab = "sales";
-let rangeStart = "";
-let rangeEnd = "";
+const SUPABASE_URL="https://acnpjyluvhvckrncqkyz.supabase.co";
+const SUPABASE_KEY="sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
+const TRACKING_URL=SUPABASE_URL+"/functions/v1/track-click-v2?code=";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ARTEMIS_FUNCTION="artemisads-integration";
+let currentUserId=null,allLinks=[],allClicks=[],allCommissions=[],currentTab="sales",rangeStart="",rangeEnd="";
+let aaCatalogCache={products:null,brands:null,deals:null},aaCurrentCatalog="products";
 
 function showRestricted(message){
- document.getElementById("dashboardContent").style.display="none";
- document.getElementById("bottomNav").style.display="none";
- document.getElementById("accessMessage").textContent=message;
- document.getElementById("accessError").style.display="block";
- document.getElementById("welcome").textContent="Account access restricted";
- document.body.style.visibility="visible";
+ document.getElementById("dashboardContent").style.display="none";document.getElementById("bottomNav").style.display="none";
+ document.getElementById("accessMessage").textContent=message;document.getElementById("accessError").style.display="block";
+ document.getElementById("welcome").textContent="Account access restricted";document.body.style.visibility="visible";
 }
-
-function localDateString(value){
- const d = new Date(value);
- if(isNaN(d.getTime())) return "";
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-
-function todayString(){
- return localDateString(new Date());
-}
-
-function dateOnly(value){
- if(!value) return "";
- const s=String(value);
- if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
- return localDateString(value);
-}
-
-function formatDate(value){
- if(!value) return "Date unavailable";
- const date=new Date(value);
- return isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
-}
-
-function money(value,currency){
- const amount=Number(value||0);
- const code=(currency||"USD").toUpperCase();
- try{
-  return new Intl.NumberFormat(undefined,{
-   style:"currency",
-   currency:code,
-   maximumFractionDigits:2
-  }).format(amount);
- }catch(e){
-  return amount.toFixed(2)+" "+code;
- }
-}
-
-function formatPeriod(){
- if(!rangeStart && !rangeEnd) return "All available dates";
- if(rangeStart===rangeEnd) return rangeStart;
- return (rangeStart||"Beginning")+" to "+(rangeEnd||"Today");
-}
-
-function inSelectedRange(dateValue){
- const day=dateOnly(dateValue);
- if(!day) return false;
- if(rangeStart && day<rangeStart) return false;
- if(rangeEnd && day>rangeEnd) return false;
- return true;
-}
-
-function toggleDatePanel(){
- document.getElementById("datePanel").classList.toggle("show");
-}
-
-function setPreset(type){
- const now=new Date();
- const year=now.getFullYear();
- const month=now.getMonth();
-
- if(type==="thisMonth"){
-  rangeStart=year+"-"+String(month+1).padStart(2,"0")+"-01";
-  rangeEnd=todayString();
- }else if(type==="lastMonth"){
-  const first=new Date(year,month-1,1);
-  const last=new Date(year,month,0);
-  rangeStart=localDateString(first);
-  rangeEnd=localDateString(last);
- }else if(type==="thisYear"){
-  rangeStart=year+"-01-01";
-  rangeEnd=todayString();
- }else{
-  rangeStart="";
-  rangeEnd="";
- }
-
- document.getElementById("startDate").value=rangeStart;
- document.getElementById("endDate").value=rangeEnd;
- document.getElementById("dateError").textContent="";
- refreshDashboard();
-}
-
-function applyCustomDates(){
- const start=document.getElementById("startDate").value;
- const end=document.getElementById("endDate").value;
- const error=document.getElementById("dateError");
-
- if(start && end && start>end){
-  error.textContent="Start date cannot be after end date.";
-  return;
- }
-
- rangeStart=start;
- rangeEnd=end;
- error.textContent="";
- refreshDashboard();
- document.getElementById("datePanel").classList.remove("show");
-}
-
-async function fetchAllRows(queryFactory){
- let rows=[];
- let from=0;
- const pageSize=1000;
-
- while(true){
-  const result=await queryFactory().range(from,from+pageSize-1);
-
-  if(result.error){
-   return {data:null,error:result.error};
-  }
-
-  const batch=result.data||[];
-  rows=rows.concat(batch);
-
-  if(batch.length<pageSize) break;
-  from+=pageSize;
- }
-
- return {data:rows,error:null};
-}
+function localDateString(value){const d=new Date(value);if(isNaN(d.getTime()))return "";return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayString(){return localDateString(new Date())}
+function dateOnly(value){if(!value)return "";const s=String(value);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;return localDateString(value)}
+function formatDate(value){if(!value)return "Date unavailable";const d=new Date(value);return isNaN(d.getTime())?"Date unavailable":d.toLocaleString()}
+function money(value,currency){const amount=Number(value||0),code=(currency||"USD").toUpperCase();try{return new Intl.NumberFormat(undefined,{style:"currency",currency:code,maximumFractionDigits:2}).format(amount)}catch(e){return amount.toFixed(2)+" "+code}}
+function formatPeriod(){if(!rangeStart&&!rangeEnd)return "All available dates";if(rangeStart===rangeEnd)return rangeStart;return (rangeStart||"Beginning")+" to "+(rangeEnd||"Today")}
+function inSelectedRange(value){const day=dateOnly(value);if(!day)return false;if(rangeStart&&day<rangeStart)return false;if(rangeEnd&&day>rangeEnd)return false;return true}
+function toggleDatePanel(){document.getElementById("datePanel").classList.toggle("show")}
+function setPreset(type){const now=new Date(),y=now.getFullYear(),m=now.getMonth();if(type==="thisMonth"){rangeStart=y+"-"+String(m+1).padStart(2,"0")+"-01";rangeEnd=todayString()}else if(type==="lastMonth"){rangeStart=localDateString(new Date(y,m-1,1));rangeEnd=localDateString(new Date(y,m,0))}else if(type==="thisYear"){rangeStart=y+"-01-01";rangeEnd=todayString()}else{rangeStart="";rangeEnd=""}document.getElementById("startDate").value=rangeStart;document.getElementById("endDate").value=rangeEnd;document.getElementById("dateError").textContent="";refreshDashboard()}
+function applyCustomDates(){const s=document.getElementById("startDate").value,e=document.getElementById("endDate").value,box=document.getElementById("dateError");if(s&&e&&s>e){box.textContent="Start date cannot be after end date.";return}rangeStart=s;rangeEnd=e;box.textContent="";refreshDashboard();document.getElementById("datePanel").classList.remove("show")}
+async function fetchAllRows(factory){let rows=[],from=0;const size=1000;while(true){const r=await factory().range(from,from+size-1);if(r.error)return {data:null,error:r.error};const batch=r.data||[];rows=rows.concat(batch);if(batch.length<size)break;from+=size}return {data:rows,error:null}}
 
 async function loadWarnings(userId){
- const list=document.getElementById("warningsList");
- const count=document.getElementById("warningCount");
- const errorBox=document.getElementById("warningError");
-
- list.replaceChildren();
- errorBox.textContent="";
- count.textContent="Loading warnings...";
-
- const {data,error}=await db
-  .from("publisher_warnings")
-  .select("id,warning_message,created_at,is_read")
-  .eq("publisher_id",userId)
-  .order("created_at",{ascending:false});
-
- if(error){
-  count.textContent="Warnings unavailable";
-  errorBox.textContent="Warning database error: "+error.message;
-  return;
- }
-
- if(!data||data.length===0){
-  count.textContent="0 warnings";
-  const empty=document.createElement("p");
-  empty.className="small";
-  empty.textContent="You have no official warnings.";
-  list.appendChild(empty);
-  return;
- }
-
- const unread=data.filter(item=>item.is_read===false).length;
- count.textContent=data.length+" total warning(s) | "+unread+" unread";
-
- data.forEach(item=>{
-  const card=document.createElement("div");
-  card.className="warning-item"+(item.is_read?"":" unread");
-
-  const status=document.createElement("span");
-  status.className="warning-status"+(item.is_read?" read":"");
-  status.textContent=item.is_read?"READ":"UNREAD";
-
-  const date=document.createElement("p");
-  date.className="warning-date";
-  date.textContent="Received: "+formatDate(item.created_at);
-
-  const message=document.createElement("p");
-  message.className="warning-message";
-  message.textContent=item.warning_message;
-
-  card.append(status,date,message);
-
-  if(!item.is_read){
-   const button=document.createElement("button");
-   button.textContent="Mark as Read";
-
-   button.onclick=async()=>{
-    button.disabled=true;
-    button.textContent="Updating...";
-
-    const {data:updateData,error:updateError}=await db
-     .from("publisher_warnings")
-     .update({is_read:true})
-     .eq("id",item.id)
-     .eq("publisher_id",userId)
-     .eq("is_read",false)
-     .select("id")
-     .maybeSingle();
-
-    if(updateError){
-     button.disabled=false;
-     button.textContent="Mark as Read";
-     errorBox.textContent="Could not update warning: "+updateError.message;
-     return;
-    }
-
-    if(!updateData){
-     button.disabled=false;
-     button.textContent="Mark as Read";
-     errorBox.textContent="Warning was not updated. Refresh and try again.";
-     return;
-    }
-
-    await loadWarnings(userId);
-   };
-
-   card.appendChild(button);
-  }
-
-  list.appendChild(card);
- });
+ const list=document.getElementById("warningsList"),count=document.getElementById("warningCount"),err=document.getElementById("warningError");list.replaceChildren();err.textContent="";count.textContent="Loading warnings...";
+ const {data,error}=await db.from("publisher_warnings").select("id,warning_message,created_at,is_read").eq("publisher_id",userId).order("created_at",{ascending:false});
+ if(error){count.textContent="Warnings unavailable";err.textContent="Warning database error: "+error.message;return}
+ if(!data||!data.length){count.textContent="0 warnings";const p=document.createElement("p");p.className="small";p.textContent="You have no official warnings.";list.appendChild(p);return}
+ const unread=data.filter(x=>x.is_read===false).length;count.textContent=data.length+" total warning(s) | "+unread+" unread";
+ data.forEach(item=>{const card=document.createElement("div");card.className="warning-item"+(item.is_read?"":" unread");const status=document.createElement("span");status.className="warning-status"+(item.is_read?" read":"");status.textContent=item.is_read?"READ":"UNREAD";const date=document.createElement("p");date.className="warning-date";date.textContent="Received: "+formatDate(item.created_at);const msg=document.createElement("p");msg.className="warning-message";msg.textContent=item.warning_message;card.append(status,date,msg);
+ if(!item.is_read){const b=document.createElement("button");b.textContent="Mark as Read";b.onclick=async()=>{b.disabled=true;b.textContent="Updating...";const {data:updated,error:e}=await db.from("publisher_warnings").update({is_read:true}).eq("id",item.id).eq("publisher_id",userId).eq("is_read",false).select("id").maybeSingle();if(e||!updated){b.disabled=false;b.textContent="Mark as Read";err.textContent="Could not update warning: "+(e?e.message:"No row updated");return}await loadWarnings(userId)};card.appendChild(b)}list.appendChild(card)});
 }
-
-function filteredClicks(){
- return allClicks.filter(item=>inSelectedRange(item.clicked_at));
-}
-
-function filteredCommissions(){
- return allCommissions.filter(item=>{
-  const date=item.order_date||item.created_at;
-  return inSelectedRange(date);
- });
-}
-
-function isConfirmed(item){
- const verification=String(item.verification_status||"").toLowerCase();
- const status=String(item.commission_status||"").toLowerCase();
-
- return verification==="verified" &&
-  ["approved","paid","completed","confirmed"].includes(status);
-}
-
-function isPending(item){
- const status=String(item.commission_status||"").toLowerCase();
- const verification=String(item.verification_status||"").toLowerCase();
-
- if(isConfirmed(item)) return false;
-
- const excluded=["rejected","cancelled","canceled","void","failed"];
- if(excluded.includes(status)||excluded.includes(verification)) return false;
-
- return true;
-}
-
-function getCurrencyGroups(records,field,filterFunction){
- const groups={};
-
- records.forEach(item=>{
-  if(filterFunction && !filterFunction(item)) return;
-
-  const currency=(item.currency||"USD").toUpperCase();
-  if(!groups[currency]) groups[currency]=0;
-  groups[currency]+=Number(item[field]||0);
- });
-
- return groups;
-}
-
-function formatCurrencyGroups(groups){
- const keys=Object.keys(groups);
- if(keys.length===0) return "$0.00";
-
- return keys.map(currency=>money(groups[currency],currency)).join(" | ");
-}
-
-function getPrimaryCurrency(records,field,filterFunction){
- const counts={};
-
- records.forEach(item=>{
-  if(filterFunction && !filterFunction(item)) return;
-  const currency=(item.currency||"USD").toUpperCase();
-  counts[currency]=(counts[currency]||0)+1;
- });
-
- const keys=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
- return keys[0]||"USD";
-}
-
-function updateTabValues(clicks,commissions){
- const salesGroups=getCurrencyGroups(commissions,"sale_amount");
- const confirmedGroups=getCurrencyGroups(commissions,"commission_amount",isConfirmed);
-
- document.getElementById("salesTabValue").textContent=
-  formatCurrencyGroups(salesGroups);
-
- document.getElementById("commissionTabValue").textContent=
-  formatCurrencyGroups(confirmedGroups);
-
- document.getElementById("clicksTabValue").textContent=
-  String(clicks.length);
-}
-
-function refreshDashboard(){
- const clicks=filteredClicks();
- const commissions=filteredCommissions();
-
- document.getElementById("selectedPeriod").textContent="Period: "+formatPeriod();
-
- updateTabValues(clicks,commissions);
-
- const confirmed=commissions.filter(isConfirmed);
- const pending=commissions.filter(isPending);
-
- document.getElementById("pendingEarnings").textContent=
-  "Pending commission: "+formatCurrencyGroups(
-   getCurrencyGroups(pending,"commission_amount")
-  );
-
- document.getElementById("confirmedEarnings").textContent=
-  "Confirmed commission: "+formatCurrencyGroups(
-   getCurrencyGroups(confirmed,"commission_amount")
-  );
-
- const unassigned=commissions.filter(item=>!item.publisher_link_id);
- document.getElementById("commissionNote").textContent=
-  "Confirmed earnings require verified status and an approved, paid, completed or confirmed commission status. "+
-  (unassigned.length?unassigned.length+" commission record(s) are not linked to a product yet.":"");
-
- renderChart();
- renderProducts(clicks,commissions);
-}
-
-function changeTab(tab){
- currentTab=tab;
-
- ["sales","commission","clicks"].forEach(name=>{
-  document.getElementById(name+"Tab").classList.toggle("active",name===tab);
- });
-
- renderChart();
-}
-
-function chartData(){
- const labels=[];
- const values=[];
- const end=rangeEnd||todayString();
-
- let first;
- let last=new Date(end+"T12:00:00");
-
- if(rangeStart){
-  first=new Date(rangeStart+"T12:00:00");
- }else{
-  const dates=[];
-
-  if(currentTab==="clicks"){
-   allClicks.forEach(item=>{
-    const d=dateOnly(item.clicked_at);
-    if(d) dates.push(d);
-   });
-  }else{
-   allCommissions.forEach(item=>{
-    const d=dateOnly(item.order_date||item.created_at);
-    if(d) dates.push(d);
-   });
-  }
-
-  if(dates.length){
-   dates.sort();
-   first=new Date(dates[0]+"T12:00:00");
-  }else{
-   first=new Date(end+"T12:00:00");
-  }
- }
-
- if(isNaN(first.getTime())||isNaN(last.getTime())||first>last){
-  return {labels:[],values:[],currency:"USD"};
- }
-
- const dayCount=Math.floor((last-first)/86400000)+1;
- const step=dayCount>90?Math.ceil(dayCount/30):1;
- const buckets={};
-
- for(let i=0;i<dayCount;i+=step){
-  const d=new Date(first);
-  d.setDate(d.getDate()+i);
-  const key=localDateString(d);
-  labels.push(key);
-  buckets[key]=0;
- }
-
- let currency="USD";
-
- if(currentTab==="clicks"){
-  filteredClicks().forEach(item=>{
-   const key=dateOnly(item.clicked_at);
-   const bucket=nearestBucket(key,labels);
-   if(bucket!==null) buckets[bucket]++;
-  });
- }else if(currentTab==="sales"){
-  const records=filteredCommissions();
-  currency=getPrimaryCurrency(records,"sale_amount");
-
-  records.forEach(item=>{
-   if((item.currency||"USD").toUpperCase()!==currency) return;
-   const key=dateOnly(item.order_date||item.created_at);
-   const bucket=nearestBucket(key,labels);
-   if(bucket!==null) buckets[bucket]+=Number(item.sale_amount||0);
-  });
- }else{
-  const records=filteredCommissions().filter(isConfirmed);
-  currency=getPrimaryCurrency(records,"commission_amount");
-
-  records.forEach(item=>{
-   if((item.currency||"USD").toUpperCase()!==currency) return;
-   const key=dateOnly(item.order_date||item.created_at);
-   const bucket=nearestBucket(key,labels);
-   if(bucket!==null) buckets[bucket]+=Number(item.commission_amount||0);
-  });
- }
-
- labels.forEach(key=>values.push(buckets[key]||0));
-
- return {labels,values,currency};
-}
-
-function nearestBucket(date,labels){
- if(!date||labels.length===0) return null;
-
- let chosen=null;
- for(let i=0;i<labels.length;i++){
-  if(labels[i]<=date) chosen=labels[i];
-  else break;
- }
- return chosen;
-}
-
-function renderChart(){
- const subtitle=document.getElementById("chartSubtitle");
- const note=document.getElementById("chartNote");
- const canvas=document.getElementById("performanceChart");
- const empty=document.getElementById("chartEmpty");
-
- if(currentTab==="sales"){
-  subtitle.textContent="Sales";
-  note.textContent="Total recorded sale amount, including pending and unverified records. Multiple currencies are shown separately in the tab.";
- }else if(currentTab==="commission"){
-  subtitle.textContent="Commission";
-  note.textContent="Only verified and approved commission is included. Pending commission is excluded.";
- }else{
-  subtitle.textContent="Clicks";
-  note.textContent="Clicks recorded by BZlikely tracking links.";
- }
-
- const chart=chartData();
- const hasData=chart.values.some(v=>v>0);
-
- if(!hasData){
-  canvas.style.display="none";
-  empty.style.display="block";
-  return;
- }
-
- canvas.style.display="block";
- empty.style.display="none";
-
- drawChart(canvas,chart.labels,chart.values,currentTab==="commission"||currentTab==="sales",chart.currency);
-}
-
-function drawChart(canvas,labels,values,isMoney,currency){
- const rect=canvas.getBoundingClientRect();
- const ratio=window.devicePixelRatio||1;
- const width=Math.max(280,rect.width);
- const height=210;
-
- canvas.width=width*ratio;
- canvas.height=height*ratio;
-
- const ctx=canvas.getContext("2d");
- ctx.setTransform(ratio,0,0,ratio,0,0);
- ctx.clearRect(0,0,width,height);
-
- const left=48,right=10,top=15,bottom=35;
- const plotW=width-left-right;
- const plotH=height-top-bottom;
- const max=Math.max(...values,1);
- const ceiling=max*1.15;
-
- ctx.font="10px Arial";
- ctx.strokeStyle="#e3e9f2";
- ctx.fillStyle="#687386";
- ctx.lineWidth=1;
-
- for(let i=0;i<=4;i++){
-  const y=top+plotH-(plotH*i/4);
-  ctx.beginPath();
-  ctx.moveTo(left,y);
-  ctx.lineTo(width-right,y);
-  ctx.stroke();
-
-  const value=ceiling*i/4;
-  let label;
-
-  if(isMoney){
-   if(currency==="USD") label="$"+value.toFixed(1);
-   else label=value.toFixed(1)+" "+currency;
-  }else{
-   label=String(Math.round(value));
-  }
-
-  ctx.fillText(label,2,y+4);
- }
-
- const points=[];
- values.forEach((value,index)=>{
-  const x=labels.length===1?left+plotW/2:left+(plotW*index/(labels.length-1));
-  const y=top+plotH-(value/ceiling)*plotH;
-  points.push({x,y});
- });
-
- ctx.strokeStyle="#1769df";
- ctx.lineWidth=2.5;
- ctx.beginPath();
-
- points.forEach((point,index)=>{
-  if(index===0) ctx.moveTo(point.x,point.y);
-  else ctx.lineTo(point.x,point.y);
- });
-
- ctx.stroke();
-
- ctx.fillStyle="#1769df";
- points.forEach(point=>{
-  ctx.beginPath();
-  ctx.arc(point.x,point.y,3.5,0,Math.PI*2);
-  ctx.fill();
- });
-
- const labelIndexes=[0,Math.floor((labels.length-1)/2),labels.length-1];
- const unique=[...new Set(labelIndexes)];
-
- ctx.fillStyle="#687386";
- ctx.font="10px Arial";
- unique.forEach(index=>{
-  const d=labels[index]||"";
-  const short=d.slice(5);
-  const x=points[index].x;
-  ctx.textAlign=index===0?"left":index===labels.length-1?"right":"center";
-  ctx.fillText(short,x,height-10);
- });
- ctx.textAlign="left";
-}
-
-function renderProducts(periodClicks,periodCommissions){
- const list=document.getElementById("productsList");
- const count=document.getElementById("productCount");
- const error=document.getElementById("productError");
-
- list.replaceChildren();
- error.textContent="";
- count.textContent=allLinks.length+" product link(s)";
-
- if(allLinks.length===0){
-  const empty=document.createElement("div");
-  empty.className="empty-state";
-  empty.textContent="You have not generated any product links yet.";
-  list.appendChild(empty);
-  return;
- }
-
- const clickCounts={};
- periodClicks.forEach(item=>{
-  clickCounts[item.publisher_link_id]=(clickCounts[item.publisher_link_id]||0)+1;
- });
-
- allLinks.forEach(item=>{
-  const card=document.createElement("div");
-  card.className="product-card";
-
-  const top=document.createElement("div");
-  top.className="product-top";
-
-  const name=document.createElement("div");
-  name.className="product-name";
-  name.textContent=item.title||"Untitled Product";
-
-  const status=document.createElement("span");
-  const active=item.link_status==="active";
-  status.className="status"+(active?"":" inactive");
-  status.textContent=active?"ACTIVE":"INACTIVE";
-
-  top.append(name,status);
-
-  const date=document.createElement("p");
-  date.className="small";
-  date.textContent="Created: "+formatDate(item.created_at);
-
-  const clicks=document.createElement("p");
-  clicks.className="small";
-  clicks.textContent="Clicks in selected period: "+(clickCounts[item.id]||0);
-
-  const productCommissions=periodCommissions.filter(
-   commission=>commission.publisher_link_id===item.id
-  );
-
-  const salesGroups=getCurrencyGroups(productCommissions,"sale_amount");
-  const confirmedGroups=getCurrencyGroups(productCommissions,"commission_amount",isConfirmed);
-  const pendingGroups=getCurrencyGroups(productCommissions,"commission_amount",isPending);
-
-  const earnings=document.createElement("div");
-  earnings.className="product-earnings";
-
-  function addEarningLine(label,value){
-   const p=document.createElement("p");
-   const left=document.createElement("span");
-   const right=document.createElement("strong");
-   left.textContent=label;
-   right.textContent=value;
-   p.append(left,right);
-   earnings.appendChild(p);
-  }
-
-  addEarningLine("Sales:",formatCurrencyGroups(salesGroups));
-  addEarningLine("Confirmed Commission:",formatCurrencyGroups(confirmedGroups));
-  addEarningLine("Pending Commission:",formatCurrencyGroups(pendingGroups));
-
-  const toggle=document.createElement("button");
-  toggle.className="outline";
-  toggle.textContent="View Product Details";
-
-  const details=document.createElement("div");
-  details.className="product-details";
-
-  const original=document.createElement("p");
-  original.className="detail-line";
-  original.textContent="Original Product URL: ";
-  addSafeLink(original,item.original_product_url);
-
-  const destination=document.createElement("p");
-  destination.className="detail-line";
-  destination.textContent="Affiliate Destination: ";
-  addSafeLink(destination,item.affiliate_url);
-
-  const tracking=document.createElement("p");
-  tracking.className="detail-line";
-  tracking.textContent="Tracking ID: "+(item.tracking_code||"Unavailable");
-
-  const trackingUrl=TRACKING_URL+encodeURIComponent(item.tracking_code||"");
-
-  const trackingLink=document.createElement("p");
-  trackingLink.className="detail-line";
-  trackingLink.textContent="BZlikely Tracking Link: ";
-
-  if(item.tracking_code){
-   addSafeLink(trackingLink,trackingUrl);
-   const copy=document.createElement("button");
-   copy.className="copy-button";
-   copy.textContent="Copy Tracking Link";
-   copy.onclick=()=>copyText(trackingUrl);
-   details.appendChild(copy);
-  }else{
-   trackingLink.append("Unavailable");
-  }
-
-  details.append(original,destination,tracking,trackingLink);
-
-  toggle.onclick=()=>{
-   details.classList.toggle("show");
-   toggle.textContent=details.classList.contains("show")?"Hide Product Details":"View Product Details";
-  };
-
-  card.append(top,date,clicks,earnings,toggle,details);
-  list.appendChild(card);
- });
-}
-
-function addSafeLink(container,value){
- if(!value){
-  container.append("Not available");
-  return;
- }
-
- try{
-  const url=new URL(value);
-  if(url.protocol!=="https:"&&url.protocol!=="http:"){
-   container.append("Invalid URL");
-   return;
-  }
-
-  const link=document.createElement("a");
-  link.href=url.toString();
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.textContent=value;
-  container.appendChild(link);
- }catch(e){
-  container.append("Invalid URL");
- }
-}
-
-async function copyText(value){
- try{
-  await navigator.clipboard.writeText(value);
-  alert("Tracking link copied.");
- }catch(e){
-  window.prompt("Copy this tracking link:",value);
- }
-}
-
-async function loadDashboardData(userId){
- const linkResult=await fetchAllRows(()=>db
-  .from("publisher_links")
-  .select("id,title,original_product_url,affiliate_url,tracking_code,link_status,created_at")
-  .eq("publisher_id",userId)
-  .order("created_at",{ascending:false})
- );
-
- if(linkResult.error){
-  document.getElementById("productError").textContent="Could not load products: "+linkResult.error.message;
- }else{
-  allLinks=linkResult.data||[];
- }
-
- const clickResult=await fetchAllRows(()=>db
-  .from("publisher_clicks")
-  .select("publisher_link_id,clicked_at")
-  .eq("publisher_id",userId)
-  .order("clicked_at",{ascending:false})
- );
-
- if(clickResult.error){
-  document.getElementById("error").textContent="Could not load clicks: "+clickResult.error.message;
- }else{
-  allClicks=clickResult.data||[];
- }
-
- const commissionResult=await fetchAllRows(()=>db
-  .from("commission_records")
-  .select("id,publisher_link_id,order_date,created_at,sale_amount,commission_amount,currency,commission_status,verification_status,source_type,conversion_reference,order_reference")
-  .eq("publisher_id",userId)
-  .order("created_at",{ascending:false})
- );
-
- if(commissionResult.error){
-  document.getElementById("commissionNote").textContent="Commission database error: "+commissionResult.error.message;
- }else{
-  allCommissions=commissionResult.data||[];
- }
-
- refreshDashboard();
-}
-
-async function start(){
- try{
-  const {data,error}=await db.auth.getSession();
-
-  if(error){
-   showRestricted("Login session error: "+error.message);
-   return;
-  }
-
-  if(!data.session){
-   location.replace("publisher-login.html");
-   return;
-  }
-
-  const user=data.session.user;
-  currentUserId=user.id;
-
-  const {data:profile,error:profileError}=await db
-   .from("publishers")
-   .select("full_name,status,is_active")
-   .eq("id",user.id)
-   .maybeSingle();
-
-  if(profileError){
-   showRestricted("Publisher profile database error: "+profileError.message+
-    "\n\nError code: "+(profileError.code||"Not provided"));
-   return;
-  }
-
-  if(!profile){
-   showRestricted("No publisher profile was found for this login.\n\n"+
-    "Your Supabase login is active, but the matching record is missing from the publishers table.\n"+
-    "Please contact BZlikely administration.");
-   return;
-  }
-
-  if(profile.is_active!==true){
-   showRestricted("Your publisher account has been deactivated by BZlikely administration.");
-   return;
-  }
-
-  const status=(profile.status||"pending").toLowerCase();
-
-  if(status!=="approved"){
-   if(status==="pending"){
-    showRestricted("Your account is waiting for admin approval.");
-   }else if(status==="rejected"){
-    showRestricted("Your publisher application has been rejected.");
-   }else{
-    showRestricted("Your account is not approved. Current status: "+status);
-   }
-   return;
-  }
-
-  const name=profile.full_name||user.email||"Publisher";
-
-  document.getElementById("email").textContent="Email: "+(user.email||"Not available");
-  document.getElementById("welcome").textContent="Welcome, "+name;
-  document.getElementById("name").textContent="Name: "+name;
-
-  setPreset("thisMonth");
-
-  await Promise.all([
-   loadDashboardData(user.id),
-   loadWarnings(user.id)
-  ]);
-
-  /* Show navigation only after publisher access is verified */
-  document.getElementById("bottomNav").style.display="grid";
-
-  document.body.style.visibility="visible";
-
- }catch(error){
-  showRestricted("Unexpected dashboard error: "+(error.message||String(error)));
- }
-}
-
-async function logout(){
- await db.auth.signOut();
- location.replace("publisher-login.html");
-}
-
-window.addEventListener("resize",()=>{
- if(document.body.style.visibility==="visible") renderChart();
-});
-
+function filteredClicks(){return allClicks.filter(x=>inSelectedRange(x.clicked_at))}
+function filteredCommissions(){return allCommissions.filter(x=>inSelectedRange(x.order_date||x.created_at))}
+function isConfirmed(x){return String(x.verification_status||"").toLowerCase()==="verified"&&["approved","paid","completed","confirmed"].includes(String(x.commission_status||"").toLowerCase())}
+function isPending(x){const s=String(x.commission_status||"").toLowerCase(),v=String(x.verification_status||"").toLowerCase();if(isConfirmed(x))return false;return !["rejected","cancelled","canceled","void","failed"].includes(s)&&!["rejected","cancelled","canceled","void","failed"].includes(v)}
+function getCurrencyGroups(rows,field,filter){const out={};rows.forEach(x=>{if(filter&&!filter(x))return;const c=(x.currency||"USD").toUpperCase();out[c]=(out[c]||0)+Number(x[field]||0)});return out}
+function formatCurrencyGroups(groups){const keys=Object.keys(groups);return keys.length?keys.map(c=>money(groups[c],c)).join(" | "):"$0.00"}
+function getPrimaryCurrency(rows,filter){const counts={};rows.forEach(x=>{if(filter&&!filter(x))return;const c=(x.currency||"USD").toUpperCase();counts[c]=(counts[c]||0)+1});return Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||"USD"}
+function updateTabValues(clicks,commissions){document.getElementById("salesTabValue").textContent=formatCurrencyGroups(getCurrencyGroups(commissions,"sale_amount"));document.getElementById("commissionTabValue").textContent=formatCurrencyGroups(getCurrencyGroups(commissions,"commission_amount",isConfirmed));document.getElementById("clicksTabValue").textContent=String(clicks.length)}
+function refreshDashboard(){const clicks=filteredClicks(),commissions=filteredCommissions();document.getElementById("selectedPeriod").textContent="Period: "+formatPeriod();updateTabValues(clicks,commissions);const confirmed=commissions.filter(isConfirmed),pending=commissions.filter(isPending);document.getElementById("pendingEarnings").textContent="Pending commission: "+formatCurrencyGroups(getCurrencyGroups(pending,"commission_amount"));document.getElementById("confirmedEarnings").textContent="Confirmed commission: "+formatCurrencyGroups(getCurrencyGroups(confirmed,"commission_amount"));const unlinked=commissions.filter(x=>!x.publisher_link_id);document.getElementById("commissionNote").textContent="Confirmed earnings require verified status and an approved, paid, completed or confirmed commission status. "+(unlinked.length?unlinked.length+" commission record(s) are not linked to a product yet.":"");renderChart();renderProducts(clicks,commissions)}
+function changeTab(tab){currentTab=tab;["sales","commission","clicks"].forEach(n=>document.getElementById(n+"Tab").classList.toggle("active",n===tab));renderChart()}
+function chartData(){const labels=[],values=[],end=rangeEnd||todayString();let first,last=new Date(end+"T12:00:00");if(rangeStart)first=new Date(rangeStart+"T12:00:00");else{const dates=[];(currentTab==="clicks"?allClicks:allCommissions).forEach(x=>{const d=dateOnly(currentTab==="clicks"?x.clicked_at:(x.order_date||x.created_at));if(d)dates.push(d)});dates.sort();first=dates.length?new Date(dates[0]+"T12:00:00"):new Date(end+"T12:00:00")}if(isNaN(first.getTime())||isNaN(last.getTime())||first>last)return {labels:[],values:[],currency:"USD"};const days=Math.floor((last-first)/86400000)+1,step=days>90?Math.ceil(days/30):1,buckets={};for(let i=0;i<days;i+=step){const d=new Date(first);d.setDate(d.getDate()+i);const k=localDateString(d);labels.push(k);buckets[k]=0}let currency="USD";
+ if(currentTab==="clicks")filteredClicks().forEach(x=>{const b=nearestBucket(dateOnly(x.clicked_at),labels);if(b!==null)buckets[b]++});
+ else{const rows=currentTab==="sales"?filteredCommissions():filteredCommissions().filter(isConfirmed),field=currentTab==="sales"?"sale_amount":"commission_amount";currency=getPrimaryCurrency(rows);rows.forEach(x=>{if((x.currency||"USD").toUpperCase()!==currency)return;const b=nearestBucket(dateOnly(x.order_date||x.created_at),labels);if(b!==null)buckets[b]+=Number(x[field]||0)})}
+ labels.forEach(k=>values.push(buckets[k]||0));return {labels,values,currency}}
+function nearestBucket(date,labels){if(!date||!labels.length)return null;let chosen=null;for(const k of labels){if(k<=date)chosen=k;else break}return chosen}
+function renderChart(){const subtitle=document.getElementById("chartSubtitle"),note=document.getElementById("chartNote"),canvas=document.getElementById("performanceChart"),empty=document.getElementById("chartEmpty");subtitle.textContent=currentTab[0].toUpperCase()+currentTab.slice(1);note.textContent=currentTab==="sales"?"Total recorded sale amount, including pending and unverified records.":currentTab==="commission"?"Only verified and approved commission is included.":"Clicks recorded by BZlikely tracking links.";const c=chartData();if(!c.values.some(v=>v>0)){canvas.style.display="none";empty.style.display="block";return}canvas.style.display="block";empty.style.display="none";drawChart(canvas,c.labels,c.values,currentTab!=="clicks",c.currency)}
+function drawChart(canvas,labels,values,isMoney,currency){const rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1,w=Math.max(280,rect.width),h=210;canvas.width=w*ratio;canvas.height=h*ratio;const ctx=canvas.getContext("2d");ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);const l=48,r=10,t=15,b=35,pw=w-l-r,ph=h-t-b,max=Math.max(...values,1),ceiling=max*1.15;ctx.font="10px Arial";ctx.strokeStyle="#e3e9f2";ctx.fillStyle="#687386";for(let i=0;i<=4;i++){const y=t+ph-ph*i/4;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();const v=ceiling*i/4;ctx.fillText(isMoney?(currency==="USD"?"$":"")+v.toFixed(1):String(Math.round(v)),2,y+4)}const pts=values.map((v,i)=>({x:labels.length===1?l+pw/2:l+pw*i/(labels.length-1),y:t+ph-v/ceiling*ph}));ctx.strokeStyle="#1769df";ctx.lineWidth=2.5;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.fillStyle="#1769df";pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill()});const indexes=[...new Set([0,Math.floor((labels.length-1)/2),labels.length-1])];ctx.fillStyle="#687386";indexes.forEach(i=>{ctx.textAlign=i===0?"left":i===labels.length-1?"right":"center";ctx.fillText((labels[i]||"").slice(5),pts[i].x,h-10)});ctx.textAlign="left"}
+
+function renderProducts(periodClicks,periodCommissions){const list=document.getElementById("productsList"),count=document.getElementById("productCount"),err=document.getElementById("productError");list.replaceChildren();err.textContent="";count.textContent=allLinks.length+" product link(s)";if(!allLinks.length){const e=document.createElement("div");e.className="empty-state";e.textContent="You have not generated any product links yet.";list.appendChild(e);return}const counts={};periodClicks.forEach(x=>counts[x.publisher_link_id]=(counts[x.publisher_link_id]||0)+1);allLinks.forEach(item=>{const card=document.createElement("div");card.className="product-card";const top=document.createElement("div");top.className="product-top";const name=document.createElement("div");name.className="product-name";name.textContent=item.title||"Untitled Product";const status=document.createElement("span"),active=item.link_status==="active";status.className="status"+(active?"":" inactive");status.textContent=active?"ACTIVE":"INACTIVE";top.append(name,status);const date=document.createElement("p");date.className="small";date.textContent="Created: "+formatDate(item.created_at);const clicks=document.createElement("p");clicks.className="small";clicks.textContent="Clicks in selected period: "+(counts[item.id]||0);const cs=periodCommissions.filter(x=>x.publisher_link_id===item.id),earn=document.createElement("div");earn.className="product-earnings";[["Sales:",formatCurrencyGroups(getCurrencyGroups(cs,"sale_amount"))],["Confirmed Commission:",formatCurrencyGroups(getCurrencyGroups(cs,"commission_amount",isConfirmed))],["Pending Commission:",formatCurrencyGroups(getCurrencyGroups(cs,"commission_amount",isPending))]].forEach(pair=>{const p=document.createElement("p"),a=document.createElement("span"),v=document.createElement("strong");a.textContent=pair[0];v.textContent=pair[1];p.append(a,v);earn.appendChild(p)});const toggle=document.createElement("button");toggle.className="outline";toggle.textContent="View Product Details";const details=document.createElement("div");details.className="product-details";const original=document.createElement("p"),dest=document.createElement("p"),tracking=document.createElement("p"),trackLink=document.createElement("p");[original,dest,tracking,trackLink].forEach(x=>x.className="detail-line");original.textContent="Original Product URL: ";addSafeLink(original,item.original_product_url);dest.textContent="Affiliate Destination: ";addSafeLink(dest,item.affiliate_url);tracking.textContent="Tracking ID: "+(item.tracking_code||"Unavailable");const url=TRACKING_URL+encodeURIComponent(item.tracking_code||"");trackLink.textContent="BZlikely Tracking Link: ";if(item.tracking_code){addSafeLink(trackLink,url);const copy=document.createElement("button");copy.className="copy-button";copy.textContent="Copy Tracking Link";copy.onclick=()=>copyText(url);details.appendChild(copy)}else trackLink.append("Unavailable");details.append(original,dest,tracking,trackLink);toggle.onclick=()=>{details.classList.toggle("show");toggle.textContent=details.classList.contains("show")?"Hide Product Details":"View Product Details"};card.append(top,date,clicks,earn,toggle,details);list.appendChild(card)})}
+function addSafeLink(parent,value){if(!value){parent.append("Not available");return}try{const u=new URL(value);if(!["https:","http:"].includes(u.protocol)){parent.append("Invalid URL");return}const a=document.createElement("a");a.href=u.toString();a.target="_blank";a.rel="noopener noreferrer";a.textContent=value;parent.appendChild(a)}catch(e){parent.append("Invalid URL")}}
+async function copyText(value){try{await navigator.clipboard.writeText(value);alert("Tracking link copied.")}catch(e){window.prompt("Copy this tracking link:",value)}}
+async function loadDashboardData(userId){const l=await fetchAllRows(()=>db.from("publisher_links").select("id,title,original_product_url,affiliate_url,tracking_code,link_status,created_at").eq("publisher_id",userId).order("created_at",{ascending:false}));if(l.error)document.getElementById("productError").textContent="Could not load products: "+l.error.message;else allLinks=l.data||[];const c=await fetchAllRows(()=>db.from("publisher_clicks").select("publisher_link_id,clicked_at").eq("publisher_id",userId).order("clicked_at",{ascending:false}));if(c.error)document.getElementById("error").textContent="Could not load clicks: "+c.error.message;else allClicks=c.data||[];const m=await fetchAllRows(()=>db.from("commission_records").select("id,publisher_link_id,order_date,created_at,sale_amount,commission_amount,currency,commission_status,verification_status,source_type,conversion_reference,order_reference").eq("publisher_id",userId).order("created_at",{ascending:false}));if(m.error)document.getElementById("commissionNote").textContent="Commission database error: "+m.error.message;else allCommissions=m.data||[];refreshDashboard()}
+
+/* ArtemisAds integration. Supabase Functions invoke sends the signed-in user's session token. */
+async function callArtemis(action,extra={}){const {data,error}=await db.functions.invoke(ARTEMIS_FUNCTION,{body:{action,marketplace:"US",...extra}});if(error)throw new Error(error.message||"Could not contact ArtemisAds integration.");if(!data)throw new Error("ArtemisAds integration returned an empty response.");if(data.success===false)throw new Error(data.error||"ArtemisAds request failed.");return data}
+function setAATab(type){aaCurrentCatalog=type;["products","brands","deals"].forEach(x=>document.getElementById("aa"+x[0].toUpperCase()+x.slice(1)+"Tab").classList.toggle("active",x===type))}
+function safeText(value,fallback="—"){return value===null||value===undefined||value===""?fallback:String(value)}
+function appendText(parent,tag,className,value){const el=document.createElement(tag);if(className)el.className=className;el.textContent=safeText(value);parent.appendChild(el);return el}
+async function loadArtemisCatalog(type,force=false){setAATab(type);const status=document.getElementById("aaStatus"),results=document.getElementById("aaResults"),err=document.getElementById("aaError");err.textContent="";if(aaCatalogCache[type]&&!force){renderArtemisCatalog(type,aaCatalogCache[type]);return}status.textContent="Loading "+type+" from ArtemisAds...";results.replaceChildren();try{const data=await callArtemis(type);const rows=Array.isArray(data[type])?data[type]:[];aaCatalogCache[type]=rows;status.textContent=rows.length+" "+type+" returned by ArtemisAds.";renderArtemisCatalog(type,rows)}catch(e){status.textContent="Marketplace could not be loaded.";err.textContent=e.message;results.replaceChildren();const p=document.createElement("p");p.className="empty-state";p.textContent="Check that ArtemisAds is enabled by the BZlikely administrator and the API connection is working.";results.appendChild(p)}}
+function renderArtemisCatalog(type,rows){const root=document.getElementById("aaResults");root.replaceChildren();if(!rows||!rows.length){appendText(root,"div","empty-state","No "+type+" were returned for the USA marketplace.");return}rows.slice(0,100).forEach(item=>{const card=document.createElement("div");card.className="aa-product";if(type==="products"){const row=document.createElement("div");row.className="aa-product-row";if(item.imageUrl){const img=document.createElement("img");img.src=item.imageUrl;img.alt="";img.loading="lazy";img.onerror=()=>img.style.display="none";row.appendChild(img)}const info=document.createElement("div");info.style.flex="1";appendText(info,"div","aa-product-title",item.title||item.aboutProduct||"Product");appendText(info,"div","aa-product-meta","ASIN: "+safeText(item.asin)+" | Product ID: "+safeText(item.productId));appendText(info,"div","aa-product-meta","Price: "+(item.pricing?JSON.stringify(item.pricing):"Not provided")+" | Commission: "+(item.commission?JSON.stringify(item.commission):"Not provided"));appendText(info,"div","aa-product-meta","Status: "+safeText(item.status));row.appendChild(info);card.appendChild(row);const actions=document.createElement("div");actions.className="aa-actions";const b=document.createElement("button");b.textContent="Generate Link";b.onclick=()=>generateArtemisLink(item,b);actions.appendChild(b);card.appendChild(actions)}else if(type==="brands"){appendText(card,"div","aa-product-title",item.brandName||"Brand");appendText(card,"div","aa-product-meta","Brand ID: "+safeText(item.brandId)+" | Active products: "+safeText(item.activeProductCount));appendText(card,"div","aa-product-meta","Average commission: "+safeText(item.avgCommission));if(item.biography)appendText(card,"p","aa-product-meta",item.biography);if(item.url)addSafeLink(appendText(card,"p","aa-product-meta","Website: "),item.url)}else{appendText(card,"div","aa-product-title",item.productTitle||item.title||"Deal");appendText(card,"div","aa-product-meta","ASIN: "+safeText(item.asin)+" | Product ID: "+safeText(item.productId));appendText(card,"div","aa-product-meta","Price: "+safeText(item.finalPrice)+" "+safeText(item.currency,"")+" | Discount: "+safeText(item.discountPercentage));appendText(card,"div","aa-product-meta","Dates: "+safeText(item.startDate)+" to "+safeText(item.endDate));if(item.promoCode)appendText(card,"div","aa-product-meta","Promo code: "+item.promoCode);if(item.productId){const b=document.createElement("button");b.textContent="Generate Link";b.onclick=()=>generateArtemisLink(item,b);card.appendChild(b)}}root.appendChild(card)})}
+async function generateArtemisLink(product,button){const id=product.productId;if(!id){document.getElementById("aaError").textContent="This ArtemisAds item has no productId; a tracking link cannot be generated.";return}button.disabled=true;button.textContent="Generating...";document.getElementById("aaError").textContent="";try{const result=await callArtemis("generate_link",{productId:String(id),productTitle:product.title||product.productTitle||product.aboutProduct||"",marketplace:"US"});const link=result.link||{};if(!link.trackingLink)throw new Error("ArtemisAds did not return a tracking URL.");button.textContent="Link Generated";document.getElementById("aaStatus").textContent="Tracking link generated and saved to your account.";const box=document.createElement("div");box.className="aa-success";box.textContent="Generated: "+link.trackingLink;button.parentElement.appendChild(box);const copy=document.createElement("button");copy.className="outline";copy.textContent="Copy Link";copy.onclick=()=>copyText(link.trackingLink);button.parentElement.appendChild(copy);await loadMyArtemisLinks()}catch(e){button.disabled=false;button.textContent="Generate Link";document.getElementById("aaError").textContent=e.message}}
+async function loadMyArtemisLinks(){const root=document.getElementById("aaMyLinks");root.replaceChildren();try{const result=await callArtemis("my_links");const rows=Array.isArray(result.links)?result.links:[];if(!rows.length){appendText(root,"div","empty-state","You have not generated any ArtemisAds links yet.");return}rows.forEach(item=>{const card=document.createElement("div");card.className="aa-product";appendText(card,"div","aa-product-title",item.product_title||"ArtemisAds product");appendText(card,"div","aa-product-meta","Created: "+formatDate(item.created_at)+" | ASIN: "+safeText(item.asin));const p=appendText(card,"p","aa-link",item.short_tracking_link||item.tracking_link);const copy=document.createElement("button");copy.className="outline";copy.textContent="Copy Link";copy.onclick=()=>copyText(item.short_tracking_link||item.tracking_link);card.append(p,copy);root.appendChild(card)})}catch(e){appendText(root,"p","aa-error","Could not load ArtemisAds links: "+e.message)}}
+
+async function start(){try{const {data,error}=await db.auth.getSession();if(error){showRestricted("Login session error: "+error.message);return}if(!data.session){location.replace("publisher-login.html");return}const user=data.session.user;currentUserId=user.id;const {data:profile,error:profileError}=await db.from("publishers").select("full_name,status,is_active").eq("id",user.id).maybeSingle();if(profileError){showRestricted("Publisher profile database error: "+profileError.message+"\n\nError code: "+(profileError.code||"Not provided"));return}if(!profile){showRestricted("No publisher profile was found for this login.\n\nYour Supabase login is active, but the matching record is missing from the publishers table.\nPlease contact BZlikely administration.");return}if(profile.is_active!==true){showRestricted("Your publisher account has been deactivated by BZlikely administration.");return}const status=(profile.status||"pending").toLowerCase();if(status!=="approved"){showRestricted(status==="pending"?"Your account is waiting for admin approval.":status==="rejected"?"Your publisher application has been rejected.":"Your account is not approved. Current status: "+status);return}const name=profile.full_name||user.email||"Publisher";document.getElementById("email").textContent="Email: "+(user.email||"Not available");document.getElementById("welcome").textContent="Welcome, "+name;document.getElementById("name").textContent="Name: "+name;setPreset("thisMonth");await Promise.all([loadDashboardData(user.id),loadWarnings(user.id)]);await loadMyArtemisLinks();document.getElementById("bottomNav").style.display="grid";document.body.style.visibility="visible"}catch(e){showRestricted("Unexpected dashboard error: "+(e.message||String(e)))}}
+async function logout(){await db.auth.signOut();location.replace("publisher-login.html")}
+window.addEventListener("resize",()=>{if(document.body.style.visibility==="visible")renderChart()});
 start();
 </script>
 </body>
