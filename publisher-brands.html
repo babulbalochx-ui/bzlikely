@@ -124,13 +124,9 @@ button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;font-size:1
 "use strict";
 
 const SUPABASE_URL="https://acnpjyluvhvckrncqkyz.supabase.co";
-
-/* Yahan apni existing dashboard file wala
-   exact Supabase publishable/anon key paste karna hai.
-   Service role key bilkul nahi. */
 const SUPABASE_ANON_KEY="sb_publishable_dXscx_nGVSXi8lm6qgra_Q_VqAGIXaZ";
-
 const ARTEMIS_FUNCTION="artemisads-integration";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 const $=id=>document.getElementById(id);
@@ -190,18 +186,23 @@ return first(p,["description","productDescription","product_description","shortD
 
 function priceOf(p){
 let v=first(p,["price","salePrice","sale_price","currentPrice","current_price","displayPrice","display_price","pricing"]);
+
 if(v&&typeof v==="object"){
 let n=first(v,["amount","value","price"]);
 return n!==""?`${first(v,["currency","currencyCode"])||"USD"} ${n}`:"";
 }
+
 if(v==="")return "";
+
 let s=String(v);
 return /^[A-Z]{3}\s|^\$/.test(s)?s:`${first(p,["currency","currencyCode"])||"USD"} ${s}`;
 }
 
 async function verifyPublisher(){
 const {data:s,error:se}=await db.auth.getSession();
+
 if(se)throw se;
+
 if(!s?.session){
 location.href="publisher-home.html";
 return false;
@@ -218,6 +219,7 @@ if(!p||p.is_active!==true||String(p.status).toLowerCase()!=="approved"){
 location.href="publisher-home.html";
 return false;
 }
+
 return true;
 }
 
@@ -225,10 +227,13 @@ async function callArtemis(action,extra={}){
 const {data,error}=await db.functions.invoke(ARTEMIS_FUNCTION,{
 body:{action,marketplace:"US",...extra}
 });
+
 if(error)throw error;
+
 if(!data||data.success===false){
 throw new Error(data?.message||data?.error||"ArtemisAds request failed.");
 }
+
 return data;
 }
 
@@ -253,10 +258,13 @@ let v=first(p,[
 "department","productCategory","product_category",
 "browseNodeName"
 ]);
+
 if(Array.isArray(v))v=v[0];
+
 if(v&&typeof v==="object"){
 v=first(v,["name","title","label"]);
 }
+
 return String(v||"").trim();
 }
 
@@ -272,11 +280,13 @@ names.forEach(name=>{
 const b=document.createElement("button");
 b.className="category"+(activeCategory===name?" active":"");
 b.textContent=name;
+
 b.addEventListener("click",()=>{
 activeCategory=name;
 buildCategories();
 filterProducts();
 });
+
 host.appendChild(b);
 });
 }
@@ -287,6 +297,7 @@ const q=$("productSearch").value.trim().toLowerCase();
 filteredProducts=products.filter(p=>{
 const category=categoryOf(p);
 const categoryMatch=activeCategory==="All"||category===activeCategory;
+
 const searchMatch=!q||[
 titleOf(p),category,descOf(p),
 first(p,["brand","brandName"])
@@ -325,6 +336,7 @@ ${price?`<div class="price">${esc(price)}</div>`:""}
 </div>`;
 
 const im=card.querySelector("img");
+
 if(im)im.onerror=()=>{
 im.replaceWith(Object.assign(document.createElement("div"),{
 className:"no-image",textContent:"Image unavailable"
@@ -408,11 +420,17 @@ if(!ok)throw new Error("Clipboard permission was blocked.");
 
 function findLink(d,depth=0){
 if(!d||depth>4)return "";
+
 if(typeof d==="string"&&/^https?:\/\//i.test(d))return d;
 if(typeof d!=="object")return "";
 
-for(const k of ["trackingLink","tracking_link","shortTrackingLink","short_tracking_link","url"]){
+for(const k of [
+"trackingLink",
+"bzlikelyTrackingLink",
+"tracking_link"
+]){
 const v=d[k];
+
 if(typeof v==="string"&&/^https?:\/\//i.test(v))return v;
 }
 
@@ -422,6 +440,7 @@ const v=findLink(d[k],depth+1);
 if(v)return v;
 }
 }
+
 return "";
 }
 
@@ -444,19 +463,36 @@ try{
 const d=await callArtemis("generate_link",{
 productId:String(id),
 productTitle:titleOf(p),
-marketplace:"US"
+marketplace:"US",
+originalProductUrl:first(p,[
+"productUrl",
+"product_url",
+"detailPageUrl",
+"detail_page_url",
+"canonicalUrl",
+"canonical_url",
+"url"
+])||""
 });
 
-const link=findLink(d);
-if(!link)throw new Error("Tracking URL was not found in ArtemisAds response.");
+const link=d?.link?.trackingLink||d?.link?.bzlikelyTrackingLink||findLink(d);
+
+if(!link){
+throw new Error("BZlikely tracking URL was not returned.");
+}
+
+if(!link.includes("/functions/v1/track-click-v2?code=")){
+throw new Error("Returned URL is not a BZlikely tracking link. Link was not copied.");
+}
 
 await copyLink(link);
 
-status.textContent="Tracking link generated and copied.";
-message("Tracking link clipboard mein copy ho gaya.","success");
+status.textContent="BZlikely tracking link generated and copied.";
+message("BZlikely link clipboard mein copy ho gaya.","success");
 
 }catch(e){
 status.textContent="Link generate/copy nahi hua: "+(e.message||"Unknown error");
+message("Link generate/copy nahi hua: "+(e.message||"Unknown error"),"error");
 }finally{
 button.disabled=false;
 button.textContent="Generate Link";
@@ -464,6 +500,7 @@ button.textContent="Generate Link";
 }
 
 $("artemisCard").addEventListener("click",loadProducts);
+
 $("artemisCard").addEventListener("keydown",e=>{
 if(e.key==="Enter"||e.key===" "){
 e.preventDefault();
